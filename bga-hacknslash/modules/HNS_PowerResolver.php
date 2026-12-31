@@ -28,7 +28,7 @@ final class HNS_PowerResolver
 
         $power = $powers[$powerKey];
         $events = [self::cardPlayedEvent($sourceEntityId, $powerKey)];
-        $effect = $power['effect'] ?? null;
+        $effect = (string) ($power['effect'] ?? '');
         $handler = self::EFFECT_HANDLERS[$effect] ?? null;
 
         if ($handler === null) {
