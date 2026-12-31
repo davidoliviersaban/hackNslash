@@ -12,8 +12,6 @@ Item 8 is not done, on purpose. `free_chain.passed_player_ids` is `TEXT NOT NULL
 
 Not verified on BGA Studio: zombie handling, old Studio tables created before May 2026, which lack the columns the removed runtime migrations used to add, and the property declarations added to `Hacknslash`. Client rendering in `hacknslash.js` has no test.
 
-`AssetExistenceTest` stays red until `tiles/markers/free-action.webp` exists.
-
 ## 1. A player who quits blocks the table
 
 `zombieTurn` (`hacknslash.game.php:1590`) handles only `activeplayer` states and throws for every other type. Both states where players act, `playerTurn` and `upgradeReward`, are `multipleactiveplayer` (`states.inc.php:22` and `:85`). When a player goes zombie in either state, the table throws instead of moving on. This comes from reading the code. It has not been reproduced on BGA Studio.
