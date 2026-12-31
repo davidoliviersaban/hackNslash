@@ -165,7 +165,7 @@ trait HNS_Stats
             $playerId = (int) $player['id'];
             $powers = array_values(array_map(
                 static fn (array $row): string => (string) $row['power_key'],
-                $this->getCollectionFromDb("SELECT power_key FROM player_power WHERE player_id = $playerId ORDER BY power_slot")
+                $this->getObjectListFromDB("SELECT power_key FROM player_power WHERE player_id = $playerId ORDER BY power_slot")
             ));
             sort($powers);
             $players[] = ['player_id' => $playerId, 'powers' => $powers];
@@ -226,13 +226,6 @@ trait HNS_Stats
         }
     }
 
-    /** @return array<int, array<string, mixed>> */
-    private function winStreakAggregates(): array
-    {
-        $rows = $this->getCollectionFromDb('SELECT scenario, difficulty, player_count, current_streak, best_streak FROM win_streak ORDER BY best_streak DESC, current_streak DESC, scenario ASC, difficulty ASC, player_count ASC');
-        return array_values($rows);
-    }
-
     private function recordPowerHistory(int $playerId, string $powerKey, string $eventType): void
     {
         $safeScenario = $this->hns_sql_escape($this->currentScenarioKey());
@@ -244,44 +237,6 @@ trait HNS_Stats
         if ($eventType !== 'taken' || in_array($powerKey, $this->takablePowerStatKeys(), true)) {
             $this->safeIncPlayerStat(1, 'power_' . $eventType . '_' . $powerKey, $playerId);
         }
-    }
-
-    /** @return array<string, array<int, array<string, mixed>>> */
-    private function finalComboAggregates(): array
-    {
-
-        return [
-            'winning_combos' => $this->comboAggregate("WHERE outcome = 'win'", 'wins'),
-            'most_played_combos' => $this->comboAggregate('', 'plays'),
-            'best_combo_vs_slasher' => $this->comboAggregate("WHERE outcome = 'win' AND boss_key = 'slasher'", 'wins'),
-            'best_combo_vs_striker' => $this->comboAggregate("WHERE outcome = 'win' AND boss_key = 'striker'", 'wins'),
-            'worst_combo' => $this->comboAggregate("WHERE outcome = 'loss'", 'losses'),
-        ];
-    }
-
-    /** @return array<int, array<string, mixed>> */
-    private function comboAggregate(string $whereClause, string $countAlias): array
-    {
-        $rows = $this->getCollectionFromDb("SELECT combo_key, scenario, difficulty, player_count, boss_key, COUNT(*) $countAlias FROM final_combo $whereClause GROUP BY combo_key, scenario, difficulty, player_count, boss_key ORDER BY $countAlias DESC, combo_key ASC LIMIT 10");
-        return array_values($rows);
-    }
-
-    /** @return array<string, array<int, array<string, mixed>>> */
-    private function powerHistoryAggregates(): array
-    {
-
-        return [
-            'powers_played' => $this->powerHistoryAggregate('played'),
-            'powers_taken' => $this->powerHistoryAggregate('taken'),
-        ];
-    }
-
-    /** @return array<int, array<string, mixed>> */
-    private function powerHistoryAggregate(string $eventType): array
-    {
-        $safeEventType = $this->hns_sql_escape($eventType);
-        $rows = $this->getCollectionFromDb("SELECT power_key, scenario, difficulty, COUNT(*) count FROM power_history WHERE event_type = '$safeEventType' GROUP BY power_key, scenario, difficulty ORDER BY count DESC, power_key ASC LIMIT 20");
-        return array_values($rows);
     }
 
     private function currentScenarioKey(): string

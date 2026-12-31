@@ -31,11 +31,17 @@ class Hacknslash extends \Bga\GameFramework\Table
     use HNS_Board;
     use HNS_Stats;
 
+    public $tile_types;
+    public $monsters;
+    public $bosses;
+    public $bonus_cards;
+    public $cards;
+
     public function __construct()
     {
         parent::__construct();
 
-        include_once(__DIR__ . '/material.inc.php');
+        include(__DIR__ . '/material.inc.php');
 
         $this->cards = $this->bga->deckFactory->createDeck('card');
 
@@ -740,7 +746,7 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     private function isPlayerFreeActionAvailable(int $playerId): bool
     {
-        $powers = $this->getCollectionFromDb("SELECT power_key, power_cooldown cooldown, power_plays_remaining plays_remaining FROM player_power WHERE player_id = $playerId");
+        $powers = $this->getObjectListFromDB("SELECT power_key, power_cooldown cooldown, power_plays_remaining plays_remaining FROM player_power WHERE player_id = $playerId");
         foreach ($powers as $power) {
             $powerKey = (string) ($power['power_key'] ?? '');
             if ($powerKey !== '' && isset($this->bonus_cards[$powerKey]) && $this->isFreePowerAvailable($powerKey, (int) ($power['cooldown'] ?? 0), $playerId, (int) ($power['plays_remaining'] ?? 0))) {
@@ -1070,7 +1076,7 @@ class Hacknslash extends \Bga\GameFramework\Table
     {
         $offers = [];
         $players = $this->getCollectionFromDb('SELECT player_id id FROM player');
-        $allPlayerPowers = array_values($this->getCollectionFromDb('SELECT power_slot slot, power_key FROM player_power ORDER BY player_id, power_slot'));
+        $allPlayerPowers = $this->getObjectListFromDB('SELECT power_slot slot, power_key FROM player_power ORDER BY player_id, power_slot');
         $sharedOffer = HNS_LevelReward::drawOfferForPlayer($this->bonus_cards, $remainingPowerDeck, $allPlayerPowers);
         foreach ($players as $player) {
             $offers[(int) $player['id']] = $sharedOffer;
