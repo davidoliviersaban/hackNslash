@@ -2,7 +2,15 @@
 
 Structural and code-quality fixes found in the review of 2026-12-31. Each item names the evidence, the fix, and the check that proves it. Line numbers refer to commit `e91bf93`.
 
-Already handled on branch `test/mechanic-tests`: power tests no longer load the live material, and the reinforce card image paths are fixed. The free action marker `tiles/markers/free-action.webp` still needs an illustration, so `AssetExistenceTest` stays red until it exists.
+## Status
+
+Items 1 to 7 are done on branch `refactor/wave2`. Power, monster and boss tests use test-local fixture material, so balance edits to `modules/material/` no longer break them. Item 8 is deferred: dropping `free_chain.passed_player_ids` needs a migration on existing BGA tables, and the state shape annotations need PHPStan, which the project does not use.
+
+Not verified on BGA Studio: zombie handling (item 1), and old Studio tables created before May 2026, which lack the columns the removed runtime migrations used to add (item 2).
+
+Behaviors that live only in `hacknslash.game.php` or `hacknslash.js` lost their source-text checks in item 3 and have no test yet: which players become multi-active in each phase, routing straight to `gameEnd` or `levelEndCheck` after a winning or level-clearing action, shared reward offers, engine errors turned into `BgaUserException`, and all client rendering. `tests/framework-stubs.php` lets the game class load in tests, so a fake-database subclass could cover them later.
+
+`AssetExistenceTest` stays red until `tiles/markers/free-action.webp` exists.
 
 ## 1. A player who quits blocks the table
 
