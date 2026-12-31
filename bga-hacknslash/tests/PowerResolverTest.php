@@ -40,28 +40,28 @@ final class PowerResolverTest extends TestCase
                 'range_metric' => 'orthogonal',
                 'push_distance' => 2,
             ],
-            'quick_strike_chebyshev_2hits' => [
+            'melee_chebyshev_1dmg_2hits' => [
                 'effect' => 'attack',
                 'targets' => 2,
                 'damage' => 1,
                 'range' => [0, 1],
                 'range_metric' => 'chebyshev',
             ],
-            'quick_strike_chebyshev_3hits' => [
+            'melee_chebyshev_1dmg_3hits' => [
                 'effect' => 'attack',
                 'targets' => 3,
                 'damage' => 1,
                 'range' => [0, 1],
                 'range_metric' => 'chebyshev',
             ],
-            'ranged_chebyshev_r2to3' => [
+            'ranged_chebyshev_r2to3_2hits' => [
                 'effect' => 'attack',
                 'targets' => 2,
                 'damage' => 1,
                 'range' => [2, 3],
                 'range_metric' => 'chebyshev',
             ],
-            'ranged_chebyshev_3hits' => [
+            'ranged_chebyshev_r2to3_3hits' => [
                 'effect' => 'attack',
                 'targets' => 3,
                 'damage' => 1,
@@ -84,7 +84,7 @@ final class PowerResolverTest extends TestCase
                 'range_metric' => 'chebyshev',
                 'push_distance' => 2,
             ],
-            'leech_ortho_ignore_shield' => [
+            'drain_ortho_ignore_shield' => [
                 'effect' => 'attack',
                 'targets' => 1,
                 'damage' => 1,
@@ -93,7 +93,7 @@ final class PowerResolverTest extends TestCase
                 'ignores_shield' => true,
                 'heal_on_damage' => 1,
             ],
-            'leech_chebyshev_ignore_shield' => [
+            'drain_chebyshev_ignore_shield' => [
                 'effect' => 'attack',
                 'targets' => 1,
                 'damage' => 1,
@@ -102,7 +102,7 @@ final class PowerResolverTest extends TestCase
                 'ignores_shield' => true,
                 'heal_on_damage' => 1,
             ],
-            'leech_ortho_3dmg_ignore_shield' => [
+            'drain_ortho_3dmg_ignore_shield' => [
                 'effect' => 'attack',
                 'targets' => 1,
                 'damage' => 3,
@@ -117,14 +117,14 @@ final class PowerResolverTest extends TestCase
                 'range_metric' => 'orthogonal',
                 'free_triggers' => ['afterCardPlayed'],
             ],
-            'dash_attack_ortho_d1to2_1dmg' => [
+            'dash_attack_ortho_d1to2_2dmg' => [
                 'effect' => 'dash_attack',
                 'targets' => 1,
                 'damage' => 2,
                 'range' => [1, 2],
                 'range_metric' => 'orthogonal',
             ],
-            'dash_attack_ortho_d1to2_1dmg_2plays' => [
+            'dash_attack_ortho_d1to2_2dmg_2plays' => [
                 'effect' => 'dash_attack',
                 'targets' => 1,
                 'plays' => 2,
@@ -142,7 +142,7 @@ final class PowerResolverTest extends TestCase
                 'range_metric' => 'orthogonal',
                 'free_triggers' => ['afterDashAttack'],
             ],
-            'area_around_self_ortho' => [
+            'area_around_self_ortho_2dmg' => [
                 'effect' => 'move_area_attack',
                 'damage' => 2,
                 'distance' => [0, 0],
@@ -160,7 +160,7 @@ final class PowerResolverTest extends TestCase
                 'area_metric' => 'orthogonal',
                 'free_triggers' => ['afterMove'],
             ],
-            'move_then_area_ortho_d1' => [
+            'move_then_area_ortho_d1_2dmg' => [
                 'effect' => 'move_area_attack',
                 'damage' => 2,
                 'distance' => [0, 1],
@@ -169,7 +169,7 @@ final class PowerResolverTest extends TestCase
                 'area_metric' => 'orthogonal',
                 'free_triggers' => ['afterMove'],
             ],
-            'move_then_area_ortho_d1_1dmg' => [
+            'move_then_area_chebyshev_d1_1dmg' => [
                 'effect' => 'move_area_attack',
                 'damage' => 1,
                 'distance' => [0, 1],
@@ -178,14 +178,14 @@ final class PowerResolverTest extends TestCase
                 'area_metric' => 'chebyshev',
                 'free_triggers' => ['afterMove'],
             ],
-            'dash_attack_ortho_d1to2_1dmg_actual' => [
+            'dash_attack_ortho_d1to2_1dmg' => [
                 'effect' => 'dash_attack',
                 'targets' => 1,
                 'damage' => 1,
                 'range' => [1, 2],
                 'range_metric' => 'orthogonal',
             ],
-            'dash_attack_ortho_d1to2_1dmg_2plays_actual' => [
+            'dash_attack_ortho_d1to2_1dmg_2plays' => [
                 'effect' => 'dash_attack',
                 'targets' => 1,
                 'plays' => 2,
@@ -327,7 +327,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testStrikeCanTargetMonsterByTileIdFromBoardClick(): void
+    public function testOrthogonalMeleeCanTargetMonsterByTileIdFromBoardClick(): void
     {
         $result = HNS_PowerResolver::resolve('melee_ortho_2dmg', 10, ['target_tile_id' => 2, 'selected_tile_id' => 2], $this->state, $this->powers);
 
@@ -339,7 +339,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testStrikeOverkillDoesNotSpillOverStackedGoblinsOnSameTile(): void
+    public function testOrthogonalMeleeOverkillDoesNotSpillOverStackedGoblinsOnSameTile(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -406,60 +406,60 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(2, $result['state']['entities'][22]['health']);
     }
 
-    public function testQuickStrikeHitsTwoAdjacentTargetsIncludingDiagonal(): void
+    public function testMultiHitMeleeHitsTwoAdjacentTargetsIncludingDiagonal(): void
     {
-        $result = HNS_PowerResolver::resolve('quick_strike_chebyshev_2hits', 10, ['target_entity_ids' => [20, 22]], $this->state, $this->powers);
+        $result = HNS_PowerResolver::resolve('melee_chebyshev_1dmg_2hits', 10, ['target_entity_ids' => [20, 22]], $this->state, $this->powers);
 
         $this->assertSame(1, $result['state']['entities'][20]['health']);
         $this->assertSame(2, $result['state']['entities'][22]['health']);
     }
 
-    public function testQuickStrikeCanHitTheSameTargetMultipleTimes(): void
+    public function testMultiHitMeleeCanHitTheSameTargetMultipleTimes(): void
     {
-        $result = HNS_PowerResolver::resolve('quick_strike_chebyshev_3hits', 10, ['target_entity_ids' => [20, 20, 20]], $this->state, $this->powers);
+        $result = HNS_PowerResolver::resolve('melee_chebyshev_1dmg_3hits', 10, ['target_entity_ids' => [20, 20, 20]], $this->state, $this->powers);
 
         $this->assertSame(0, $result['state']['entities'][20]['health']);
         $this->assertSame('dead', $result['state']['entities'][20]['state']);
         $this->assertSame([
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'quick_strike_chebyshev_3hits'],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'melee_chebyshev_1dmg_3hits'],
             ['type' => 'entityDamaged', 'source_entity_id' => 10, 'target_entity_id' => 20, 'damage' => 1, 'target_health' => 1],
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_KILL, 'source_entity_id' => 10, 'target_entity_id' => 20],
         ], $result['events']);
     }
 
-    public function testQuickStrikeCannotHitMoreTargetsThanRankAllows(): void
+    public function testMultiHitMeleeCannotHitMoreTargetsThanAllowed(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Too many targets for quick_strike_chebyshev_2hits.');
+        $this->expectExceptionMessage('Too many targets for melee_chebyshev_1dmg_2hits.');
 
-        HNS_PowerResolver::resolve('quick_strike_chebyshev_2hits', 10, ['target_entity_ids' => [20, 22, 23]], $this->state, $this->powers);
+        HNS_PowerResolver::resolve('melee_chebyshev_1dmg_2hits', 10, ['target_entity_ids' => [20, 22, 23]], $this->state, $this->powers);
     }
 
-    public function testQuickShotRankTwoHitsThreeTargetsAtChebyshevRange(): void
+    public function testMultiHitRangedHitsThreeTargetsAtChebyshevRange(): void
     {
         $state = $this->state;
         unset($state['entities'][20]);
         $state['entities'][24] = ['id' => 24, 'type' => 'monster', 'tile_id' => 5, 'health' => 2, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('ranged_chebyshev_3hits', 10, ['target_entity_ids' => [21, 23, 24]], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('ranged_chebyshev_r2to3_3hits', 10, ['target_entity_ids' => [21, 23, 24]], $state, $this->powers);
 
         $this->assertSame('dead', $result['state']['entities'][21]['state']);
         $this->assertSame(2, $result['state']['entities'][23]['health']);
         $this->assertSame(1, $result['state']['entities'][24]['health']);
     }
 
-    public function testQuickShotCanHitTheSameTargetMultipleTimes(): void
+    public function testMultiHitRangedCanHitTheSameTargetMultipleTimes(): void
     {
         $state = $this->state;
         $state['entities'][23]['health'] = 3;
 
-        $result = HNS_PowerResolver::resolve('ranged_chebyshev_3hits', 10, ['target_entity_ids' => [23, 23, 23]], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('ranged_chebyshev_r2to3_3hits', 10, ['target_entity_ids' => [23, 23, 23]], $state, $this->powers);
 
         $this->assertSame(0, $result['state']['entities'][23]['health']);
         $this->assertSame('dead', $result['state']['entities'][23]['state']);
     }
 
-    public function testQuickShotDoesNotIgnoreShield(): void
+    public function testMultiHitRangedDoesNotIgnoreShield(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][22]);
@@ -467,22 +467,22 @@ final class PowerResolverTest extends TestCase
         $state['entities'][21]['shield_broken'] = false;
         $state['entities'][21]['health'] = 2;
 
-        $result = HNS_PowerResolver::resolve('ranged_chebyshev_r2to3', 10, ['target_entity_id' => 21], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('ranged_chebyshev_r2to3_2hits', 10, ['target_entity_id' => 21], $state, $this->powers);
 
         $this->assertSame(2, $result['state']['entities'][21]['health']);
         $this->assertSame(1, $result['state']['entities'][21]['shield_broken']);
         $this->assertSame([
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'ranged_chebyshev_r2to3'],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'ranged_chebyshev_r2to3_2hits'],
             ['type' => 'shieldBroken', 'source_entity_id' => 21, 'damage_absorbed' => 1],
         ], $result['events']);
     }
 
-    public function testQuickShotCannotHitAdjacentTarget(): void
+    public function testMultiHitRangedCannotHitAdjacentTarget(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Target is out of range for ranged_chebyshev_r2to3.');
+        $this->expectExceptionMessage('Target is out of range for ranged_chebyshev_r2to3_2hits.');
 
-        HNS_PowerResolver::resolve('ranged_chebyshev_r2to3', 10, ['target_entity_id' => 20], $this->state, $this->powers);
+        HNS_PowerResolver::resolve('ranged_chebyshev_r2to3_2hits', 10, ['target_entity_id' => 20], $this->state, $this->powers);
     }
 
     public function testRangedAttackCannotHitThroughObstacle(): void
@@ -492,12 +492,12 @@ final class PowerResolverTest extends TestCase
         $state['tiles'][2]['type'] = 'pillar';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Target is not in line of sight for ranged_chebyshev_r2to3.');
+        $this->expectExceptionMessage('Target is not in line of sight for ranged_chebyshev_r2to3_2hits.');
 
-        HNS_PowerResolver::resolve('ranged_chebyshev_r2to3', 10, ['target_entity_id' => 21], $state, $this->powers);
+        HNS_PowerResolver::resolve('ranged_chebyshev_r2to3_2hits', 10, ['target_entity_id' => 21], $state, $this->powers);
     }
 
-    public function testPowerStrikeRankTwoDamagesAndPushesOrthogonalTarget(): void
+    public function testPushingMeleeDamagesAndPushesOrthogonalTarget(): void
     {
         $state = $this->state;
         $state['entities'][20]['health'] = 5;
@@ -515,7 +515,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testReflexShotRankThreeHitsAtChebyshevRangeTwoAndPushesTwoTiles(): void
+    public function testPushingRangedHitsAtChebyshevRangeTwoAndPushesTwoTiles(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -536,7 +536,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testReflexShotCannotHitAtChebyshevRangeThree(): void
+    public function testPushingRangedCannotHitAtChebyshevRangeThree(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -627,13 +627,13 @@ final class PowerResolverTest extends TestCase
         $state['entities'][20]['health'] = 5;
         $state['entities'][20]['has_shield'] = true;
 
-        $result = HNS_PowerResolver::resolve('quick_strike_chebyshev_3hits', 10, ['target_entity_ids' => [20, 20, 20]], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('melee_chebyshev_1dmg_3hits', 10, ['target_entity_ids' => [20, 20, 20]], $state, $this->powers);
 
         $this->assertSame(5, $result['state']['entities'][20]['health']);
         $this->assertSame('active', $result['state']['entities'][20]['state']);
         $this->assertSame(1, $result['state']['entities'][20]['shield_broken']);
         $this->assertSame([
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'quick_strike_chebyshev_3hits'],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'melee_chebyshev_1dmg_3hits'],
             ['type' => 'shieldBroken', 'source_entity_id' => 20, 'damage_absorbed' => 3],
         ], $result['events']);
     }
@@ -694,7 +694,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testStrikeDamagesOrthogonalTargetForTwoDamage(): void
+    public function testOrthogonalMeleeDamagesOrthogonalTargetForTwoDamage(): void
     {
         $result = HNS_PowerResolver::resolve('melee_ortho_2dmg', 10, ['target_entity_id' => 20], $this->state, $this->powers);
 
@@ -706,7 +706,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testStrikeCannotHitAdjacentDiagonalTarget(): void
+    public function testOrthogonalMeleeCannotHitAdjacentDiagonalTarget(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Target is out of range for melee_ortho_2dmg.');
@@ -742,7 +742,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testReinforceRankTwoCanTargetHeroAtRangeThree(): void
+    public function testLongReinforceCanTargetHeroAtRangeThree(): void
     {
         $state = $this->state;
         $state['entities'][11] = ['id' => 11, 'type' => 'hero', 'owner' => 2, 'tile_id' => 5, 'health' => 10, 'state' => 'active'];
@@ -752,7 +752,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(HNS_FreeActionEngine::EVENT_REINFORCE_NEXT_CARD, $result['events'][1]['type']);
     }
 
-    public function testReinforceRankOneCannotTargetHeroAtRangeTwo(): void
+    public function testShortReinforceCannotTargetHeroAtRangeTwo(): void
     {
         $state = $this->state;
         $state['entities'][11] = ['id' => 11, 'type' => 'hero', 'owner' => 2, 'tile_id' => 5, 'health' => 10, 'state' => 'active'];
@@ -795,24 +795,24 @@ final class PowerResolverTest extends TestCase
         $state['entities'][31] = ['id' => 31, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 3, 'health' => 2, 'state' => 'active'];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Slimed heroes cannot move with dash_attack_ortho_d1to2_1dmg.');
+        $this->expectExceptionMessage('Slimed heroes cannot move with dash_attack_ortho_d1to2_2dmg.');
 
-        HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg', 10, ['selected_tile_id' => 2, 'target_entity_id' => 31], $state, $this->powers);
+        HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_2dmg', 10, ['selected_tile_id' => 2, 'target_entity_id' => 31], $state, $this->powers);
     }
 
-    public function testSlimedHeroCannotUseMovingWhirlwind(): void
+    public function testSlimedHeroCannotUseMoveThenAreaAttack(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
         $state['entities'][30] = ['id' => 30, 'type' => 'monster', 'type_arg' => 2, 'tile_id' => 8, 'health' => 2, 'state' => 'active'];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Slimed heroes cannot move with move_then_area_ortho_d1.');
+        $this->expectExceptionMessage('Slimed heroes cannot move with move_then_area_ortho_d1_2dmg.');
 
-        HNS_PowerResolver::resolve('move_then_area_ortho_d1', 10, ['target_tile_id' => 2], $state, $this->powers);
+        HNS_PowerResolver::resolve('move_then_area_ortho_d1_2dmg', 10, ['target_tile_id' => 2], $state, $this->powers);
     }
 
-    public function testSlimedHeroCanUseWhirlwindWithoutMoving(): void
+    public function testSlimedHeroCanUseAreaAroundSelf(): void
     {
         $state = $this->state;
         unset($state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -886,7 +886,7 @@ final class PowerResolverTest extends TestCase
         HNS_PowerResolver::resolve('dash_ortho_d1to2', 10, ['target_tile_id' => 9], $state, $this->powers);
     }
 
-    public function testVortexPullsEveryMonsterInAreaAndEmitsPullEvent(): void
+    public function testPullPullsEveryMonsterInAreaAndEmitsPullEvent(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][23]);
@@ -907,7 +907,7 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => HNS_FreeActionEngine::EVENT_AFTER_PUSH_OR_PULL, 'source_entity_id' => 10, 'target_entity_ids' => [21, 22]], $result['events']);
     }
 
-    public function testVortexCanSelectTileAtDiagonalRangeTwo(): void
+    public function testPullCanSelectTileAtDiagonalRangeTwo(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][23]);
@@ -925,7 +925,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(3, $result['state']['entities'][22]['health']);
     }
 
-    public function testVortexRequiresAtLeastOneTargetInArea(): void
+    public function testPullRequiresAtLeastOneTargetInArea(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][22], $state['entities'][23]);
@@ -942,7 +942,7 @@ final class PowerResolverTest extends TestCase
         );
     }
 
-    public function testVortexCannotBeCastThroughObstacle(): void
+    public function testPullCannotBeCastThroughObstacle(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][22], $state['entities'][23]);
@@ -954,7 +954,7 @@ final class PowerResolverTest extends TestCase
         HNS_PowerResolver::resolve('pull_ortho_a1', 10, ['selected_tile_id' => 3, 'target_entity_ids' => [21]], $state, $this->powers);
     }
 
-    public function testVortexIgnoresIncompleteSelectedTargetListAndAffectsFullArea(): void
+    public function testPullIgnoresIncompleteSelectedTargetListAndAffectsFullArea(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][22]);
@@ -972,7 +972,7 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => HNS_FreeActionEngine::EVENT_AFTER_PUSH_OR_PULL, 'source_entity_id' => 10, 'target_entity_ids' => [21, 23]], $result['events']);
     }
 
-    public function testVortexResolvesSmallMonstersBeforeBigMonsters(): void
+    public function testPullResolvesSmallMonstersBeforeBigMonsters(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1000,7 +1000,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testVortexCollisionDamagesMovedMonstersAndMonstersAlreadyOnTargetTile(): void
+    public function testPullCollisionDamagesMovedMonstersAndMonstersAlreadyOnTargetTile(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1028,7 +1028,7 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => HNS_FreeActionEngine::EVENT_AFTER_KILL, 'source_entity_id' => 10, 'target_entity_id' => 33], $result['events']);
     }
 
-    public function testVortexCollisionDistributesDamageAcrossBigMonsters(): void
+    public function testPullCollisionDistributesDamageAcrossBigMonsters(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1055,7 +1055,7 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => 'entityDamaged', 'source_entity_id' => 10, 'target_entity_id' => 32, 'damage' => 1, 'target_health' => 2], $result['events']);
     }
 
-    public function testVortexResolvesEachPulledMonsterSequentiallyAgainstCurrentBoard(): void
+    public function testPullResolvesEachPulledMonsterSequentiallyAgainstCurrentBoard(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1080,7 +1080,7 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => 'entityDamaged', 'source_entity_id' => 10, 'target_entity_id' => 31, 'damage' => 1, 'target_health' => 2], $result['events']);
     }
 
-    public function testVortexCanDamageBossOnSelectedTile(): void
+    public function testPullCanDamageBossOnSelectedTile(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1094,13 +1094,13 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => 'entityDamaged', 'source_entity_id' => 10, 'target_entity_id' => 900, 'damage' => 1, 'target_health' => 7], $result['events']);
     }
 
-    public function testLeechIgnoresShieldAndHealsOnlyOneHealth(): void
+    public function testDrainIgnoresShieldAndHealsOnlyOneHealth(): void
     {
         $state = $this->state;
         $state['entities'][10]['health'] = 7;
         $state['entities'][20] = ['id' => 20, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 2, 'health' => 3, 'state' => 'active', 'has_shield' => '1', 'shield_broken' => '0'];
 
-        $result = HNS_PowerResolver::resolve('leech_ortho_3dmg_ignore_shield', 10, ['target_entity_id' => 20], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('drain_ortho_3dmg_ignore_shield', 10, ['target_entity_id' => 20], $state, $this->powers);
 
         $this->assertSame(0, $result['state']['entities'][20]['health']);
         $this->assertSame('dead', $result['state']['entities'][20]['state']);
@@ -1110,37 +1110,37 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => 'entityHealed', 'source_entity_id' => 10, 'target_entity_id' => 10, 'heal' => 1, 'target_health' => 8], $result['events']);
     }
 
-    public function testLeechCanTargetAdjacentDiagonalMonster(): void
+    public function testDrainCanTargetAdjacentDiagonalMonster(): void
     {
         $state = $this->state;
         $state['entities'][10]['health'] = 7;
         $state['entities'][22] = ['id' => 22, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 4, 'health' => 2, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('leech_chebyshev_ignore_shield', 10, ['target_entity_id' => 22], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('drain_chebyshev_ignore_shield', 10, ['target_entity_id' => 22], $state, $this->powers);
 
         $this->assertSame(1, $result['state']['entities'][22]['health']);
         $this->assertSame(8, $result['state']['entities'][10]['health']);
     }
 
-    public function testLeechHealsAfterSpikyDamage(): void
+    public function testDrainHealsAfterSpikyDamage(): void
     {
         $state = $this->state;
         $state['level_monster_abilities'] = ['spiky'];
         $state['entities'][10]['health'] = 1;
 
-        $result = HNS_PowerResolver::resolve('leech_ortho_ignore_shield', 10, ['target_entity_id' => 20], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('drain_ortho_ignore_shield', 10, ['target_entity_id' => 20], $state, $this->powers);
 
         $this->assertSame(1, $result['state']['entities'][10]['health']);
         $this->assertSame('active', $result['state']['entities'][10]['state']);
         $this->assertSame([
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'leech_ortho_ignore_shield'],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'drain_ortho_ignore_shield'],
             ['type' => 'entityDamaged', 'source_entity_id' => 10, 'target_entity_id' => 20, 'damage' => 1, 'target_health' => 1],
             ['type' => 'spikyDamage', 'source_entity_id' => 20, 'target_entity_id' => 10, 'damage' => 1],
             ['type' => 'entityHealed', 'source_entity_id' => 10, 'target_entity_id' => 10, 'heal' => 1, 'target_health' => 1],
         ], $result['events']);
     }
 
-    public function testFireballDamagesOrthogonalAreaAndIgnoresShield(): void
+    public function testAreaAttackDamagesOrthogonalAreaAndIgnoresShield(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1161,7 +1161,7 @@ final class PowerResolverTest extends TestCase
         $this->assertNotContains('shieldBroken', array_column($result['events'], 'type'));
     }
 
-    public function testFireballCanUseClickedMonsterTile(): void
+    public function testAreaAttackCanUseClickedMonsterTile(): void
     {
         $state = $this->state;
         $state['entities'][20]['health'] = 2;
@@ -1199,19 +1199,19 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testDashAttackRankTwoMovesAndHitsOneTargetPerUse(): void
+    public function testMultiPlayDashAttackMovesAndHitsOneTargetPerUse(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
         $state['entities'][30] = ['id' => 30, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 3, 'health' => 2, 'state' => 'active'];
         $state['entities'][31] = ['id' => 31, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 4, 'health' => 2, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg_2plays_actual', 10, ['selected_tile_id' => 2, 'target_entity_id' => 30], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg_2plays', 10, ['selected_tile_id' => 2, 'target_entity_id' => 30], $state, $this->powers);
 
         $this->assertSame(2, $result['state']['entities'][10]['tile_id']);
         $this->assertSame(1, $result['state']['entities'][30]['health']);
         $this->assertSame(2, $result['state']['entities'][31]['health']);
-        $this->assertContains(['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH_ATTACK, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_1dmg_2plays_actual'], $result['events']);
+        $this->assertContains(['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH_ATTACK, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_1dmg_2plays'], $result['events']);
     }
 
     public function testDashAttackCanHitOneTilePastDashRange(): void
@@ -1220,7 +1220,7 @@ final class PowerResolverTest extends TestCase
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
         $state['entities'][30] = ['id' => 30, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 3, 'health' => 2, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg_actual', 10, ['selected_tile_id' => 2, 'target_entity_id' => 30], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg', 10, ['selected_tile_id' => 2, 'target_entity_id' => 30], $state, $this->powers);
 
         $this->assertSame(2, $result['state']['entities'][10]['tile_id']);
         $this->assertSame(1, $result['state']['entities'][30]['health']);
@@ -1232,7 +1232,7 @@ final class PowerResolverTest extends TestCase
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
         $state['entities'][30] = ['id' => 30, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 7, 'health' => 2, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg_2plays_actual', 10, ['selected_tile_id' => 4, 'target_entity_id' => 30], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg_2plays', 10, ['selected_tile_id' => 4, 'target_entity_id' => 30], $state, $this->powers);
 
         $this->assertSame(4, $result['state']['entities'][10]['tile_id']);
         $this->assertSame(1, $result['state']['entities'][30]['health']);
@@ -1243,13 +1243,13 @@ final class PowerResolverTest extends TestCase
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
 
-        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg_2plays', 10, ['selected_tile_id' => 3, 'target_tile_id' => 3], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_2dmg_2plays', 10, ['selected_tile_id' => 3, 'target_tile_id' => 3], $state, $this->powers);
 
         $this->assertSame(3, $result['state']['entities'][10]['tile_id']);
         $this->assertSame([
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_1dmg_2plays'],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_2dmg_2plays'],
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH, 'source_entity_id' => 10, 'target_tile_id' => 3],
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH_ATTACK, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_1dmg_2plays'],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH_ATTACK, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_2dmg_2plays'],
         ], $result['events']);
     }
 
@@ -1260,7 +1260,7 @@ final class PowerResolverTest extends TestCase
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
         $state['entities'][30] = ['id' => 30, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 3, 'health' => 2, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_1dmg_2plays', 10, ['selected_tile_id' => 2, 'target_entity_id' => 30], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('dash_attack_ortho_d1to2_2dmg_2plays', 10, ['selected_tile_id' => 2, 'target_entity_id' => 30], $state, $this->powers);
 
         $this->assertSame(2, $result['state']['entities'][10]['tile_id']);
         $this->assertSame(9, $result['state']['entities'][10]['health']);
@@ -1268,7 +1268,7 @@ final class PowerResolverTest extends TestCase
         $this->assertContains(['type' => 'spikyDamage', 'source_entity_id' => 30, 'target_entity_id' => 10, 'damage' => 1], $result['events']);
     }
 
-    public function testDashAttackRankThreeDealsTwoDamageOncePerUse(): void
+    public function testMultiPlayDashAttackDealsTwoDamageOncePerUse(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1281,7 +1281,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(3, $result['state']['entities'][31]['health']);
     }
 
-    public function testWhirlwindRankOneDamagesAroundCurrentHeroTileWithoutMoving(): void
+    public function testAreaAroundSelfDamagesAroundCurrentHeroTileWithoutMoving(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1295,7 +1295,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(2, $result['state']['entities'][31]['health']);
     }
 
-    public function testWhirlwindRankOneDefaultsZeroTargetTileToCurrentHeroTile(): void
+    public function testAreaAroundSelfDefaultsZeroTargetTileToCurrentHeroTile(): void
     {
         $state = $this->state;
         unset($state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1306,21 +1306,21 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(1, $result['state']['entities'][20]['health']);
     }
 
-    public function testWhirlwindRankTwoMovesThenDamagesAroundLandingTile(): void
+    public function testMoveThenAreaAttackMovesThenDamagesAroundLandingTile(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
         $state['entities'][30] = ['id' => 30, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 7, 'health' => 2, 'state' => 'active'];
         $state['entities'][31] = ['id' => 31, 'type' => 'monster', 'monster_size' => 'small', 'tile_id' => 5, 'health' => 2, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('move_then_area_ortho_d1_1dmg', 10, ['target_tile_id' => 4], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('move_then_area_chebyshev_d1_1dmg', 10, ['target_tile_id' => 4], $state, $this->powers);
 
         $this->assertSame(4, $result['state']['entities'][10]['tile_id']);
         $this->assertSame(1, $result['state']['entities'][30]['health']);
         $this->assertSame(1, $result['state']['entities'][31]['health']);
     }
 
-    public function testProjectionRankOnePushesOrthogonalTargetWithoutDamage(): void
+    public function testPushPushesOrthogonalTargetWithoutDamage(): void
     {
         $state = $this->state;
         unset($state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1334,7 +1334,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(11, $result['state']['entities'][20]['tile_id']);
     }
 
-    public function testProjectionRankTwoCanPushDiagonalTarget(): void
+    public function testChebyshevPushCanPushDiagonalTarget(): void
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][23]);
@@ -1348,7 +1348,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(11, $result['state']['entities'][22]['tile_id']);
     }
 
-    public function testProjectionRankThreePushesAndDamages(): void
+    public function testPushPushesAndDamages(): void
     {
         $state = $this->state;
         unset($state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1373,7 +1373,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(3, $result['state']['entities'][10]['tile_id']);
     }
 
-    public function testJumpRankOneCannotLandOnMonster(): void
+    public function testJumpCannotLandOnMonster(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Jump target is occupied for jump_chebyshev_d1to2.');
@@ -1381,7 +1381,7 @@ final class PowerResolverTest extends TestCase
         HNS_PowerResolver::resolve('jump_chebyshev_d1to2', 10, ['target_tile_id' => 2], $this->state, $this->powers);
     }
 
-    public function testJumpRankTwoPushesMonsterOnLandingTile(): void
+    public function testPushingJumpPushesMonsterOnLandingTile(): void
     {
         $state = $this->state;
         unset($state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1395,7 +1395,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(2, $result['state']['entities'][20]['health']);
     }
 
-    public function testJumpRankThreePushesAndDamagesMonsterOnLandingTile(): void
+    public function testPushingJumpPushesAndDamagesMonsterOnLandingTile(): void
     {
         $state = $this->state;
         unset($state['entities'][21], $state['entities'][22], $state['entities'][23]);
@@ -1461,7 +1461,7 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
-    public function testWhirlwindBreaksBossShieldInsteadOfDamagingBoss(): void
+    public function testAreaAroundSelfBreaksBossShieldInsteadOfDamagingBoss(): void
     {
         include dirname(__DIR__) . '/modules/material/bosses.inc.php';
         $state = $this->state;
@@ -1469,19 +1469,19 @@ final class PowerResolverTest extends TestCase
         $state['bosses'] = $bosses;
         $state['entities'][30] = ['id' => 30, 'type' => 'boss', 'boss_key' => 'slasher', 'phase' => 3, 'monster_size' => 'boss', 'tile_id' => 2, 'health' => 2, 'state' => 'active', 'has_shield' => 1, 'shield_broken' => 0];
 
-        $result = HNS_PowerResolver::resolve('area_around_self_ortho', 10, [], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('area_around_self_ortho_2dmg', 10, [], $state, $this->powers);
 
         $this->assertSame(2, $result['state']['entities'][30]['health']);
         $this->assertSame('active', $result['state']['entities'][30]['state']);
         $this->assertSame(3, $result['state']['entities'][30]['phase']);
         $this->assertSame(1, $result['state']['entities'][30]['shield_broken']);
         $this->assertSame([
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'area_around_self_ortho'],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'area_around_self_ortho_2dmg'],
             ['type' => 'shieldBroken', 'source_entity_id' => 30, 'damage_absorbed' => 2],
         ], $result['events']);
     }
 
-    public function testPowerStrikeBreaksBossShieldInsteadOfDamagingBoss(): void
+    public function testPushingMeleeBreaksBossShieldInsteadOfDamagingBoss(): void
     {
         include dirname(__DIR__) . '/modules/material/bosses.inc.php';
         $state = $this->state;
@@ -1498,7 +1498,7 @@ final class PowerResolverTest extends TestCase
         $this->assertNotContains('bossPhaseDefeated', array_column($result['events'], 'type'));
     }
 
-    public function testFireballAndLeechIgnoreBossShield(): void
+    public function testAreaAttackAndDrainIgnoreBossShield(): void
     {
         include dirname(__DIR__) . '/modules/material/bosses.inc.php';
         $state = $this->state;
@@ -1507,7 +1507,7 @@ final class PowerResolverTest extends TestCase
         $state['entities'][30] = ['id' => 30, 'type' => 'boss', 'boss_key' => 'slasher', 'phase' => 3, 'monster_size' => 'boss', 'tile_id' => 2, 'health' => 4, 'state' => 'active', 'has_shield' => 1, 'shield_broken' => 0];
 
         $fireball = HNS_PowerResolver::resolve('area_attack_ortho_r1to2_a0_ignore_shield', 10, ['target_tile_id' => 2], $state, $this->powers);
-        $leech = HNS_PowerResolver::resolve('leech_ortho_ignore_shield', 10, ['target_entity_id' => 30], $state, $this->powers);
+        $leech = HNS_PowerResolver::resolve('drain_ortho_ignore_shield', 10, ['target_entity_id' => 30], $state, $this->powers);
 
         $this->assertSame(2, $fireball['state']['entities'][30]['health']);
         $this->assertSame(0, $fireball['state']['entities'][30]['shield_broken']);
@@ -1527,7 +1527,7 @@ final class PowerResolverTest extends TestCase
         $state['entities'][10]['tile_id'] = 5;
         $state['entities'][30] = ['id' => 30, 'type' => 'boss', 'boss_key' => 'slasher', 'phase' => 1, 'monster_size' => 'boss', 'tile_id' => 2, 'health' => 1, 'state' => 'active'];
 
-        $result = HNS_PowerResolver::resolve('ranged_chebyshev_r2to3', 10, ['target_entity_ids' => [30]], $state, $this->powers);
+        $result = HNS_PowerResolver::resolve('ranged_chebyshev_r2to3_2hits', 10, ['target_entity_ids' => [30]], $state, $this->powers);
 
         $this->assertSame(2, $result['state']['entities'][30]['tile_id']);
         $this->assertSame(10, $result['state']['entities'][10]['health']);
