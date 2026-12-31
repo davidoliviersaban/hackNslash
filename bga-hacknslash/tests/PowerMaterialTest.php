@@ -1,11 +1,11 @@
 <?php
 
+require_once dirname(__DIR__) . '/modules/HNS_PowerResolver.php';
+
 use PHPUnit\Framework\TestCase;
 
 final class PowerMaterialTest extends TestCase
 {
-    private const VALID_EFFECTS = ['attack', 'dash', 'dash_attack', 'area_attack', 'move_area_attack', 'heal', 'jump', 'pull', 'reinforce'];
-
     public function testEveryPowerHasValidEffect(): void
     {
         include dirname(__DIR__) . '/modules/material/bonus_cards.inc.php';
@@ -13,7 +13,7 @@ final class PowerMaterialTest extends TestCase
         foreach ($bonus_cards as $key => $power) {
             $this->assertContains(
                 $power['effect'] ?? null,
-                self::VALID_EFFECTS,
+                HNS_PowerResolver::supportedEffects(),
                 "Power $key has invalid effect"
             );
         }

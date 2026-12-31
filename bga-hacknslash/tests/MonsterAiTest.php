@@ -3,6 +3,7 @@
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__) . '/modules/HNS_BoardRules.php';
+require_once dirname(__DIR__) . '/modules/HNS_Pathfinding.php';
 require_once dirname(__DIR__) . '/modules/HNS_MonsterAi.php';
 
 final class MonsterAiTest extends TestCase

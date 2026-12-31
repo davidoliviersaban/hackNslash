@@ -2,6 +2,18 @@
 
 final class HNS_PowerResolver
 {
+    private const EFFECT_HANDLERS = [
+        'attack' => 'resolveAttack',
+        'dash' => 'resolveDash',
+        'dash_attack' => 'resolveDashAttack',
+        'area_attack' => 'resolveAreaAttack',
+        'move_area_attack' => 'resolveMoveAreaAttack',
+        'heal' => 'resolveHeal',
+        'jump' => 'resolveJump',
+        'pull' => 'resolvePull',
+        'reinforce' => 'resolveReinforce',
+    ];
+
     /**
      * @param array<string, mixed> $payload
      * @param array<string, array<string, mixed>> $state
@@ -16,44 +28,19 @@ final class HNS_PowerResolver
 
         $power = $powers[$powerKey];
         $events = [self::cardPlayedEvent($sourceEntityId, $powerKey)];
+        $effect = (string) ($power['effect'] ?? '');
+        $handler = self::EFFECT_HANDLERS[$effect] ?? null;
 
-        if (($power['effect'] ?? null) === 'attack') {
-            return self::resolveAttack($powerKey, $sourceEntityId, $payload, $state, $power, $events);
+        if ($handler === null) {
+            throw new InvalidArgumentException("Unsupported power $powerKey.");
         }
 
-        if (($power['effect'] ?? null) === 'dash') {
-            return self::resolveDash($sourceEntityId, $payload, $state, $power, $events);
-        }
+        return self::$handler($powerKey, $sourceEntityId, $payload, $state, $power, $events);
+    }
 
-        if (($power['effect'] ?? null) === 'dash_attack') {
-            return self::resolveDashAttack($powerKey, $sourceEntityId, $payload, $state, $power, $events);
-        }
-
-        if (($power['effect'] ?? null) === 'area_attack') {
-            return self::resolveAreaAttack($powerKey, $sourceEntityId, $payload, $state, $power, $events);
-        }
-
-        if (($power['effect'] ?? null) === 'move_area_attack') {
-            return self::resolveMoveAreaAttack($powerKey, $sourceEntityId, $payload, $state, $power, $events);
-        }
-
-        if (($power['effect'] ?? null) === 'heal') {
-            return self::resolveHeal($powerKey, $sourceEntityId, $payload, $state, $power, $events);
-        }
-
-        if (($power['effect'] ?? null) === 'jump') {
-            return self::resolveJump($powerKey, $sourceEntityId, $payload, $state, $power, $events);
-        }
-
-        if (($power['effect'] ?? null) === 'pull') {
-            return self::resolvePull($sourceEntityId, $payload, $state, $power, $events);
-        }
-
-        if (($power['effect'] ?? null) === 'reinforce') {
-            return self::resolveReinforce($powerKey, $sourceEntityId, $payload, $state, $power, $events);
-        }
-
-        throw new InvalidArgumentException("Unsupported power $powerKey.");
+    public static function supportedEffects(): array
+    {
+        return array_keys(self::EFFECT_HANDLERS);
     }
 
     /**
@@ -409,7 +396,7 @@ final class HNS_PowerResolver
      * @param array<int, array<string, mixed>> $events
      * @return array{state: array<string, mixed>, events: array<int, array<string, mixed>>}
      */
-    private static function resolveDash(int $sourceEntityId, array $payload, array $state, array $power, array $events): array
+    private static function resolveDash(string $powerKey, int $sourceEntityId, array $payload, array $state, array $power, array $events): array
     {
         $targetTileId = (int) ($payload['target_tile_id'] ?? 0);
         HNS_BoardRules::assertEntityExists($state, $sourceEntityId);
@@ -700,7 +687,7 @@ final class HNS_PowerResolver
      * @param array<int, array<string, mixed>> $events
      * @return array{state: array<string, mixed>, events: array<int, array<string, mixed>>}
      */
-    private static function resolvePull(int $sourceEntityId, array $payload, array $state, array $power, array $events): array
+    private static function resolvePull(string $powerKey, int $sourceEntityId, array $payload, array $state, array $power, array $events): array
     {
         $selectedTileId = (int) ($payload['selected_tile_id'] ?? 0);
         HNS_BoardRules::assertEntityExists($state, $sourceEntityId);

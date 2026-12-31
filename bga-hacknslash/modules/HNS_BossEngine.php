@@ -120,7 +120,7 @@ final class HNS_BossEngine
                 $state = $result['state'];
                 array_push($events, ...$result['events']);
                 if (!self::hasEventSince($events, $eventCountBeforeCharge, 'monsterCharge')) {
-                    $targetHeroId = self::closestHeroId($bossEntityId, $state);
+                    $targetHeroId = HNS_Pathfinding::closestHeroId($bossEntityId, $state);
                     if ($targetHeroId !== null) {
                         $state = self::moveToward($bossEntityId, $targetHeroId, $state, $phaseMaterial, $events);
                     }
@@ -151,7 +151,7 @@ final class HNS_BossEngine
      */
     private static function resolveMoveAreaAttack(int $bossEntityId, array $state, array $phaseMaterial, array &$events): array
     {
-        $targetHeroId = self::closestHeroId($bossEntityId, $state);
+        $targetHeroId = HNS_Pathfinding::closestHeroId($bossEntityId, $state);
         if ($targetHeroId === null) {
             return $state;
         }
@@ -177,28 +177,6 @@ final class HNS_BossEngine
         }
 
         return $state;
-    }
-
-    /** @param array<string, mixed> $state */
-    private static function closestHeroId(int $bossEntityId, array $state): ?int
-    {
-        $bossTile = HNS_BoardRules::entityTile($state, $bossEntityId);
-        $closestHeroId = null;
-        $closestDistance = PHP_INT_MAX;
-
-        foreach ($state['entities'] as $entityId => $entity) {
-            if (($entity['type'] ?? null) !== 'hero' || ($entity['state'] ?? 'active') !== 'active') {
-                continue;
-            }
-
-            $distance = HNS_BoardRules::distance($bossTile, HNS_BoardRules::entityTile($state, (int) $entityId));
-            if ($distance < $closestDistance || ($distance === $closestDistance && (int) $entityId < (int) ($closestHeroId ?? PHP_INT_MAX))) {
-                $closestDistance = $distance;
-                $closestHeroId = (int) $entityId;
-            }
-        }
-
-        return $closestHeroId;
     }
 
     /**
@@ -240,7 +218,7 @@ final class HNS_BossEngine
         $bestDistance = $distanceFn($from, $to);
         $bestSteps = PHP_INT_MAX;
 
-        foreach (self::reachableTilesBySteps($from, $state, $movingEntityId, $moveMetric, $maxSteps) as $tileId => $steps) {
+        foreach (HNS_Pathfinding::reachableTilesBySteps($from, $state['tiles'], $state['entities'], $movingEntityId, $moveMetric, $maxSteps) as $tileId => $steps) {
             $tile = $state['tiles'][$tileId];
             $distance = $distanceFn($tile, $to);
             if ($distance < $bestDistance || ($distance === $bestDistance && ($steps < $bestSteps || ($steps === $bestSteps && (int) $tile['id'] < (int) ($bestTile['id'] ?? PHP_INT_MAX))))) {
@@ -251,62 +229,6 @@ final class HNS_BossEngine
         }
 
         return $bestTile;
-    }
-
-    /**
-     * @param array<string, mixed> $from
-     * @param array<string, mixed> $state
-     * @return array<int, int>
-     */
-    private static function reachableTilesBySteps(array $from, array $state, int $movingEntityId, string $moveMetric, int $maxSteps): array
-    {
-        $queue = [(int) $from['id']];
-        $stepsByTileId = [(int) $from['id'] => 0];
-
-        for ($index = 0; $index < count($queue); $index++) {
-            $tileId = $queue[$index];
-            $steps = $stepsByTileId[$tileId];
-            if ($steps >= $maxSteps) {
-                continue;
-            }
-
-            foreach (self::neighboursForMoveMetric($state['tiles'][$tileId], $state['tiles'], $moveMetric) as $tile) {
-                $nextTileId = (int) $tile['id'];
-                if (isset($stepsByTileId[$nextTileId]) || !HNS_BoardRules::isTileWalkable($tile)) {
-                    continue;
-                }
-                if (!HNS_BoardRules::canEnterTile($nextTileId, $state['entities'], $state['entities'][$movingEntityId], $movingEntityId)) {
-                    continue;
-                }
-
-                $stepsByTileId[$nextTileId] = $steps + 1;
-                $queue[] = $nextTileId;
-            }
-        }
-
-        unset($stepsByTileId[(int) $from['id']]);
-
-        return $stepsByTileId;
-    }
-
-    /**
-     * @param array<string, mixed> $tile
-     * @param array<int, array<string, mixed>> $tiles
-     * @return array<int, array<string, mixed>>
-     */
-    private static function neighboursForMoveMetric(array $tile, array $tiles, string $moveMetric): array
-    {
-        $neighbours = [];
-        foreach ($tiles as $candidate) {
-            $distance = $moveMetric === 'chebyshev'
-                ? HNS_BoardRules::diagonalDistance($tile, $candidate)
-                : HNS_BoardRules::distance($tile, $candidate);
-            if ($distance === 1) {
-                $neighbours[] = $candidate;
-            }
-        }
-
-        return $neighbours;
     }
 
     /**
@@ -411,7 +333,7 @@ final class HNS_BossEngine
                 break;
             }
 
-            $entityId = self::nextEntityId($state['entities']);
+            $entityId = HNS_GameEngine::nextEntityId($state['entities']);
             $state['entities'][$entityId] = [
                 'id' => $entityId,
                 'type' => 'monster',
@@ -473,12 +395,6 @@ final class HNS_BossEngine
         }
 
         return null;
-    }
-
-    /** @param array<int, array<string, mixed>> $entities */
-    private static function nextEntityId(array $entities): int
-    {
-        return empty($entities) ? 1 : max(array_map('intval', array_keys($entities))) + 1;
     }
 
     /** @param array<int, array<string, mixed>> $entities */
