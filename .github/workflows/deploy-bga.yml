@@ -1,0 +1,55 @@
+name: Deploy to BGA Studio
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would change without uploading
+        type: boolean
+        default: true
+      clean_remote:
+        description: Remove development artifacts from the remote first
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-bga
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bga-hacknslash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit -c phpunit.xml
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lftp
+      - name: Sync bga-hacknslash over SFTP
+        env:
+          BGA_SFTP_HOST: ${{ secrets.BGA_SFTP_HOST }}
+          BGA_SFTP_PORT: ${{ secrets.BGA_SFTP_PORT }}
+          BGA_SFTP_USER: ${{ secrets.BGA_SFTP_USER }}
+          BGA_SFTP_PASSWORD: ${{ secrets.BGA_SFTP_PASSWORD }}
+          BGA_SFTP_REMOTE_DIR: ${{ secrets.BGA_SFTP_REMOTE_DIR }}
+        run: |
+          args=()
+          if [[ "${{ inputs.dry_run }}" == "true" ]]; then args+=(--dry-run); fi
+          if [[ "${{ inputs.clean_remote }}" == "true" ]]; then args+=(--clean-remote); fi
+          scripts/deploy-bga-sftp.sh "${args[@]}"
