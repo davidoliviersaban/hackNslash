@@ -334,7 +334,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $playerId = (int) $this->getCurrentPlayerId();
         $powerId = (int) $card_id;
         ['powerKey' => $powerKey, 'currentCooldown' => $currentCooldown, 'playsRemaining' => $playsRemaining, 'isFree' => $isFree] = $this->validateAndLoadPower($playerId, $powerId);
-        ['events' => $events, 'cooldown' => $cooldown, 'newPlaysRemaining' => $newPlaysRemaining, 'isReinforcedFree' => $isReinforcedFree] = $this->executeAndRecordPower($playerId, $powerId, $powerKey, $currentCooldown, $playsRemaining, $isFree, $payload);
+        ['events' => $events, 'cooldown' => $cooldown, 'newPlaysRemaining' => $newPlaysRemaining] = $this->executeAndRecordPower($playerId, $powerId, $powerKey, $currentCooldown, $playsRemaining, $isFree, $payload);
         $this->handleActionConsumption($playerId, $powerKey, $isFree, $cooldown, $playsRemaining, $events);
         $this->transitionAfterCardPlay($playerId, $powerId, $powerKey, $cooldown, $newPlaysRemaining, $events);
     }
@@ -366,7 +366,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         return ['powerKey' => $powerKey, 'currentCooldown' => $currentCooldown, 'playsRemaining' => $playsRemaining, 'isFree' => $isFree];
     }
 
-    /** @return array{events:array<int, array<string, mixed>>, cooldown:int, newPlaysRemaining:int, isReinforcedFree:bool} */
+    /** @return array{events:array<int, array<string, mixed>>, cooldown:int, newPlaysRemaining:int} */
     private function executeAndRecordPower(int $playerId, int $powerId, string $powerKey, int $currentCooldown, int $playsRemaining, bool $isFree, array $payload): array
     {
         $isReinforcedFree = $this->isReinforcedFreePower($powerKey, $currentCooldown, $playerId, $playsRemaining);
@@ -382,7 +382,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $cooldown = HNS_FreeActionEngine::cooldownAfterUse($this->cooldownAfterPowerUse($powerKey, $isFree), $newPlaysRemaining);
         $this->DbQuery("UPDATE player_power SET power_cooldown = $cooldown, power_plays_remaining = $newPlaysRemaining WHERE player_power_id = $powerId");
 
-        return ['events' => $events, 'cooldown' => $cooldown, 'newPlaysRemaining' => $newPlaysRemaining, 'isReinforcedFree' => $isReinforcedFree];
+        return ['events' => $events, 'cooldown' => $cooldown, 'newPlaysRemaining' => $newPlaysRemaining];
     }
 
     /** @param array<int, array<string, mixed>> $events */
