@@ -64,16 +64,16 @@ final class StructureTest extends TestCase
     public function testPlayerStatsAreDeclaredAndUpdated(): void
     {
         $stats = self::readFile(dirname(__DIR__) . '/stats.jsonc');
-        $game = self::readFile(dirname(__DIR__) . '/hacknslash.game.php');
+        $statsModule = self::readFile(dirname(__DIR__) . '/modules/HNS_Stats.php');
 
         foreach (['powers_taken', 'powers_played', 'damage_taken', 'damage_dealt', 'monsters_killed', 'victories', 'defeats', 'turns_played'] as $statName) {
             $this->assertStringContainsString('"' . $statName . '":', $stats);
-            $this->assertStringContainsString("'$statName'", $game);
+            $this->assertStringContainsString("'$statName'", $statsModule);
         }
 
         foreach (['dungeon_victories', 'boss_fight_defeats', 'easy_victories', 'hardcore_defeats', 'solo_victories', 'duo_defeats', 'current_win_streak', 'best_win_streak'] as $statName) {
             $this->assertStringContainsString('"' . $statName . '":', $stats);
-            $this->assertStringContainsString("'$statName'", $game);
+            $this->assertStringContainsString("'$statName'", $statsModule);
         }
 
         foreach (['power_taken_fireball_1', 'power_taken_vortex_3', 'power_played_dash_attack_1', 'power_played_point_blank_3'] as $statName) {
@@ -83,35 +83,35 @@ final class StructureTest extends TestCase
         $this->assertStringNotContainsString('"power_taken_strike":', $stats);
         $this->assertStringContainsString('"power_played_attack":', $stats);
         $this->assertStringContainsString('"power_played_strike":', $stats);
-        $this->assertStringContainsString("'power_taken_' . \$powerKey", $game);
-        $this->assertStringContainsString("'power_played_' . \$powerKey", $game);
-        $this->assertStringContainsString("'power_' . \$eventType . '_' . \$powerKey", $game);
+        $this->assertStringContainsString("'power_taken_' . \$powerKey", $statsModule);
+        $this->assertStringContainsString("'power_played_' . \$powerKey", $statsModule);
+        $this->assertStringContainsString("'power_' . \$eventType . '_' . \$powerKey", $statsModule);
 
-        $this->assertStringContainsString('initPlayerStats', $game);
-        $this->assertStringContainsString('playerStatNames', $game);
-        $this->assertStringContainsString('powerStatKeys', $game);
-        $this->assertStringContainsString('takablePowerStatKeys', $game);
-        $this->assertStringContainsString('recordHeroPowerStats', $game);
-        $this->assertStringContainsString('recordDamageTakenStats', $game);
-        $this->assertStringContainsString('recordCooperativeDefeat', $game);
-        $this->assertStringContainsString('safeInitPlayerStat', $game);
-        $this->assertStringContainsString('safeIncPlayerStat', $game);
-        $this->assertStringContainsString('safeSetPlayerStat', $game);
-        $this->assertStringContainsString('recordContextualOutcomeStats', $game);
-        $this->assertStringContainsString('Unknown statistic id', $game);
+        $this->assertStringContainsString('initPlayerStats', $statsModule);
+        $this->assertStringContainsString('playerStatNames', $statsModule);
+        $this->assertStringContainsString('powerStatKeys', $statsModule);
+        $this->assertStringContainsString('takablePowerStatKeys', $statsModule);
+        $this->assertStringContainsString('recordHeroPowerStats', $statsModule);
+        $this->assertStringContainsString('recordDamageTakenStats', $statsModule);
+        $this->assertStringContainsString('recordCooperativeDefeat', $statsModule);
+        $this->assertStringContainsString('safeInitPlayerStat', $statsModule);
+        $this->assertStringContainsString('safeIncPlayerStat', $statsModule);
+        $this->assertStringContainsString('safeSetPlayerStat', $statsModule);
+        $this->assertStringContainsString('recordContextualOutcomeStats', $statsModule);
+        $this->assertStringContainsString('Unknown statistic id', $statsModule);
     }
 
     public function testFinalCombosAreRecordedForEndGameAggregations(): void
     {
-        $game = self::readFile(dirname(__DIR__) . '/hacknslash.game.php');
+        $statsModule = self::readFile(dirname(__DIR__) . '/modules/HNS_Stats.php');
 
-        $this->assertStringContainsString('recordFinalCombo', $game);
-        $this->assertStringContainsString('currentFinalComboSnapshot', $game);
-        $this->assertStringContainsString('final_combo', $game);
-        $this->assertStringContainsString('finalComboAggregates', $game);
-        $this->assertStringContainsString('currentScenarioKey', $game);
-        $this->assertStringContainsString('currentDifficultyKey', $game);
-        $this->assertStringContainsString('sort($comboPowers);', $game);
+        $this->assertStringContainsString('recordFinalCombo', $statsModule);
+        $this->assertStringContainsString('currentFinalComboSnapshot', $statsModule);
+        $this->assertStringContainsString('final_combo', $statsModule);
+        $this->assertStringContainsString('finalComboAggregates', $statsModule);
+        $this->assertStringContainsString('currentScenarioKey', $statsModule);
+        $this->assertStringContainsString('currentDifficultyKey', $statsModule);
+        $this->assertStringContainsString('sort($comboPowers);', $statsModule);
         $this->assertStringContainsString('combo_context_outcome', self::readFile(dirname(__DIR__) . '/dbmodel.sql'));
         $this->assertStringContainsString('combo_boss_outcome', self::readFile(dirname(__DIR__) . '/dbmodel.sql'));
     }
@@ -119,25 +119,26 @@ final class StructureTest extends TestCase
     public function testPowerHistoryRecordsWhichPowersArePlayedAndTaken(): void
     {
         $game = self::readFile(dirname(__DIR__) . '/hacknslash.game.php');
+        $statsModule = self::readFile(dirname(__DIR__) . '/modules/HNS_Stats.php');
         $dbmodel = self::readFile(dirname(__DIR__) . '/dbmodel.sql');
 
         $this->assertStringContainsString('power_history', $dbmodel);
-        $this->assertStringContainsString('recordPowerHistory', $game);
-        $this->assertStringContainsString('recordPowerHistory($playerId, $powerKey, \'played\')', $game);
+        $this->assertStringContainsString('recordPowerHistory', $statsModule);
+        $this->assertStringContainsString('recordPowerHistory($playerId, $powerKey, \'played\')', $statsModule);
         $this->assertStringContainsString('recordPowerHistory($playerId, $chosenPowerKey, \'taken\')', $game);
-        $this->assertStringContainsString('powerHistoryAggregates', $game);
+        $this->assertStringContainsString('powerHistoryAggregates', $statsModule);
     }
 
     public function testWinStreaksAreStoredByScenarioDifficultyAndPlayerCount(): void
     {
-        $game = self::readFile(dirname(__DIR__) . '/hacknslash.game.php');
+        $statsModule = self::readFile(dirname(__DIR__) . '/modules/HNS_Stats.php');
         $dbmodel = self::readFile(dirname(__DIR__) . '/dbmodel.sql');
 
         $this->assertStringContainsString('win_streak', $dbmodel);
         $this->assertStringContainsString('win_streak_context', $dbmodel);
-        $this->assertStringContainsString('recordWinStreak', $game);
-        $this->assertStringContainsString('winStreakAggregates', $game);
-        $this->assertStringContainsString('$outcome === \'win\'', $game);
+        $this->assertStringContainsString('recordWinStreak', $statsModule);
+        $this->assertStringContainsString('winStreakAggregates', $statsModule);
+        $this->assertStringContainsString('$outcome === \'win\'', $statsModule);
     }
 
     public function testGlobalStateArgsDoNotRequireLoggedPlayer(): void
