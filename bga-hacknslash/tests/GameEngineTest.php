@@ -20,9 +20,9 @@ final class GameEngineTest extends TestCase
 
     protected function setUp(): void
     {
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/monsters.php';
         include dirname(__DIR__) . '/modules/material/bonus_cards.inc.php';
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
         $this->monsters = $monsters;
         $this->powers = $bonus_cards;
         $this->bosses = $bosses;

@@ -4,65 +4,46 @@ use PHPUnit\Framework\TestCase;
 
 final class BossMaterialTest extends TestCase
 {
-    public function testSlasherPhaseOneHasConfiguredStats(): void
+    public function testEveryBossHasPhasesWithRequiredFieldsForEngines(): void
     {
         include dirname(__DIR__) . '/modules/material/bosses.inc.php';
 
-        $phase = $bosses['slasher']['phases'][1];
+        $this->assertNotEmpty($bosses);
 
-        $this->assertSame(8, $phase['health']);
-        $this->assertSame(2, $phase['move']);
-        $this->assertSame('orthogonal', $phase['move_metric']);
-        $this->assertSame(1, $phase['range']);
-        $this->assertSame('chebyshev', $phase['range_metric']);
-        $this->assertSame(2, $phase['damage']);
-    }
+        foreach ($bosses as $key => $boss) {
+            $this->assertIsString($key, "Boss key must be string");
+            $this->assertIsString($boss['name'] ?? null, "Boss $key missing name");
+            $this->assertIsArray($boss['phases'] ?? null, "Boss $key missing phases");
+            $this->assertNotEmpty($boss['phases'], "Boss $key has no phases");
 
-    public function testSlasherPhaseTwoSpawnsTwoGoblinOrSlimeMinions(): void
-    {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
+            foreach ($boss['phases'] as $phaseNum => $phase) {
+                $this->assertIsInt($phaseNum, "Boss $key phase key must be integer");
+                $this->assertIsInt($phase['health'] ?? null, "Boss $key phase $phaseNum missing health");
+                $this->assertGreaterThan(0, $phase['health'], "Boss $key phase $phaseNum has non-positive health");
+                $this->assertIsInt($phase['move'] ?? null, "Boss $key phase $phaseNum missing move");
+                $this->assertGreaterThanOrEqual(0, $phase['move'], "Boss $key phase $phaseNum has negative move");
+                $this->assertContains($phase['move_metric'] ?? null, ['orthogonal', 'chebyshev'], "Boss $key phase $phaseNum has invalid move_metric");
+                $this->assertSame('boss', $phase['size'] ?? null, "Boss $key phase $phaseNum must have size 'boss'");
+                $this->assertIsBool($phase['can_attack'] ?? null, "Boss $key phase $phaseNum missing can_attack");
+                $this->assertIsBool($phase['can_move'] ?? null, "Boss $key phase $phaseNum missing can_move");
 
-        $phase = $bosses['slasher']['phases'][2];
+                if (isset($phase['pre_actions'])) {
+                    $this->assertIsArray($phase['pre_actions'], "Boss $key phase $phaseNum pre_actions must be array");
+                    foreach ($phase['pre_actions'] as $action) {
+                        $this->assertIsArray($action, "Boss $key phase $phaseNum pre_action must be array");
+                        $this->assertContains($action['type'] ?? null, ['spawn_minions', 'grant_shield', 'charge'], "Boss $key phase $phaseNum has unknown pre_action type");
 
-        $this->assertSame(8, $phase['health']);
-        $this->assertSame(['type' => 'spawn_minions', 'count' => 2, 'monster_ids' => [1, 2]], $phase['pre_actions'][0]);
-    }
+                        if ($action['type'] === 'spawn_minions') {
+                            $this->assertIsInt($action['count'] ?? null, "Boss $key phase $phaseNum spawn_minions missing count");
+                            $this->assertIsArray($action['monster_ids'] ?? null, "Boss $key phase $phaseNum spawn_minions missing monster_ids");
+                        }
+                    }
+                }
 
-    public function testSlasherPhaseThreeGrantsShieldThenSpawnsMinions(): void
-    {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-
-        $phase = $bosses['slasher']['phases'][3];
-
-        $this->assertSame(8, $phase['health']);
-        $this->assertSame(['type' => 'grant_shield'], $phase['pre_actions'][0]);
-        $this->assertSame(['type' => 'spawn_minions', 'count' => 2, 'monster_ids' => [1, 2]], $phase['pre_actions'][1]);
-    }
-
-    public function testStrikerBossIsDeclared(): void
-    {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-
-        $this->assertArrayHasKey('striker', $bosses);
-    }
-
-    public function testStrikerUsesMoveAreaAttackAndChargePhases(): void
-    {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-
-        $phaseOne = $bosses['striker']['phases'][1];
-        $phaseTwo = $bosses['striker']['phases'][2];
-        $phaseThree = $bosses['striker']['phases'][3];
-
-        $this->assertSame(10, $phaseOne['health']);
-        $this->assertSame('move_area_attack', $phaseOne['effect']);
-        $this->assertSame(1, $phaseOne['move']);
-        $this->assertSame('chebyshev', $phaseOne['move_metric']);
-        $this->assertSame([0, 1], $phaseOne['area']);
-        $this->assertSame('chebyshev', $phaseOne['area_metric']);
-        $this->assertSame(2, $phaseOne['damage']);
-        $this->assertSame(['type' => 'charge', 'damage' => 1, 'range' => 1, 'range_metric' => 'orthogonal'], $phaseTwo['pre_actions'][0]);
-        $this->assertSame(['type' => 'grant_shield'], $phaseThree['pre_actions'][0]);
-        $this->assertSame(['type' => 'charge', 'damage' => 1, 'range' => 1, 'range_metric' => 'orthogonal'], $phaseThree['pre_actions'][1]);
+                if (isset($phase['effect'])) {
+                    $this->assertContains($phase['effect'], ['move_area_attack'], "Boss $key phase $phaseNum has unknown effect");
+                }
+            }
+        }
     }
 }

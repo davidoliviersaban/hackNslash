@@ -22,8 +22,8 @@ final class RoundEngineTest extends TestCase
 
     protected function setUp(): void
     {
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
+        include __DIR__ . '/fixtures/monsters.php';
+        include __DIR__ . '/fixtures/bosses.php';
         include dirname(__DIR__) . '/modules/material/bonus_cards.inc.php';
         $this->monsters = $monsters;
         $this->bosses = $bosses;

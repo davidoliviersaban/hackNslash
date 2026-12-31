@@ -14,7 +14,7 @@ final class BossEngineTest extends TestCase
 {
     public function testInitialBossEntityUsesPhaseOneHealth(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
 
         $entity = HNS_BossEngine::initialBossEntity('slasher', 900, 12, $bosses);
 
@@ -26,8 +26,8 @@ final class BossEngineTest extends TestCase
 
     public function testSlasherPhaseTwoSpawnsTwoMinionsMovesThemThenActs(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
         $bosses['slasher']['phases'][2]['range'] = 3;
 
         $events = [];
@@ -55,8 +55,8 @@ final class BossEngineTest extends TestCase
 
     public function testSlasherPhaseThreeGrantsShieldThenSpawnsThenActs(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
 
         $events = [];
         $state = $this->bossState(3, $monsters);
@@ -77,8 +77,8 @@ final class BossEngineTest extends TestCase
 
     public function testBossShieldActionRepairsAllBrokenShields(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
 
         $events = [];
         $state = $this->bossState(3, $monsters);
@@ -99,8 +99,8 @@ final class BossEngineTest extends TestCase
 
     public function testStrikerPhaseOneMovesThenHitsHeroesInArea(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
 
         $events = [];
         $state = $this->bossState(1, $monsters, 'striker');
@@ -118,8 +118,8 @@ final class BossEngineTest extends TestCase
 
     public function testStrikerPhaseTwoChargesBeforeMovingAndAreaAttack(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
 
         $events = [];
         $state = $this->bossState(2, $monsters, 'striker');
@@ -141,8 +141,8 @@ final class BossEngineTest extends TestCase
 
     public function testStrikerMovesDuringChargeWhenNoHeroCanBeCharged(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
 
         $events = [];
         $state = $this->bossState(2, $monsters, 'striker');
@@ -161,8 +161,8 @@ final class BossEngineTest extends TestCase
 
     public function testStrikerPhaseThreeGrantsShieldThenChargesAndAreaAttacks(): void
     {
-        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
 
         $events = [];
         $state = $this->bossState(3, $monsters, 'striker');

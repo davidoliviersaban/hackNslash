@@ -1428,7 +1428,7 @@ final class PowerResolverTest extends TestCase
     {
         $state = $this->state;
         unset($state['entities'][20], $state['entities'][21], $state['entities'][22], $state['entities'][23]);
-        $state['entities'][20] = ['id' => 20, 'type' => 'monster', 'type_arg' => 4, 'monster_size' => 'small', 'tile_id' => 2, 'health' => 1, 'state' => 'active', 'on_death' => 'explode'];
+        $state['entities'][20] = ['id' => 20, 'type' => 'monster', 'type_arg' => 4, 'monster_size' => 'small', 'tile_id' => 2, 'health' => 1, 'state' => 'active', 'on_death' => 'explode', 'damage' => 2];
 
         $result = HNS_PowerResolver::resolve('melee_chebyshev_1dmg', 10, ['target_entity_id' => 20], $state, $this->powers);
 

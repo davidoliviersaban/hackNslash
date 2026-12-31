@@ -13,7 +13,7 @@ final class MonsterAiTest extends TestCase
 
     protected function setUp(): void
     {
-        include dirname(__DIR__) . '/modules/material/monsters.inc.php';
+        include __DIR__ . '/fixtures/monsters.php';
         $this->monsters = $monsters;
         $this->state = [
             'tiles' => [
