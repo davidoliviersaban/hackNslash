@@ -88,4 +88,16 @@ final class DbModelTest extends TestCase
         $this->assertStringContainsString('`best_streak` INT(10) UNSIGNED NOT NULL DEFAULT \'0\'', $this->sql);
         $this->assertStringContainsString('UNIQUE KEY `win_streak_context` (`scenario`, `difficulty`, `player_count`)', $this->sql);
     }
+
+    public function testSchemaChangesLiveOnlyInDbmodel(): void
+    {
+        $sources = array_merge([dirname(__DIR__) . '/hacknslash.game.php'], glob(dirname(__DIR__) . '/modules/*.php'));
+        foreach ($sources as $source) {
+            $this->assertDoesNotMatchRegularExpression('/\b(ALTER|CREATE|DROP) TABLE\b|SHOW COLUMNS/i', (string) file_get_contents($source), basename($source));
+        }
+
+        foreach (['`entity_has_shield`', '`tile_spawn_label`', '`power_plays_remaining`'] as $column) {
+            $this->assertStringContainsString($column, $this->sql);
+        }
+    }
 }

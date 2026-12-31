@@ -835,7 +835,6 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     private function recordFinalCombo(string $outcome): void
     {
-        $this->ensureFinalComboTable();
         if ((int) $this->getUniqueValueFromDB('SELECT COUNT(*) FROM final_combo') > 0) {
             return;
         }
@@ -891,25 +890,8 @@ class Hacknslash extends \Bga\GameFramework\Table
         return is_string($bossKey) && $bossKey !== '' ? $bossKey : null;
     }
 
-    private function ensureFinalComboTable(): void
-    {
-        // Tables are declared in dbmodel.sql. Avoid runtime DDL on BGA tables:
-        // CREATE TABLE can take metadata locks and deadlock active page loads.
-    }
-
-    private function ensurePowerHistoryTable(): void
-    {
-        // Tables are declared in dbmodel.sql. Avoid runtime DDL on BGA tables.
-    }
-
-    private function ensureWinStreakTable(): void
-    {
-        // Tables are declared in dbmodel.sql. Avoid runtime DDL on BGA tables.
-    }
-
     private function recordWinStreak(string $scenario, string $difficulty, int $playerCount, string $outcome): void
     {
-        $this->ensureWinStreakTable();
         $safeScenario = $this->hns_sql_escape($scenario);
         $safeDifficulty = $this->hns_sql_escape($difficulty);
 
@@ -946,14 +928,12 @@ class Hacknslash extends \Bga\GameFramework\Table
     /** @return array<int, array<string, mixed>> */
     private function winStreakAggregates(): array
     {
-        $this->ensureWinStreakTable();
         $rows = $this->getCollectionFromDb('SELECT scenario, difficulty, player_count, current_streak, best_streak FROM win_streak ORDER BY best_streak DESC, current_streak DESC, scenario ASC, difficulty ASC, player_count ASC');
         return array_values($rows);
     }
 
     private function recordPowerHistory(int $playerId, string $powerKey, string $eventType): void
     {
-        $this->ensurePowerHistoryTable();
         $safeScenario = $this->hns_sql_escape($this->currentScenarioKey());
         $safeDifficulty = $this->hns_sql_escape($this->currentDifficultyKey());
         $safePowerKey = $this->hns_sql_escape($powerKey);
@@ -968,7 +948,6 @@ class Hacknslash extends \Bga\GameFramework\Table
     /** @return array<string, array<int, array<string, mixed>>> */
     private function finalComboAggregates(): array
     {
-        $this->ensureFinalComboTable();
 
         return [
             'winning_combos' => $this->comboAggregate("WHERE outcome = 'win'", 'wins'),
@@ -989,7 +968,6 @@ class Hacknslash extends \Bga\GameFramework\Table
     /** @return array<string, array<int, array<string, mixed>>> */
     private function powerHistoryAggregates(): array
     {
-        $this->ensurePowerHistoryTable();
 
         return [
             'powers_played' => $this->powerHistoryAggregate('played'),

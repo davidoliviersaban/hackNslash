@@ -86,7 +86,6 @@ final class SetupTest extends TestCase
         $boardSource = self::readFile(dirname(__DIR__) . '/modules/HNS_Board.php');
         $setupSource = self::readFile(dirname(__DIR__) . '/modules/HNS_Setup.php');
 
-        $this->assertStringContainsString('ensureEntityRuntimeColumns', $boardSource);
         $this->assertStringContainsString('entity_has_shield has_shield', $boardSource);
         $this->assertStringContainsString('entity_has_shield = $hasShield', $boardSource);
         $this->assertStringContainsString('entity_has_shield, entity_shield_broken', $setupSource);
@@ -101,14 +100,6 @@ final class SetupTest extends TestCase
         $this->assertStringContainsString('tile_spawn_label', $dbmodel);
         $this->assertStringContainsString('spawnLabelsByCoordinate', $setupSource);
         $this->assertStringContainsString('tile_spawn_label spawn_label', $boardSource);
-    }
-
-    public function testBoardMigratesExistingStudioEntityTables(): void
-    {
-        $boardSource = self::readFile(dirname(__DIR__) . '/modules/HNS_Board.php');
-
-        $this->assertStringContainsString('SHOW COLUMNS FROM entity LIKE', $boardSource);
-        $this->assertStringContainsString('ALTER TABLE entity ADD entity_has_shield', $boardSource);
     }
 
     public function testHeroesStartOnGeneratedStartTilesNotEntrance(): void

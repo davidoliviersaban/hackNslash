@@ -107,11 +107,6 @@ final class StructureTest extends TestCase
 
         $this->assertStringContainsString('recordFinalCombo', $game);
         $this->assertStringContainsString('currentFinalComboSnapshot', $game);
-        $this->assertStringContainsString('ensureFinalComboTable', $game);
-        $this->assertStringNotContainsString('CREATE TABLE IF NOT EXISTS final_combo', $game);
-        $this->assertStringNotContainsString('CREATE TABLE IF NOT EXISTS power_history', $game);
-        $this->assertStringNotContainsString('CREATE TABLE IF NOT EXISTS win_streak', $game);
-        $this->assertStringContainsString('Avoid runtime DDL on BGA tables', $game);
         $this->assertStringContainsString('final_combo', $game);
         $this->assertStringContainsString('finalComboAggregates', $game);
         $this->assertStringContainsString('currentScenarioKey', $game);

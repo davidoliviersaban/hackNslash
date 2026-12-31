@@ -4,7 +4,6 @@ trait HNS_Board
 {
     protected function getTilesForLevel(int $level): array
     {
-        $this->ensureTileSpawnLabelColumn();
         return $this->getCollectionFromDb("SELECT tile_id id, tile_x x, tile_y y, tile_type type, tile_state state, tile_level level, tile_spawn_label spawn_label FROM tile WHERE tile_level = $level");
     }
 
@@ -15,7 +14,6 @@ trait HNS_Board
 
     protected function getEntitiesForLevel(int $level): array
     {
-        $this->ensureEntityRuntimeColumns();
         return $this->getCollectionFromDb("SELECT e.entity_id id, e.entity_type type, e.entity_type_arg type_arg, e.entity_owner owner, e.entity_tile_id tile_id, e.entity_health health, e.entity_state state, e.entity_monster_size monster_size, e.entity_boss_key boss_key, e.entity_phase phase, e.entity_status status, e.entity_on_death on_death, e.entity_has_shield has_shield, e.entity_shield_broken shield_broken, e.entity_slot slot FROM entity e JOIN tile t ON t.tile_id = e.entity_tile_id WHERE t.tile_level = $level");
     }
 
@@ -59,7 +57,6 @@ trait HNS_Board
 
     protected function persistEngineState(array $state): void
     {
-        $this->ensureEntityRuntimeColumns();
         $entities = $state['entities'] ?? [];
         if (empty($entities)) {
             return;
@@ -111,21 +108,6 @@ trait HNS_Board
         $this->DbQuery("UPDATE player SET player_health = $health WHERE player_id = $playerId");
     }
 
-    private function ensureEntityRuntimeColumns(): void
-    {
-        static $done = false;
-        if ($done) {
-            return;
-        }
-
-        $hasShieldColumn = $this->getObjectFromDB("SHOW COLUMNS FROM entity LIKE 'entity_has_shield'");
-        if (!$hasShieldColumn) {
-            $this->DbQuery("ALTER TABLE entity ADD entity_has_shield TINYINT UNSIGNED NOT NULL DEFAULT '0' AFTER entity_on_death");
-        }
-
-        $done = true;
-    }
-
     /**
      * @param list<int> $ids
      * @return array<int, true>
@@ -169,35 +151,5 @@ trait HNS_Board
     {
         $level = (int) $this->getGameStateValue('current_level');
         $this->DbQuery("DELETE e FROM entity e JOIN tile t ON t.tile_id = e.entity_tile_id WHERE e.entity_type IN ('monster', 'boss') AND t.tile_level = $level AND (e.entity_state = 'dead' OR e.entity_health <= 0)");
-    }
-
-    protected function ensureTileSpawnLabelColumn(): void
-    {
-        static $done = false;
-        if ($done) {
-            return;
-        }
-
-        $hasColumn = $this->getObjectFromDB("SHOW COLUMNS FROM tile LIKE 'tile_spawn_label'");
-        if (!$hasColumn) {
-            $this->DbQuery("ALTER TABLE tile ADD tile_spawn_label VARCHAR(8) DEFAULT NULL AFTER tile_level");
-        }
-
-        $done = true;
-    }
-
-    protected function ensurePowerPlaysRemainingColumn(): void
-    {
-        static $done = false;
-        if ($done) {
-            return;
-        }
-
-        $hasColumn = $this->getObjectFromDB("SHOW COLUMNS FROM player_power LIKE 'power_plays_remaining'");
-        if (!$hasColumn) {
-            $this->DbQuery("ALTER TABLE player_power ADD power_plays_remaining TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER power_cooldown");
-        }
-
-        $done = true;
     }
 }
