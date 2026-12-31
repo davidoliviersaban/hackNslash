@@ -186,7 +186,6 @@ final class StructureTest extends TestCase
 
         $this->assertStringContainsString('HNS_RoundEngine::endPlayerTurn', $game);
         $this->assertStringContainsString('persistPlayerActionFlags', $game);
-        $this->assertStringContainsString("\$this->gamestate->nextState('endTurn');", $game);
     }
 
     public function testNextPlayerTransitionsToEnemyPhaseWhenAllHeroActionsAreSpent(): void
@@ -284,12 +283,17 @@ final class StructureTest extends TestCase
         $this->assertStringContainsString("'levelEndCheck' => 60", $states);
     }
 
-    public function testZombieTurnConsumesSkippedPlayerActionsBeforeAdvancing(): void
+    public function testZombieTurnHandlesEveryPlayerState(): void
     {
+        include dirname(__DIR__) . '/states.inc.php';
         $game = self::readFile(dirname(__DIR__) . '/hacknslash.game.php');
+        $zombieTurn = substr($game, strpos($game, 'public function zombieTurn('));
 
-        $this->assertStringContainsString('HNS_RoundEngine::endPlayerTurn($this->loadEngineState(), (int) $active_player)', $game);
-        $this->assertStringContainsString('$this->persistPlayerActionFlags($engineState[\'players\'][(int) $active_player]);', $game);
+        foreach ($machinestates as $state) {
+            if (in_array($state['type'], ['activeplayer', 'multipleactiveplayer'], true)) {
+                $this->assertStringContainsString("'" . $state['name'] . "' =>", $zombieTurn, $state['name']);
+            }
+        }
     }
 
     public function testPlayCardUsesDisplayedPlayerPowers(): void

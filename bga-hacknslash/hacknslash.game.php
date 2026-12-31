@@ -1299,10 +1299,15 @@ class Hacknslash extends \Bga\GameFramework\Table
     {
         $this->checkAction('actEndTurn');
         $playerId = (int) $this->getCurrentPlayerId();
+        $this->safeIncPlayerStat(1, 'turns_played', $playerId);
+        $this->endTurnFor($playerId);
+    }
+
+    private function endTurnFor(int $playerId): void
+    {
         $this->clearFreeActionChain();
         $state = HNS_RoundEngine::endPlayerTurn($this->loadEngineState(), $playerId);
         $this->persistPlayerActionFlags($state['players'][$playerId]);
-        $this->safeIncPlayerStat(1, 'turns_played', $playerId);
         $this->gamestate->setPlayerNonMultiactive($playerId, 'roundEnd');
     }
 
@@ -1360,7 +1365,11 @@ class Hacknslash extends \Bga\GameFramework\Table
     public function actSkipReward(): void
     {
         $this->checkAction('actSkipReward');
-        $playerId = (int) $this->getCurrentPlayerId();
+        $this->skipRewardFor((int) $this->getCurrentPlayerId());
+    }
+
+    private function skipRewardFor(int $playerId): void
+    {
         $this->clearRewardForPlayer($playerId);
         $this->notifyAllPlayers('rewardSkipped', clienttranslate('${player_name} skips a reward'), [
             'player_id' => $playerId,
@@ -1568,13 +1577,10 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     public function zombieTurn($state, $active_player): void
     {
-        $statename = $state['name'];
-        if ($state['type'] === 'activeplayer') {
-            $engineState = HNS_RoundEngine::endPlayerTurn($this->loadEngineState(), (int) $active_player);
-            $this->persistPlayerActionFlags($engineState['players'][(int) $active_player]);
-            $this->gamestate->nextState('endTurn');
-        } else {
-            throw new feException('Zombie mode not supported at this game state: ' . $statename);
-        }
+        match ($state['name']) {
+            'playerTurn' => $this->endTurnFor((int) $active_player),
+            'upgradeReward' => $this->skipRewardFor((int) $active_player),
+            default => throw new feException('Zombie mode not supported at this game state: ' . $state['name']),
+        };
     }
 }
