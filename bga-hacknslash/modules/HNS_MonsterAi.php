@@ -17,7 +17,7 @@ final class HNS_MonsterAi
             return ['state' => $state, 'events' => $events];
         }
 
-        $targetHeroId = self::closestHeroId($monsterEntityId, $state);
+        $targetHeroId = HNS_Pathfinding::closestHeroId($monsterEntityId, $state);
         if ($targetHeroId === null) {
             return ['state' => $state, 'events' => $events];
         }
@@ -52,28 +52,6 @@ final class HNS_MonsterAi
         }
 
         return ['state' => $state, 'events' => $events];
-    }
-
-    /** @param array<string, mixed> $state */
-    private static function closestHeroId(int $monsterEntityId, array $state): ?int
-    {
-        $monsterTile = HNS_BoardRules::entityTile($state, $monsterEntityId);
-        $closestHeroId = null;
-        $closestDistance = PHP_INT_MAX;
-
-        foreach ($state['entities'] as $entityId => $entity) {
-            if (($entity['type'] ?? null) !== 'hero' || ($entity['state'] ?? 'active') !== 'active') {
-                continue;
-            }
-
-            $distance = HNS_BoardRules::distance($monsterTile, HNS_BoardRules::entityTile($state, (int) $entityId));
-            if ($distance < $closestDistance || ($distance === $closestDistance && (int) $entityId < (int) $closestHeroId)) {
-                $closestDistance = $distance;
-                $closestHeroId = (int) $entityId;
-            }
-        }
-
-        return $closestHeroId;
     }
 
     /**
@@ -477,7 +455,7 @@ final class HNS_MonsterAi
         $bestSteps = PHP_INT_MAX;
         $requiresFullMove = ($monsterMaterial['effect'] ?? null) === 'charge';
 
-        foreach (self::reachableTilesBySteps($from, $tiles, $entities, $movingEntityId, $moveMetric, $maxSteps) as $tileId => $steps) {
+        foreach (HNS_Pathfinding::reachableTilesBySteps($from, $tiles, $entities, $movingEntityId, $moveMetric, $maxSteps) as $tileId => $steps) {
             if ($requiresFullMove && $steps < $maxSteps) {
                 continue;
             }
@@ -563,7 +541,7 @@ final class HNS_MonsterAi
         $bestDistance = $rangeDistanceFn($from, $to);
         $bestSteps = PHP_INT_MAX;
 
-        foreach (self::reachableTilesBySteps($from, $tiles, $entities, $movingEntityId, $moveMetric, $maxSteps) as $tileId => $steps) {
+        foreach (HNS_Pathfinding::reachableTilesBySteps($from, $tiles, $entities, $movingEntityId, $moveMetric, $maxSteps) as $tileId => $steps) {
             $tile = $tiles[$tileId];
             if (($monsterMaterial['range_metric'] ?? 'orthogonal') === 'orthogonal' && (int) $tile['x'] !== (int) $to['x'] && (int) $tile['y'] !== (int) $to['y']) {
                 continue;
@@ -580,48 +558,6 @@ final class HNS_MonsterAi
         }
 
         return $bestTile;
-    }
-
-    /**
-     * @param array<string, mixed> $from
-     * @param array<int, array<string, mixed>> $tiles
-     * @param array<int, array<string, mixed>> $entities
-     * @return array<int, int>
-     */
-    private static function reachableTilesBySteps(array $from, array $tiles, array $entities, int $movingEntityId, string $moveMetric, int $maxSteps): array
-    {
-        if ($maxSteps <= 0) {
-            return [];
-        }
-
-        $queue = [(int) $from['id']];
-        $stepsByTileId = [(int) $from['id'] => 0];
-
-        for ($index = 0; $index < count($queue); $index++) {
-            $currentTileId = $queue[$index];
-            $currentTile = $tiles[$currentTileId];
-            $currentSteps = $stepsByTileId[$currentTileId];
-            if ($currentSteps >= $maxSteps) {
-                continue;
-            }
-
-            foreach (self::neighboursForMoveMetric($currentTile, $tiles, $moveMetric) as $tile) {
-                $tileId = (int) $tile['id'];
-                if (isset($stepsByTileId[$tileId]) || !HNS_BoardRules::isTileWalkable($tile)) {
-                    continue;
-                }
-                if (!HNS_BoardRules::canEnterTile($tileId, $entities, $entities[$movingEntityId], $movingEntityId)) {
-                    continue;
-                }
-
-                $stepsByTileId[$tileId] = $currentSteps + 1;
-                $queue[] = $tileId;
-            }
-        }
-
-        unset($stepsByTileId[(int) $from['id']]);
-
-        return $stepsByTileId;
     }
 
     /**
@@ -643,7 +579,7 @@ final class HNS_MonsterAi
             }
 
             $currentTile = $tiles[$currentTileId];
-            foreach (self::neighboursForMoveMetric($currentTile, $tiles, $moveMetric) as $tile) {
+            foreach (HNS_Pathfinding::neighboursForMoveMetric($currentTile, $tiles, $moveMetric) as $tile) {
                 $tileId = (int) $tile['id'];
                 if (isset($stepsByTileId[$tileId]) || !HNS_BoardRules::isTileWalkable($tile)) {
                     continue;
@@ -658,52 +594,6 @@ final class HNS_MonsterAi
         }
 
         return null;
-    }
-
-    /**
-     * @param array<string, mixed> $tile
-     * @param array<int, array<string, mixed>> $tiles
-     * @return array<int, array<string, mixed>>
-     */
-    private static function neighboursForMoveMetric(array $tile, array $tiles, string $moveMetric): array
-    {
-        return $moveMetric === 'chebyshev'
-            ? self::chebyshevNeighbours($tile, $tiles)
-            : self::orthogonalNeighbours($tile, $tiles);
-    }
-
-    /**
-     * @param array<string, mixed> $tile
-     * @param array<int, array<string, mixed>> $tiles
-     * @return array<int, array<string, mixed>>
-     */
-    private static function orthogonalNeighbours(array $tile, array $tiles): array
-    {
-        $neighbours = [];
-        foreach ($tiles as $candidate) {
-            if (HNS_BoardRules::distance($tile, $candidate) === 1) {
-                $neighbours[] = $candidate;
-            }
-        }
-
-        return $neighbours;
-    }
-
-    /**
-     * @param array<string, mixed> $tile
-     * @param array<int, array<string, mixed>> $tiles
-     * @return array<int, array<string, mixed>>
-     */
-    private static function chebyshevNeighbours(array $tile, array $tiles): array
-    {
-        $neighbours = [];
-        foreach ($tiles as $candidate) {
-            if (HNS_BoardRules::diagonalDistance($tile, $candidate) === 1) {
-                $neighbours[] = $candidate;
-            }
-        }
-
-        return $neighbours;
     }
 
     private static function rangeBandScore(int $distance, int $minRange, int $maxRange): int

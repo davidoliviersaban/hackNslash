@@ -11,6 +11,7 @@ require_once(__DIR__ . '/modules/HNS_Board.php');
 require_once(__DIR__ . '/modules/HNS_SeededRandom.php');
 require_once(__DIR__ . '/modules/HNS_LevelGenerator.php');
 require_once(__DIR__ . '/modules/HNS_RoomSlotPattern.php');
+require_once(__DIR__ . '/modules/HNS_Pathfinding.php');
 require_once(__DIR__ . '/modules/HNS_MonsterAi.php');
 require_once(__DIR__ . '/modules/HNS_LevelReward.php');
 require_once(__DIR__ . '/modules/HNS_BossEngine.php');
