@@ -56,49 +56,7 @@ trait HNS_Stats
     /** @return array<int, string> */
     private function powerStatKeys(): array
     {
-        return [
-            'attack',
-            'strike',
-            'dash_1',
-            'dash_2',
-            'dash_3',
-            'dash_attack_1',
-            'dash_attack_2',
-            'dash_attack_3',
-            'fireball_1',
-            'fireball_2',
-            'fireball_3',
-            'grab_1',
-            'grab_2',
-            'grab_3',
-            'heal_1',
-            'heal_2',
-            'heal_3',
-            'jump_1',
-            'jump_2',
-            'jump_3',
-            'leech_1',
-            'leech_2',
-            'leech_3',
-            'vortex_1',
-            'vortex_2',
-            'vortex_3',
-            'whirlwind_1',
-            'whirlwind_2',
-            'whirlwind_3',
-            'power_strike_1',
-            'power_strike_2',
-            'power_strike_3',
-            'quick_strike_1',
-            'quick_strike_2',
-            'quick_strike_3',
-            'quick_shot_1',
-            'quick_shot_2',
-            'quick_shot_3',
-            'point_blank_1',
-            'point_blank_2',
-            'point_blank_3',
-        ];
+        return array_keys($this->bonus_cards);
     }
 
     private function safeInitPlayerStat(string $statName, int $playerId): void
