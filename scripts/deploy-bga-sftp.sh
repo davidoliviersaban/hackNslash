@@ -56,6 +56,8 @@ EXCLUDES=(
   "README.md"
   "readme.md"
   "docs"
+  "_ide_helper.php"
+  "bga-framework.d.ts"
 )
 
 BGAIGNORE_FILE="$LOCAL_PATH/.bgaignore"
