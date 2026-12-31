@@ -1,11 +1,6 @@
 <?php
 
-// Test fixture monsters: named by mechanic, not by balance values.
-// These are copies of material entries frozen for testing mechanics.
-// Balance changes to modules/material/monsters.inc.php must not break these tests.
-
 $monsters = [
-    // move=1 orthogonal, range=1 orthogonal, 1 damage (melee orthogonal)
     1 => [
         'name' => 'Test Melee Orthogonal',
         'level' => 1,
@@ -21,7 +16,6 @@ $monsters = [
         'can_move' => true,
         'can_attack_and_move' => false,
     ],
-    // move=2 chebyshev, range=1 orthogonal, 0 damage, slime effect
     2 => [
         'name' => 'Test Slime',
         'level' => 1,
@@ -38,7 +32,6 @@ $monsters = [
         'can_move' => true,
         'can_attack_and_move' => false,
     ],
-    // move=0, range=3 chebyshev, 1 damage (stationary ranged)
     3 => [
         'name' => 'Test Stationary Ranged',
         'level' => 1,
@@ -54,7 +47,6 @@ $monsters = [
         'can_move' => false,
         'can_attack_and_move' => false,
     ],
-    // move=1 orthogonal, range=1 orthogonal, 2 damage, explode effect
     4 => [
         'name' => 'Test Explode',
         'level' => 1,
@@ -72,7 +64,6 @@ $monsters = [
         'can_move' => true,
         'can_attack_and_move' => false,
     ],
-    // move=1 orthogonal, min_range=2, range=4 chebyshev (ranged with dead zone)
     5 => [
         'name' => 'Test Ranged Min Range',
         'level' => 1,
@@ -89,7 +80,6 @@ $monsters = [
         'can_move' => true,
         'can_attack_and_move' => false,
     ],
-    // move=1 orthogonal, min_range=2, range=3 chebyshev
     6 => [
         'name' => 'Test Ranged Min Range 2',
         'level' => 1,
@@ -106,7 +96,6 @@ $monsters = [
         'can_move' => true,
         'can_attack_and_move' => false,
     ],
-    // big, move=1 orthogonal, range=1 front_arc, 2 damage
     7 => [
         'name' => 'Test Big Front Arc',
         'level' => 1,
@@ -123,7 +112,6 @@ $monsters = [
         'can_move' => true,
         'can_attack_and_move' => false,
     ],
-    // big, move=1 orthogonal, range=1 orthogonal, charge effect
     8 => [
         'name' => 'Test Big Charge',
         'level' => 1,
@@ -140,7 +128,6 @@ $monsters = [
         'can_move' => true,
         'can_attack_and_move' => false,
     ],
-    // big, move=1 orthogonal, summon_then_flee effect
     9 => [
         'name' => 'Test Summon Then Flee',
         'level' => 1,

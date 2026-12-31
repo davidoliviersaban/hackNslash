@@ -1,8 +1,5 @@
 <?php
 
-// Test fixture bosses: frozen copies for testing mechanics.
-// Balance changes to modules/material/bosses.inc.php must not break these tests.
-
 $bosses = [
     'slasher' => [
         'name' => 'Test Slasher',
