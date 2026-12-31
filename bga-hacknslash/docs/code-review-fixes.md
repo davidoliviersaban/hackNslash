@@ -4,11 +4,13 @@ Structural and code-quality fixes found in the review of 2026-12-31. Each item n
 
 ## Status
 
-Items 1 to 7 are done on branch `refactor/wave2`. Power, monster and boss tests use test-local fixture material, so balance edits to `modules/material/` no longer break them. Item 8 is deferred: dropping `free_chain.passed_player_ids` needs a migration on existing BGA tables, and the state shape annotations need PHPStan, which the project does not use.
+Items 1 to 7 are done and merged. Power, monster and boss tests use test-local fixture material, so balance edits to `modules/material/` no longer break them. The suite runs on PHPUnit 13.
 
-Not verified on BGA Studio: zombie handling (item 1), and old Studio tables created before May 2026, which lack the columns the removed runtime migrations used to add (item 2).
+Item 8 is not done, on purpose. `free_chain.passed_player_ids` is `TEXT NOT NULL` without a default, so removing the write while existing tables keep the column would break every insert. The state shape annotations only pay off with PHPStan, which the project does not use.
 
-Behaviors that live only in `hacknslash.game.php` or `hacknslash.js` lost their source-text checks in item 3 and have no test yet: which players become multi-active in each phase, routing straight to `gameEnd` or `levelEndCheck` after a winning or level-clearing action, shared reward offers, engine errors turned into `BgaUserException`, and all client rendering. `tests/framework-stubs.php` lets the game class load in tests, so a fake-database subclass could cover them later.
+`tests/GameFlowTest.php` covers the behaviors that live in `hacknslash.game.php`: setup, free move, attacks, turn and round flow, traps, defeat, victory, shared rewards, upgrades and zombie handling. It runs the real game class against a fake BGA `Table` in `tests/framework-stubs.php`, backed by an in-memory SQLite database built from `dbmodel.sql` and a state machine read from `states.inc.php`. The fake throws where BGA silently loses data, for example when `getCollectionFromDb` would overwrite rows sharing a key.
+
+Not verified on BGA Studio: zombie handling, old Studio tables created before May 2026, which lack the columns the removed runtime migrations used to add, and the property declarations added to `Hacknslash`. Client rendering in `hacknslash.js` has no test.
 
 `AssetExistenceTest` stays red until `tiles/markers/free-action.webp` exists.
 
