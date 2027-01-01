@@ -36,10 +36,14 @@ final class RoomMaterialTest extends TestCase
             foreach ($layout['terrain'] as $cell) {
                 if (in_array($cell['x'], [0, $size - 1], true) || in_array($cell['y'], [0, $size - 1], true)) {
                     $this->assertContains($cell['terrain'], ['wall', 'entry', 'exit'], "$key border at {$cell['x']},{$cell['y']}");
+                } else {
+                    $this->assertNotSame('wall', $cell['terrain'], "$key interior at {$cell['x']},{$cell['y']}");
                 }
             }
 
             $anchor = ['x' => $layout['entry']['x'], 'y' => $size - 2];
+            $this->assertSame('.', $cells[$anchor['y']][$anchor['x']], "$key solo start");
+            $this->assertContains($cells[1][$layout['exit']['x']], ['.', 'a', 'b', 'c', 'd', 'A', 'B', 'C'], "$key exit approach");
             $this->assertSame([['x' => $anchor['x'] - 1, 'y' => $anchor['y']], ['x' => $anchor['x'] + 1, 'y' => $anchor['y']]], $layout['player_starts'], "$key heroes must stand where HNS_Setup places them, beside the entry");
 
             if ($deck === 'boss') {

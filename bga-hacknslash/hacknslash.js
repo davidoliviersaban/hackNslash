@@ -10,7 +10,8 @@ define([
   // =========================================================================
 
   var TILE_SIZE = 70;
-  var BORDER_TILE_SIZE = 36;
+  // Wall strips and stairways are 118 × 36 pixels.
+  var BORDER_TILE_SIZE = Math.round(TILE_SIZE * 36 / 118);
   var ANIM_MOVE_MS = 520;
   var ANIM_SYNC_MS = 620;
   var ANIM_LUNGE_FORWARD_MS = 170;
@@ -651,7 +652,7 @@ define([
   // =========================================================================
 
   /* eslint-disable no-undef */
-  jstpl_hns_tile = '<div id="hns_tile_${id}" class="hns_tile hns_tile_${type}" style="left:${left}px; top:${top}px; width:${width}px; height:${height}px; background-image:url(\'${image}\');" data-tile-id="${id}" role="button" tabindex="-1" aria-label="${type}" title="${type}"><span class="hns_spawn_label">${spawn_label}</span></div>';
+  jstpl_hns_tile = '<div id="hns_tile_${id}" class="hns_tile hns_tile_${type} ${rim_class}" style="left:${left}px; top:${top}px; width:${width}px; height:${height}px; background-image:url(\'${image}\');" data-tile-id="${id}" role="button" tabindex="-1" aria-label="${type}" title="${type}"><span class="hns_spawn_label">${spawn_label}</span></div>';
   jstpl_hns_entity = '<div id="hns_entity_${id}" class="hns_entity hns_entity_${type} hns_entity_${slug} ${state_class}" data-entity-id="${id}" data-entity-type="${type}" data-monster-key="${monster_key}" role="button" tabindex="-1" aria-label="${label}"><img src="${image}" alt="${label}" /><span class="hns_entity_effects">${effects}</span><span class="hns_entity_health">${health}</span></div>';
   jstpl_hns_monster_card = '<div id="hns_monster_card_${key}" class="hns_monster_card ${state_class}" data-monster-key="${key}" role="button" tabindex="0" aria-label="${name}"><div class="hns_monster_card_effects">${effects}</div><img src="${image}" alt="${name}" /><div class="hns_monster_card_footer"><strong>${name}</strong><span>${count}</span></div><div class="hns_monster_card_losses">${losses}</div></div>';
   jstpl_hns_power_card = '<div id="hns_power_card_${key}" class="hns_power_card ${classes}" data-power-key="${power_key}" data-slot="${slot}" role="button" tabindex="0" aria-label="${name}" title="${name}"><img src="${image}" alt="${name}" /><div class="hns_power_cooldown_overlay">${cooldown_overlay}</div><div class="hns_power_card_badges">${badges}</div></div>';
@@ -804,6 +805,7 @@ define([
         dojo.place(this.format_block('jstpl_hns_tile', {
           id: tile.id,
           type: tile.type,
+          rim_class: tile.type === 'wall' && box.width === box.height && box.width === BORDER_TILE_SIZE ? 'hns_wall_corner' : '',
           left: box.left,
           top: box.top,
           width: box.width,
