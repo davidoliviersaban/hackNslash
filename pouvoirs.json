@@ -1,0 +1,524 @@
+{
+  "titre": "Hack N Slash — Les sept verrous",
+  "intention": "Deux héros poursuivent un gobelin coiffé d’un casque de cuivre trop grand. Il a dérobé la clé du dernier verrou. À chaque salle, le sable du grand sablier descend. Quand la clé tourne enfin, on découvre pourquoi le voleur courait.",
+  "mode_emploi": "Une image indépendante par carte. Joindre les références indiquées, appliquer la direction artistique, puis combiner le décor de la salle, la continuité du pouvoir et le prompt du rang. Pour les rangs II et III, reprendre aussi l’image précédente comme référence de continuité. Les chemins sont relatifs à ce JSON. Les noms de sortie désignent les illustrations seules.",
+  "direction_artistique": {
+    "format": "Paysage 5:4, 1500 × 1200 px. Garder visages, point de contact et geste dans les 75 % centraux. Laisser respirer les coins supérieurs et le bas pour le cadre de la carte.",
+    "style": "Illustration de carte fantasy peinte, encrage brun nerveux, volumes sculptés par la lumière, acier rayé, cuir usé, expressions très lisibles. Exagération de bande dessinée dans les réactions des gobelins. Pierre bleu ardoise, lueurs de torches ambrées. Réserver la valeur la plus claire au geste du pouvoir.",
+    "lecture": "Un instant décisif, une silhouette dominante et une direction de mouvement lisible en miniature. Garder le même axe et les mêmes costumes sur les trois rangs. Faire évoluer les traces laissées dans le décor. Les traînées s’effacent derrière le geste. Un seul corps par héros.",
+    "exclusions": "Aucun texte, chiffre, symbole d’interface, grille, cadre, logo, signature, découpage en cases ou triptyque. Aucune blessure graphique. Éviter les halos qui masquent la pose.",
+    "heros": {
+      "rouge": "Guerrier brun aux cheveux courts, armure d’acier sombre, longue écharpe rouge déchirée, épée droite à deux mains.",
+      "violette": "Guerrière brune à queue haute, armure légère sombre, écharpe violette, deux lames courbes au côté. Pour les tirs, arc court en frêne noir."
+    },
+    "fil_rouge": "Le voleur porte un casque de cuivre cabossé et une clé en forme de soleil. Le faire apparaître uniquement lorsque la scène le demande, en second plan. La clé doit rester reconnaissable à sa couronne de dents triangulaires.",
+    "references_style": [
+      "powers/gemini-generated-image-2h3sk2h3sk2h3sk2.webp",
+      "powers/gemini-generated-image-bv1ldabv1ldabv1l.webp"
+    ]
+  },
+  "salles": [
+    {
+      "salle": 1,
+      "nom": "La herse",
+      "decor": "Sous la grille qui descend, un sablier monumental encore plein éclaire les dalles mouillées. La poursuite va de gauche à droite.",
+      "pouvoirs": [
+        {
+          "id": "attack",
+          "nom": "Attaque",
+          "references": [
+            "hero-2.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Prologue. La clé change de mains.",
+          "cartes": [
+            {
+              "id": "attack",
+              "rang": 0,
+              "sortie": "powers/attack-0.webp",
+              "prompt": "Violette dévie d’un revers de dague la morsure d’un gobelin sur son flanc. Une étincelle au ras de la garde. Derrière son épaule, le voleur décroche la clé solaire de sa ceinture. Son regard à elle vient de suivre la chaîne rompue."
+            }
+          ]
+        },
+        {
+          "id": "strike",
+          "nom": "Frappe",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Prologue. Le voleur se glisse sous la grille.",
+          "cartes": [
+            {
+              "id": "strike",
+              "rang": 0,
+              "sortie": "powers/strike-0.webp",
+              "prompt": "Rouge abat son épée à deux mains sur la garde d’un gobelin juste devant lui. Le monstre plie des deux genoux. Entre les bottes du guerrier et les dents de la herse, on aperçoit le casque de cuivre qui file avec la clé."
+            }
+          ]
+        },
+        {
+          "id": "dash",
+          "nom": "Dash",
+          "references": [
+            "hero-2.webp",
+            "monsters/slime.webp"
+          ],
+          "continuite": "Un filament de slime accroché à la botte, un sillage lilas parfaitement droit. Course au ras du sol, lames rengainées.",
+          "cartes": [
+            {
+              "id": "dash_1",
+              "rang": 1,
+              "sortie": "powers/dash-1.webp",
+              "prompt": "Violette s’arrache à la glu d’une courte impulsion. Le dernier fil vert casse derrière son talon. Les dents de la grille sont encore à hauteur d’épaule."
+            },
+            {
+              "id": "dash_2",
+              "rang": 2,
+              "sortie": "powers/dash-2.webp",
+              "prompt": "Elle traverse toute la flaque d’une foulée tendue. Son reflet violet fend l’eau jusqu’à la grille désormais à hauteur de taille. Les gouttes de glu restent loin derrière."
+            },
+            {
+              "id": "dash_3",
+              "rang": 3,
+              "sortie": "powers/dash-3.webp",
+              "prompt": "Elle ressort en glissade sous la dernière dent. Avant même que la première gerbe d’eau retombe, son pied avant reprend appui et une seconde gerbe jaillit. Sa main frôle le ruban de la clé."
+            }
+          ]
+        },
+        {
+          "id": "jump",
+          "nom": "Saut",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Rouge franchit la fosse qui longe la herse. Vue de profil en légère contre-plongée, écharpe rouge dessinant une arche.",
+          "cartes": [
+            {
+              "id": "jump_1",
+              "rang": 1,
+              "sortie": "powers/jump-1.webp",
+              "prompt": "Rouge ramène les genoux contre le torse au-dessus des pointes. Son ombre tombe sur une dalle libre du premier îlot. Un gobelin le regarde passer, bouche ouverte."
+            },
+            {
+              "id": "jump_2",
+              "rang": 2,
+              "sortie": "powers/jump-2.webp",
+              "prompt": "Sur le deuxième îlot, sa botte prend la place du gobelin. Surpris, celui-ci bascule d’un pas sur la dalle voisine, bras en moulinet, tandis que le guerrier amortit sa réception."
+            },
+            {
+              "id": "jump_3",
+              "rang": 3,
+              "sortie": "powers/jump-3.webp",
+              "prompt": "Au bout du plus large gouffre, Rouge atterrit épaule contre le plastron d’un orc. Le métal se creuse, l’orc recule d’un pas. La longue courbe écarlate relie encore les deux rives."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 2,
+      "nom": "La galerie des cloches",
+      "decor": "Des cordes de chanvre pendent entre de grandes cloches de bronze. Au fond, le voleur grimpe vers une passerelle.",
+      "pouvoirs": [
+        {
+          "id": "quick-strike",
+          "nom": "Frappe rapide",
+          "references": [
+            "hero-2.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Violette au milieu des cordes. Ses deux dagues tracent de courts éclats argentés séparés. Les pieds restent plantés.",
+          "cartes": [
+            {
+              "id": "quick_strike_1",
+              "rang": 1,
+              "sortie": "powers/quick-strike-1.webp",
+              "prompt": "Deux gobelins surgissent de part et d’autre. Violette croise ses avant-bras et frappe leurs deux brassards. Une corde coincée entre leurs coudes commence à se tendre."
+            },
+            {
+              "id": "quick_strike_2",
+              "rang": 2,
+              "sortie": "powers/quick-strike-2.webp",
+              "prompt": "Un troisième gobelin tombe d’une corde derrière elle. Deux étincelles persistent sur les premiers brassards quand sa lame retournée atteint déjà le troisième. La cloche s’incline."
+            },
+            {
+              "id": "quick_strike_3",
+              "rang": 3,
+              "sortie": "powers/quick-strike-3.webp",
+              "prompt": "Quatre gobelins serrés autour d’elle, quatre impacts distincts sur leurs armures. Violette achève la série accroupie, les lames en ciseaux. Le battant cogne le bronze et la poussière tombe en rideau."
+            }
+          ]
+        },
+        {
+          "id": "quick-shot",
+          "nom": "Tir rapide",
+          "references": [
+            "hero-2.webp",
+            "monsters/goblin-bomber.webp",
+            "monsters/goblin-wizard.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Depuis le pied de la passerelle, Violette vise vers la droite. Flèches empennées de blanc, trajectoires fines en éventail.",
+          "cartes": [
+            {
+              "id": "quick_shot_1",
+              "rang": 1,
+              "sortie": "powers/quick-shot-1.webp",
+              "prompt": "Deux bombardiers se penchent au balcon. Une première flèche vibre sur une épaulière, la seconde touche déjà l’autre. Une mèche allumée échappe à leurs mains."
+            },
+            {
+              "id": "quick_shot_2",
+              "rang": 2,
+              "sortie": "powers/quick-shot-2.webp",
+              "prompt": "Les deux bombardiers et un mage se découvrent entre les cloches oscillantes. Trois traits blancs passent dans les intervalles et touchent chacun une cible. Violette a déjà vidé sa main de corde."
+            },
+            {
+              "id": "quick_shot_3",
+              "rang": 3,
+              "sortie": "powers/quick-shot-3.webp",
+              "prompt": "Une cloche remonte et découvre un quatrième guetteur tout au fond. Trois flèches vibrent au premier balcon. La dernière file au-delà de leurs pointes jusqu’au guetteur, dont la lanterne bascule."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 3,
+      "nom": "Les écuries de guerre",
+      "decor": "La lanterne roule dans la paille. Des portes de box rayées de défenses cèdent une à une. Le casque de cuivre disparaît dans la poussière.",
+      "pouvoirs": [
+        {
+          "id": "point-blank",
+          "nom": "Tir à bout portant",
+          "references": [
+            "hero-2.webp",
+            "monsters/pig-rider.webp"
+          ],
+          "continuite": "Un seul cavalier sur son cochon rose, une oreille entaillée. Violette à gauche, arc très proche du groin, recul vers la droite.",
+          "cartes": [
+            {
+              "id": "point_blank_1",
+              "rang": 1,
+              "sortie": "powers/point-blank-1.webp",
+              "prompt": "À un souffle des défenses, une flèche frappe le chanfrein de fer. Le cochon recule d’un sabot, les oreilles dressées. Le cavalier perd son sourire."
+            },
+            {
+              "id": "point_blank_2",
+              "rang": 2,
+              "sortie": "powers/point-blank-2.webp",
+              "prompt": "Le cochon revient tête basse. La flèche suivante enfonce le chanfrein déjà marqué. Les sabots labourent un court sillon et le cavalier se cramponne aux deux oreilles."
+            },
+            {
+              "id": "point_blank_3",
+              "rang": 3,
+              "sortie": "powers/point-blank-3.webp",
+              "prompt": "Le dernier trait arrache le chanfrein et repousse monture et cavalier sur deux longueurs de dalle. Les quatre sabots quittent terre au-dessus de la mangeoire, paille en éventail."
+            }
+          ]
+        },
+        {
+          "id": "power-strike",
+          "nom": "Frappe puissante",
+          "references": [
+            "hero-1.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Rouge affronte le palefrenier orc au tablier clouté. Des morceaux de son bouclier déjà brisé jonchent le sol. Un seul coup lourd.",
+          "cartes": [
+            {
+              "id": "power_strike_1",
+              "rang": 1,
+              "sortie": "powers/power-strike-1.webp",
+              "prompt": "Rouge plante ses bottes et abat son épée sur l’épaulière de l’orc. Les rivets sautent. L’orc tient sa position, un genou plié sous le poids de la lame."
+            },
+            {
+              "id": "power_strike_2",
+              "rang": 2,
+              "sortie": "powers/power-strike-2.webp",
+              "prompt": "Une taille horizontale emporte l’orc jusqu’au fond du box. Deux longues rainures parallèles marquent le recul de ses talons. La cloison de bois se cintre dans son dos."
+            },
+            {
+              "id": "power_strike_3",
+              "rang": 3,
+              "sortie": "powers/power-strike-3.webp",
+              "prompt": "L’orc revient. Rouge concentre toute sa masse dans une frappe descendante. L’orc ne recule que d’une dalle mais son énorme épaulière se fend en deux. Les clous du tablier brillent dans l’éclair d’impact."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 4,
+      "nom": "La citerne",
+      "decor": "Une vanne de cuivre s’ouvre sur un bassin peu profond. Le reflet du sablier à moitié vide tremble dans l’eau noire.",
+      "pouvoirs": [
+        {
+          "id": "grab",
+          "nom": "Projection",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/pig-rider.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Rouge projette à mains nues une seule cible à travers le bassin, toujours jusqu’à la même bande de mosaïque blanche.",
+          "cartes": [
+            {
+              "id": "grab_1",
+              "rang": 1,
+              "sortie": "powers/grab-1.webp",
+              "prompt": "De face, Rouge saisit un gobelin par son baudrier et le lance droit devant lui. Le petit monstre, encore assis dans le vide, ouvre de grands yeux au-dessus de l’eau."
+            },
+            {
+              "id": "grab_2",
+              "rang": 2,
+              "sortie": "powers/grab-2.webp",
+              "prompt": "Un cavalier arrive de biais. Rouge pivote, saisit le harnais et détourne cochon et cavalier en diagonale vers la mosaïque. Un éventail d’eau suit leur vol, la selle tient bon."
+            },
+            {
+              "id": "grab_3",
+              "rang": 3,
+              "sortie": "powers/grab-3.webp",
+              "prompt": "Un orc le prend de flanc. Rouge passe la hanche sous son centre de gravité et le projette sur la mosaïque. Le plastron cabosse la bordure et deux murs d’eau se dressent."
+            }
+          ]
+        },
+        {
+          "id": "vortex",
+          "nom": "Vortex",
+          "references": [
+            "hero-2.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp",
+            "monsters/slime.webp"
+          ],
+          "continuite": "Violette désigne la bonde centrale à distance. Plongée oblique. Les sillons indigo convergent vers la bonde, chaque ennemi glisse d’un seul pas et reste visible.",
+          "cartes": [
+            {
+              "id": "vortex_1",
+              "rang": 1,
+              "sortie": "powers/vortex-1.webp",
+              "prompt": "Deux gobelins postés sur deux axes perpendiculaires glissent vers le petit œil noir de la bonde. Leurs talons tracent deux lignes nettes dans la vase."
+            },
+            {
+              "id": "vortex_2",
+              "rang": 2,
+              "sortie": "powers/vortex-2.webp",
+              "prompt": "Le courant atteint aussi les angles du bassin. Un slime et un orc en diagonale sont entraînés avec les gobelins. Quatre sillons se courbent vers le même centre."
+            },
+            {
+              "id": "vortex_3",
+              "rang": 3,
+              "sortie": "powers/vortex-3.webp",
+              "prompt": "Le tourbillon gagne jusqu’aux marches extérieures. Même les renforts du fond dérapent vers le centre. La spirale découvre sous l’eau une mosaïque en forme de soleil. Tous les monstres luttent encore debout."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 5,
+      "nom": "La forge des boucliers",
+      "decor": "Derrière la vanne, une rangée de boucliers translucides barre la forge. Leurs reflets bleus se découpent sur les fours éteints.",
+      "pouvoirs": [
+        {
+          "id": "fireball",
+          "nom": "Boule de feu",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Rouge lance une sphère de braise depuis sa main libre. Vue surélevée. Les flammes orange fleurissent derrière les boucliers bleus restés intacts. Même intensité au centre, zone croissante.",
+          "cartes": [
+            {
+              "id": "fireball_1",
+              "rang": 1,
+              "sortie": "powers/fireball-1.webp",
+              "prompt": "Une boule grosse comme le poing traverse le bouclier d’un orc. Une flambée très localisée illumine son visage stupéfait. À ses pieds, la poussière de charbon reste noire."
+            },
+            {
+              "id": "fireball_2",
+              "rang": 2,
+              "sortie": "powers/fireball-2.webp",
+              "prompt": "Au même point d’impact, quatre langues de feu courent dans les rigoles de la forge et atteignent les gobelins voisins devant, derrière et sur les côtés. Les coins restent dans l’ombre."
+            },
+            {
+              "id": "fireball_3",
+              "rang": 3,
+              "sortie": "powers/fireball-3.webp",
+              "prompt": "La déflagration atteint le deuxième rang. Les rigoles dessinent un vaste losange incandescent autour du noyau blanc. Les boucliers bleus se lisent à contre-jour et les gueules des fours se rallument."
+            }
+          ]
+        },
+        {
+          "id": "leech",
+          "nom": "Leech",
+          "references": [
+            "hero-2.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Violette, épuisée, affronte un orc derrière un bouclier translucide au bord fendu. Sa dague traverse la lumière bleue au contact. À chaque frappe, une unique perle d’or remonte le long de la lame jusqu’à son poignet.",
+          "cartes": [
+            {
+              "id": "leech_1",
+              "rang": 1,
+              "sortie": "powers/leech-1.webp",
+              "prompt": "Un genou au sol, Violette effleure le brassard de l’orc à travers l’écran bleu. Un mince fil pourpre relie la pointe à la perle d’or. Ses doigts se resserrent sur la garde."
+            },
+            {
+              "id": "leech_2",
+              "rang": 2,
+              "sortie": "powers/leech-2.webp",
+              "prompt": "Elle se redresse à mi-hauteur et engage toute la lame. Deux veines pourpres courent sur le plastron, l’orc ploie. Une seule perle de même taille éclaire le poignet de Violette."
+            },
+            {
+              "id": "leech_3",
+              "rang": 3,
+              "sortie": "powers/leech-3.webp",
+              "prompt": "Debout, regard assuré, Violette retourne sa dague contre le plastron. Trois larges veines de lumière violette arrachent l’éclat de l’armure. Le bouclier tient encore. L’unique perle d’or se reflète dans son œil."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 6,
+      "nom": "Le pont des chaînes",
+      "decor": "Au-dessus des fours, un pont suspendu mène à une porte ronde. Une attache cède, puis la pente du tablier s’accentue.",
+      "pouvoirs": [
+        {
+          "id": "dash-attack",
+          "nom": "Dash attaque",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Rouge traverse le pont en charges courtes. Chaque segment rectiligne de sa traînée rouge se termine par un coup d’épée au contact. Le corps apparaît uniquement à la dernière frappe.",
+          "cartes": [
+            {
+              "id": "dash_attack_1",
+              "rang": 1,
+              "sortie": "powers/dash-attack-1.webp",
+              "prompt": "Une charge brève s’arrête devant le premier gobelin. L’épée frappe son casque dans un éclat d’acier. La première maille du pont vient de sauter."
+            },
+            {
+              "id": "dash_attack_2",
+              "rang": 2,
+              "sortie": "powers/dash-attack-2.webp",
+              "prompt": "Le premier gobelin vacille encore près du premier éclat. La trajectoire repart à angle droit et Rouge frappe le deuxième garde au bout de cette deuxième charge. Le tablier se dérobe."
+            },
+            {
+              "id": "dash_attack_3",
+              "rang": 3,
+              "sortie": "powers/dash-attack-3.webp",
+              "prompt": "Trois départs, trois impacts le long d’une ligne brisée en escalier. Deux gobelins chancelants marquent les arrêts précédents. Rouge termine sa troisième charge contre l’orc de la porte, juste avant que le pont tombe."
+            }
+          ]
+        },
+        {
+          "id": "whirlwind",
+          "nom": "Tourbillon",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Sur le palier circulaire du pont, Rouge tourne sur lui-même, épée tendue. Son tranchant laisse un ruban de cuivre lumineux à hauteur de taille. Les ennemis restent au contact.",
+          "cartes": [
+            {
+              "id": "whirlwind_1",
+              "rang": 1,
+              "sortie": "powers/whirlwind-1.webp",
+              "prompt": "Deux gardes attaquent de face et de côté. La lame décrit un arc court qui les cueille tous deux. Un troisième gobelin en biais croit avoir trouvé une ouverture."
+            },
+            {
+              "id": "whirlwind_2",
+              "rang": 2,
+              "sortie": "powers/whirlwind-2.webp",
+              "prompt": "Le même gobelin se baisse trop tard. Le ruban se referme en cercle complet et touche aussi les gardes placés en diagonale. Le pan rouge de la cape se déploie au centre."
+            },
+            {
+              "id": "whirlwind_3",
+              "rang": 3,
+              "sortie": "powers/whirlwind-3.webp",
+              "prompt": "Depuis le bord qui s’effondre, Rouge fait un pas dans la mêlée. Une empreinte de poussière reste derrière sa botte. Le cercle de cuivre embrasse toute la garde autour de son nouvel appui, sur fond de pont en chute libre."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 7,
+      "nom": "Le dernier verrou",
+      "decor": "Les derniers grains tombent dans le sablier. Sous la serrure solaire, le voleur est acculé. De longues griffures marquent la face intérieure des battants.",
+      "pouvoirs": [
+        {
+          "id": "heal",
+          "nom": "Soin",
+          "references": [
+            "hero-2.webp",
+            "hero-1.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Violette soigne Rouge au pied du verrou. Des fils d’or chaud recousent la lumière entre les plaques de son armure. Le voleur observe, sa clé serrée contre lui.",
+          "cartes": [
+            {
+              "id": "heal_1",
+              "rang": 1,
+              "sortie": "powers/heal-1.webp",
+              "prompt": "Rouge est affaissé, son épée à plat sur le sol. Violette pose deux doigts sur son gantelet. Un fil doré rejoint ses phalanges. Il parvient à agripper le pommeau."
+            },
+            {
+              "id": "heal_2",
+              "rang": 2,
+              "sortie": "powers/heal-2.webp",
+              "prompt": "Deux nappes de fil d’or suivent les bras du guerrier. Rouge se hisse sur un genou, appuyé sur son épée. Le gobelin baisse ses oreilles et tend timidement la clé."
+            },
+            {
+              "id": "heal_3",
+              "rang": 3,
+              "sortie": "powers/heal-3.webp",
+              "prompt": "Trois grandes boucles d’or se rejoignent sur le plastron. Rouge se relève de toute sa hauteur et place son corps entre la porte et le gobelin. Au premier plan, la clé vient de tomber dans la paume de Violette."
+            }
+          ]
+        },
+        {
+          "id": "reinforce",
+          "nom": "Renforcement",
+          "references": [
+            "hero-2.webp",
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/slasher.webp"
+          ],
+          "continuite": "Violette transmet à Rouge une impulsion bleu électrique. Un chevron de lumière se forme sous ses bottes, orienté vers la porte. La clé solaire est engagée dans la serrure.",
+          "cartes": [
+            {
+              "id": "reinforce_1",
+              "rang": 1,
+              "sortie": "powers/reinforce-1.webp",
+              "prompt": "Épaule contre épaule, Violette touche le dos de Rouge. Un éclair bleu descend de sa paume jusqu’aux bottes du guerrier en position de départ. Le verrou commence à tourner."
+            },
+            {
+              "id": "reinforce_2",
+              "rang": 2,
+              "sortie": "powers/reinforce-2.webp",
+              "prompt": "Les battants s’écartent et séparent les héros. Depuis l’autre côté du palier, Violette tend le bras. Un éclair franchit toute la distance et rallume le chevron sous les bottes de Rouge. Une lame immense apparaît dans la fente."
+            },
+            {
+              "id": "reinforce_3",
+              "rang": 3,
+              "sortie": "powers/reinforce-3.webp",
+              "prompt": "À distance égale, Rouge s’élance dans un long sillage bleu. Une nouvelle impulsion crépite déjà dans la main de Violette. En contre-jour, le Slasher soulève ses lames dans la porte ouverte. Sous la cape violette, le voleur tremble en voyant le monstre qu’il voulait garder enfermé."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

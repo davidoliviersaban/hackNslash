@@ -9,3 +9,5 @@ bga-hacknslash/.phpunit.result.cache
 _*/
 generated_levels/
 imagesToPrint/
+design/
+generated_images/

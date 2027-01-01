@@ -1,0 +1,582 @@
+{
+  "titre": "Hack N Slash — Les sept verrous",
+  "intention": "Rouge et Violette poursuivent à travers sept salles le gobelin qui a volé la clé solaire. Quand la porte s’ouvre, ils découvrent pourquoi il voulait la garder fermée.",
+  "mode_emploi": "Une image indépendante par carte. Joindre les références indiquées, appliquer la direction artistique, puis combiner le décor de la salle, la continuité du pouvoir, le cadrage et le prompt du rang. Pour les rangs II et III, reprendre aussi l’image précédente comme référence de continuité. Les chemins sont relatifs à ce JSON. Les noms de sortie désignent les illustrations seules.",
+  "direction_artistique": {
+    "format": "Paysage 5:4, 1500 × 1200 px. Garder le sujet principal du rang dans les 75 % centraux. Laisser respirer les coins supérieurs et le bas pour le cadre de la carte.",
+    "style": "Illustration de carte fantasy peinte, encrage brun nerveux, volumes sculptés par la lumière, acier rayé, cuir usé, expressions très lisibles. Exagération de bande dessinée dans les réactions des gobelins. Pierre bleu ardoise, lueurs de torches ambrées. Réserver la valeur la plus claire au geste du pouvoir.",
+    "lecture": "Un instant décisif, une silhouette dominante et une direction de mouvement lisible en miniature. Raconter une action en trois temps. Reculer et monter à chaque rang en conservant le sens du mouvement, les repères du décor et les costumes. Le regard passe du héros à l’impact puis à l’effet d’ensemble. Faire évoluer les traces laissées dans le décor. Les traînées s’effacent derrière le geste. Un seul corps par héros. Garder les accessoires du même côté. Faire passer l’émotion par le regard et les appuis. Réserver l’argent aux frappes de précision, le carmin au vol de vie, l’or au soin et le bleu électrique au renforcement.",
+    "exclusions": "Aucun texte, chiffre, symbole d’interface, grille, cadre, logo, signature, découpage en cases ou triptyque. Aucune blessure graphique. Éviter les halos qui masquent la pose. Aucun sablier ni horloge. Aucun cheval dans les boxes ou les arrière-plans.",
+    "heros": {
+      "rouge": "Guerrier brun aux cheveux courts, armure d’acier sombre, longue écharpe rouge déchirée, épée droite à deux mains.",
+      "violette": "Guerrière brune à queue haute, armure légère sombre, écharpe violette, deux lames courbes au côté. Pour les tirs, arc court en frêne noir."
+    },
+    "fil_rouge": "Le gobelin au casque de cuivre dérobe la clé solaire dans le prologue. Il la perd en fuyant sous la herse de la salle du treuil. Les deux héros restent seuls devant la dernière porte jusqu’à l’arrivée du Slasher.",
+    "references_style": [
+      "powers/gemini-generated-image-2h3sk2h3sk2h3sk2.webp",
+      "powers/gemini-generated-image-bv1ldabv1ldabv1l.webp"
+    ],
+    "perspective": "Perspective rectiligne. Les poutres, les murs et les joints du sol restent droits. Aucune déformation fisheye, aucun dallage concentrique. Au rang III, conserver la distance du plan large et regarder en diagonale dans la profondeur du lieu. Seul l’effet du pouvoir peut dessiner un cercle autour du héros.",
+    "recit": "Chaque pouvoir raconte une action en trois temps dans un lieu reconnaissable. Le rang I situe le héros et un élément du décor. Le rang II montre comment l’action les met en relation. Le rang III révèle la conséquence et un indice sur la suite du voyage. Faire varier architecture, matériaux et lumière en passant d’un lieu à l’autre.",
+    "effets": {
+      "palette": {
+        "déplacement": "cyan pâle et aérien",
+        "attaque physique": "étincelles ambre",
+        "précision": "argent neutre, éclat blanc",
+        "feu": "orange incandescent",
+        "attraction": "indigo et violet profond",
+        "vol de vie": "carmin",
+        "soin": "or",
+        "renforcement": "bleu électrique"
+      },
+      "intensité": "Pour les gestes physiques, réserver le blanc au contact. Traits fins et effilés qui se dissipent vite, sans halo. Garder les visages, les armes et la matière du décor lisibles. Le rang augmente le nombre de gestes et leur portée, jamais l’épaisseur des traits. La couleur des écharpes reste propre aux costumes."
+    },
+    "anatomie": "Les orcs ont cinq doigts par main, pouce opposable compris. Deux bras, un coude par bras, poignets alignés, prises crédibles. Les bottes restent distinctes des mains et des armes.",
+    "bestiaire": {
+      "orc": "Reprendre monsters/orc.webp. Silhouette massive, mâchoire carrée, deux défenses inférieures ivoire, épaulières à pointes et baudrier croisé. Conserver la cuirasse pleine pour Frappe rapide.",
+      "gobelin": "Reprendre monsters/goblin.webp. Petite taille, silhouette mince, longues oreilles pointues, nez crochu, yeux ambre. Le cavalier reprend monsters/pig-rider.webp avec son casque rose.",
+      "controle": "Vérifier mains, appuis et articulations. Deux bras, deux jambes et cinq doigts par main. Conserver espèce et équipement entre les rangs. Aucun membre ne traverse le sol."
+    }
+  },
+  "salles": [
+    {
+      "salle": 1,
+      "nom": "La herse",
+      "decor": "Des torches se reflètent sur les dalles mouillées. La herse descend à l’entrée du passage. Un aqueduc effondré ouvre une seconde voie au-dessus du gouffre.",
+      "pouvoirs": [
+        {
+          "id": "attack",
+          "nom": "Attaque",
+          "references": [
+            "hero-2.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Prologue. La clé change de mains.",
+          "cartes": [
+            {
+              "id": "attack",
+              "rang": 0,
+              "sortie": "powers/attack-0.webp",
+              "prompt": "Violette dévie d’un revers de dague la morsure d’un gobelin sur son flanc. Une étincelle au ras de la garde. Derrière son épaule, le voleur décroche la clé solaire de sa ceinture. Son regard à elle vient de suivre la chaîne rompue."
+            }
+          ]
+        },
+        {
+          "id": "strike",
+          "nom": "Frappe",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Prologue. Le voleur se glisse sous la grille.",
+          "cartes": [
+            {
+              "id": "strike",
+              "rang": 0,
+              "sortie": "powers/strike-0.webp",
+              "prompt": "Rouge abat son épée à deux mains sur la garde d’un gobelin juste devant lui. Le monstre plie des deux genoux. Entre les bottes du guerrier et les dents de la herse, on aperçoit le casque de cuivre qui file avec la clé."
+            }
+          ]
+        },
+        {
+          "id": "dash",
+          "nom": "Dash",
+          "references": [
+            "hero-2.webp",
+            "monsters/slime.webp"
+          ],
+          "continuite": "Violette court droit vers le passage, franchit la herse et ressort de l’autre côté. Un fin sillage cyan se mêle aux éclaboussures.",
+          "cartes": [
+            {
+              "id": "dash_1",
+              "rang": 1,
+              "sortie": "powers/dash-1.webp",
+              "prompt": "Violette s’élance, sa botte chasse l’eau en une gerbe. La grille de fer commence à descendre.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "dash_2",
+              "rang": 2,
+              "sortie": "powers/dash-2.webp",
+              "prompt": "Violette traverse la flaque d’une foulée tendue. Son sillage cyan se reflète dans l’eau. La herse est déjà à hauteur de taille.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "dash_3",
+              "rang": 3,
+              "sortie": "powers/dash-3.webp",
+              "prompt": "Violette finit sa glissade vers nous, bottes en avant, déjà de l’autre côté de la herse. Derrière elle, les dents descendent au ras des dalles. Deux gerbes d’eau marquent le passage. Deux sillages cyan pâle partent de sous la herse et s’ouvrent en éventails d’eau aux bottes.",
+              "cadrage": "Contrechamp depuis la sortie. La grille de face ferme toute la largeur du fond derrière Violette."
+            }
+          ]
+        },
+        {
+          "id": "jump",
+          "nom": "Saut",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Rouge franchit un gouffre de plusieurs longueurs de corps. Le rang I montre le départ. Les rangs II et III montrent deux versions de l’atterrissage sur la même terrasse pavée, avec les arches de l’aqueduc à gauche et les cascades à droite. L’écharpe flotte encore au-dessus de Rouge. Les dalles se brisent dès le rang II. Le souffle cyan indique le recul, les impacts ambrés sur les armures signalent les dégâts du rang III.",
+          "cartes": [
+            {
+              "id": "jump_1",
+              "rang": 1,
+              "sortie": "powers/jump-1.webp",
+              "prompt": "Rouge prend son élan au bord gauche. Le pied arrière quitte la corniche qui s’effrite, le genou avant monte et les bras donnent l’impulsion.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "jump_2",
+              "rang": 2,
+              "sortie": "powers/jump-2.webp",
+              "prompt": "Rouge se réceptionne sur ses deux bottes, genoux fléchis, poings en arrière. Les dalles se fendent et se soulèvent sous ses pieds. Deux vagues d’air cyan et de poussière repoussent les gobelins de part et d’autre sans les blesser. Aucun éclat de contact sur les monstres.",
+              "cadrage": "Plan moyen de face au ras du dallage. Les fissures occupent le premier plan. Garder les bottes et les deux gobelins visibles."
+            },
+            {
+              "id": "jump_3",
+              "rang": 3,
+              "sortie": "powers/jump-3.webp",
+              "prompt": "À l’atterrissage, Rouge abat son poing ganté au sol, un genou à terre. Le choc inflige des dégâts avant de repousser les monstres. Des fissures ambrées rayonnent sous le poing, des éclats d’impact frappent les armures, puis l’orc et les gobelins sont projetés en l’air parmi les blocs de pierre.",
+              "cadrage": "Plan élargi de face. Le poing au premier plan est le point de départ de l’onde. Les ennemis décollent en éventail autour de Rouge, sur fond de cascades."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 2,
+      "nom": "La galerie des cloches",
+      "decor": "Des cordes de chanvre pendent entre de grandes cloches de bronze. Au fond, le voleur grimpe vers une passerelle.",
+      "pouvoirs": [
+        {
+          "id": "quick-strike",
+          "nom": "Frappe rapide",
+          "references": [
+            "hero-2.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Violette domine le centre de la galerie des cloches. Le même orc en cuirasse occupe le bord droit. Deux dagues courbes bien visibles, une dans chaque main. Les trajectoires argentées prolongent les lames jusqu’aux étincelles ambrées du contact. Une seule Violette nette. Les poses précédentes se dissipent derrière elle, en teintes assourdies et de plus en plus transparentes. Garder les mains reliées aux avant-bras. Aucun bras supplémentaire opaque, aucune série de griffures parallèles.",
+          "cartes": [
+            {
+              "id": "quick_strike_1",
+              "rang": 1,
+              "sortie": "powers/quick-strike-1.webp",
+              "prompt": "Violette ouvre les bras après deux tailles croisées. Ses yeux suivent le point de contact sur le plastron de l’orc. Les deux dagues tracent un X fin. Aucune rémanence.",
+              "cadrage": "Plan américain de trois quarts à hauteur du regard. La cloche de bronze domine l’épaule de l’orc."
+            },
+            {
+              "id": "quick_strike_2",
+              "rang": 2,
+              "sortie": "powers/quick-strike-2.webp",
+              "prompt": "Violette passe en fente basse sous la garde et enchaîne une troisième taille. Une seule pose antérieure translucide, plus haute, décompose le mouvement des bras et des dagues. La botte arrière chasse la poussière.",
+              "cadrage": "Plan moyen sur les appuis et les lames. L’orc recule à droite."
+            },
+            {
+              "id": "quick_strike_3",
+              "rang": 3,
+              "sortie": "powers/quick-strike-3.webp",
+              "prompt": "Violette fonce vers nous et termine ses quatre frappes sur le même orc. Deux poses antérieures décalées en transparence déploient les bras et les dagues en éventail. Les deux lames du premier plan croisent leurs sillages au-dessus des éclats de bois.",
+              "cadrage": "Vue légèrement plongeante, Violette au centre en raccourci, visage net. L’épaule de l’orc au premier plan donne la profondeur. Garder les positions successives des bras lisibles en miniature."
+            }
+          ]
+        },
+        {
+          "id": "quick-shot",
+          "nom": "Tir rapide",
+          "references": [
+            "hero-2.webp",
+            "monsters/goblin-bomber.webp",
+            "monsters/goblin-wizard.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Violette tire avec le même arc en frêne noir dans la galerie des cloches. Les empennages blancs et les étincelles aux points d’impact signalent les cibles touchées. Aux rangs II et III, une légère rémanence de la main de corde suggère les décoches successives. De fins sillages argentés divergent depuis le haut de la poignée, un par cible. Une flèche en bois par impact.",
+          "cartes": [
+            {
+              "id": "quick_shot_1",
+              "rang": 1,
+              "sortie": "powers/quick-shot-1.webp",
+              "prompt": "Deux bombardiers au balcon. Une flèche plantée dans la première épaulière, une autre en vol juste devant la seconde. Une bombe tombe.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "quick_shot_2",
+              "rang": 2,
+              "sortie": "powers/quick-shot-2.webp",
+              "prompt": "Les deux bombardiers au balcon sont touchés au plastron et une bombe tombe sous la galerie. La troisième flèche heurte la protection violette du mage gobelin à barbe blanche. Son bâton au cristal vert lui échappe.",
+              "cadrage": "Par-dessus l’épaule de Violette à gauche. Les trois gobelins se détachent à droite sur la diagonale de la rambarde au fanion rouge."
+            },
+            {
+              "id": "quick_shot_3",
+              "rang": 3,
+              "sortie": "powers/quick-shot-3.webp",
+              "prompt": "Violette bondit de la galerie et décoche quatre flèches en plein vol. Son bras gauche tient l’arc, les positions successives de son bras droit s’estompent derrière elle. Deux bombardiers en haut, le mage dans l’escalier puis le garde au premier plan basculent sous les impacts. Le garde lâche sa lanterne au-dessus de la paille. Un cochon surgit du box.",
+              "cadrage": "Plan large, Violette en pied à gauche, jambes repliées et écharpe au vent. Quatre sillages argentés divergent vers les ennemis échelonnés du balcon au bord de la porcherie. La lanterne éclaire la paille en contrebas."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 3,
+      "nom": "La porcherie de guerre",
+      "decor": "Sous la galerie des cloches, les gobelins élèvent leurs cochons de combat dans des boxes bas. La lanterne roule dans la paille entre les mangeoires et les portes rayées de coups de défenses.",
+      "pouvoirs": [
+        {
+          "id": "point-blank",
+          "nom": "Tir à bout portant",
+          "references": [
+            "hero-2.webp",
+            "monsters/pig-rider.webp"
+          ],
+          "continuite": "Un seul cavalier sur son cochon rose, une oreille entaillée. Violette à gauche, arc très proche du groin, recul vers la droite. Une seule flèche par tir. Après la décoche, arc vide et corde revenue au repos.",
+          "cartes": [
+            {
+              "id": "point_blank_1",
+              "rang": 1,
+              "sortie": "powers/point-blank-1.webp",
+              "prompt": "À un souffle des défenses, une flèche frappe le chanfrein de fer. Le cochon recule d’un sabot, les oreilles dressées. Le cavalier perd son sourire.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "point_blank_2",
+              "rang": 2,
+              "sortie": "powers/point-blank-2.webp",
+              "prompt": "Le cochon revient tête basse. La flèche suivante enfonce le chanfrein déjà marqué. Les sabots labourent un court sillon et le cavalier se cramponne aux deux oreilles.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "point_blank_3",
+              "rang": 3,
+              "sortie": "powers/point-blank-3.webp",
+              "prompt": "Violette, droitière, tient l’arc du bras gauche tendu. Sa main droite vient de lâcher la corde et reste près de sa joue. Une seule flèche frappe le chanfrein de fer encore fixé au front du cochon. Un unique trait argenté rectiligne relie le dessus de la poignée à cet impact blanc. Monture et cavalier décollent au-dessus de la mangeoire dans une gerbe de paille.",
+              "cadrage": "Plongée oblique. Violette au premier plan en bas à gauche, buste de trois quarts face, épaule gauche vers la cible. Les boxes et les sillons dans la paille fuient vers la mangeoire en haut à droite. Aligner le regard, le haut de la poignée et le chanfrein sur la diagonale du tir. Garder la lanterne au sol au premier plan à droite."
+            }
+          ]
+        },
+        {
+          "id": "power-strike",
+          "nom": "Frappe puissante",
+          "references": [
+            "hero-1.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Rouge affronte l’orc au tablier clouté dans l’allée de la porcherie. La lanterne éclaire un box ouvert. Des cochons roses observent depuis le box voisin.",
+          "cartes": [
+            {
+              "id": "power_strike_1",
+              "rang": 1,
+              "sortie": "powers/power-strike-1.webp",
+              "prompt": "Rouge plante ses bottes et abat son épée sur l’épaulière de l’orc. Les rivets sautent. L’orc tient sa position, un genou plié sous le poids de la lame.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "power_strike_2",
+              "rang": 2,
+              "sortie": "powers/power-strike-2.webp",
+              "prompt": "Une taille horizontale fait reculer l’orc jusqu’au seuil du box. Il chancelle encore debout, la cloison du fond intacte derrière lui.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "power_strike_3",
+              "rang": 3,
+              "sortie": "powers/power-strike-3.webp",
+              "prompt": "Le choc arrache l’orc au sol et l’enfonce dans la cloison au fond du box. Les madriers éclatent derrière son dos. Deux longs sillons dans la paille relient le geste de Rouge aux bottes de l’orc. Un arc ambré prolonge la lame. Paille et bois jaillissent en éventail derrière l’orc.",
+              "cadrage": "Vue large en profondeur depuis l’allée. Rouge au premier plan, l’orc dans la paroi au fond du box."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 4,
+      "nom": "La citerne",
+      "decor": "Dans la citerne, une vanne de cuivre sur le mur gauche alimente un bassin rectangulaire. Sous quelques centimètres d’eau, un soleil de mosaïque entoure la bonde centrale. Un escalier remonte au fond à droite.",
+      "pouvoirs": [
+        {
+          "id": "grab",
+          "nom": "Projection",
+          "references": [
+            "hero-1.webp",
+            "monsters/orc.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Rouge projette un orc au baudrier croisé et aux épaulières à pointes dans l’eau à hauteur de cheville. Même bassin et même angle que Vortex. Le dallage est intact, la margelle droite suit uniquement les murs.",
+          "cartes": [
+            {
+              "id": "grab_1",
+              "rang": 1,
+              "sortie": "powers/grab-1.webp",
+              "prompt": "Rouge se baisse sous le bras de l’orc et agrippe à deux mains le baudrier de son plastron. L’orc ouvre de grands yeux quand ses talons décollent.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "grab_2",
+              "rang": 2,
+              "sortie": "powers/grab-2.webp",
+              "prompt": "Rouge pivote, dos contre le ventre de l’orc. Il tire l’avant-bras droit de l’orc au-dessus de son épaule. Le poids bascule sur la hanche, les bottes quittent l’eau. La main libre de l’orc est fermée.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "grab_3",
+              "rang": 3,
+              "sortie": "powers/grab-3.webp",
+              "prompt": "Rouge termine sa rotation, les pieds ancrés dans l’eau. Une étoile blanc-or éclate devant ses paumes. Un croissant de lumière ambrée et des étincelles remontent derrière les bottes de l’orc en plein vol. Le petit gobelin bascule dans la gerbe d’eau. Le choc lumineux reste distinct des éclaboussures.",
+              "cadrage": "Légère plongée oblique. Rouge en bas à gauche, l’orc massif en plein vol au centre, le gobelin à droite. Les filets d’eau suivent la diagonale du lancer. Mosaïque solaire visible sous la trajectoire."
+            }
+          ]
+        },
+        {
+          "id": "vortex",
+          "nom": "Vortex",
+          "references": [
+            "hero-2.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp",
+            "monsters/slime.webp"
+          ],
+          "continuite": "Même bassin vu depuis la même rive que Projection. Violette désigne la bonde centrale. Les sillons indigo convergent vers la mosaïque, chaque ennemi glisse d’un seul pas. Le slime est une masse gélatineuse violette sans membres, posée à la surface de l’eau.",
+          "cartes": [
+            {
+              "id": "vortex_1",
+              "rang": 1,
+              "sortie": "powers/vortex-1.webp",
+              "prompt": "Deux gobelins postés sur deux axes perpendiculaires glissent vers le petit œil noir de la bonde. Leurs talons tracent deux lignes nettes dans la vase.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "vortex_2",
+              "rang": 2,
+              "sortie": "powers/vortex-2.webp",
+              "prompt": "Le courant atteint aussi les angles du bassin. Un slime et un orc en diagonale sont entraînés avec les gobelins. Quatre sillons se courbent vers le même centre.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "vortex_3",
+              "rang": 3,
+              "sortie": "powers/vortex-3.webp",
+              "prompt": "Le tourbillon gagne jusqu’aux marches extérieures. Même les renforts du fond dérapent vers le centre. La spirale découvre sous l’eau une mosaïque en forme de soleil. Tous les monstres luttent encore debout. Les crêtes d’écume suivent les courants indigo vers la bonde violette. La mosaïque reste visible.",
+              "cadrage": "Plan large en plongée oblique, dans la profondeur du décor. L’effet global domine, le héros reste identifiable à son écharpe. Les sillons de toute la citerne convergent vers la bonde au centre de la spirale."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 5,
+      "nom": "La forge éteinte",
+      "decor": "Derrière la vanne, une longue fonderie de brique noircie. Fours carrés à gauche, rigoles de coulée parallèles, enclume et marteau au premier plan. Un creuset pend au-dessus de la sortie vers le pont.",
+      "pouvoirs": [
+        {
+          "id": "fireball",
+          "nom": "Boule de feu",
+          "references": [
+            "hero-1.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Trois instants du même tir, même direction de gauche à droite. Rouge à gauche, épaule gauche au premier plan, poing gauche ganté fermé dans l’axe de son avant-bras. À droite, un orc aux épaulières de fer et deux congénères en retrait. Aucun bouclier, aucune bulle. Garder les visages lisibles à travers les flammes.",
+          "cartes": [
+            {
+              "id": "fireball_1",
+              "rang": 1,
+              "sortie": "powers/fireball-1.webp",
+              "prompt": "À mi-chemin entre le gantelet et l’orc stupéfait, une boule de feu plus grosse que sa tête occupe un tiers de la hauteur de l’image. Sa silhouette ronde se détache sur la pierre sombre. Un cœur blanc tourbillonne sous la surface orange et une traîne de flammes remonte vers le poing. Derrière le marteau posé sur l’enclume, les fours sont encore noirs.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "fireball_2",
+              "rang": 2,
+              "sortie": "powers/fireball-2.webp",
+              "prompt": "La sphère percute le plastron de l’orc. Il rejette la tête en arrière, les yeux écarquillés. Une couronne de feu remonte sur ses épaulières et deux langues de flammes se propagent vers ses voisins. Les flammes empruntent les rigoles de coulée.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "fireball_3",
+              "rang": 3,
+              "sortie": "powers/fireball-3.webp",
+              "prompt": "La sphère a éclaté. Les trois orcs brûlent au milieu de grandes gerbes d’étincelles et de jets de flammes qui jaillissent entre les dalles. Le souffle rabat l’écharpe de Rouge derrière lui. Les trois visages se détachent dans le brasier. Les fours se rallument en enfilade et révèlent le voleur au casque de cuivre qui court vers le pont suspendu. Des langues de feu orange rayonnent depuis le cœur incandescent et rallument les fours.",
+              "cadrage": "Plan large en plongée oblique, dans la profondeur du décor. L’effet global domine, le héros reste identifiable à son écharpe. Le brasier occupe les deux tiers du cadre. Trois orcs émergent des flammes, Rouge se détache en bas à gauche."
+            }
+          ]
+        },
+        {
+          "id": "leech",
+          "nom": "Vol de vie",
+          "references": [
+            "hero-2.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Forge rallumée. Violette à gauche, même orc massif à droite. Au contact, la dague sert de conduit. Une traînée de particules carmin part de la cuirasse de l’orc, longe la lame et s’enroule autour du bras de Violette jusqu’à une seule lueur dorée sur son cœur. Seul le flux prélevé grossit, le soin reste identique. Aucune bulle, aucun bouclier, aucun sang.",
+          "cartes": [
+            {
+              "id": "leech_1",
+              "rang": 1,
+              "sortie": "powers/leech-1.webp",
+              "prompt": "Violette épuisée, un genou à terre, appuie sa dague contre le plastron de l’orc triomphant. Un premier filet de lumière s’en échappe, court vers sa main et réveille une étincelle d’or sur son cœur.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "leech_2",
+              "rang": 2,
+              "sortie": "powers/leech-2.webp",
+              "prompt": "Les genoux de l’orc fléchissent, ses couleurs s’éteignent. Violette reprend appui. Des volutes d’énergie carmin chargées de particules quittent le plastron, remontent son bras et se concentrent en un point d’or sur son cœur.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "leech_3",
+              "rang": 3,
+              "sortie": "powers/leech-3.webp",
+              "prompt": "Au pied de Violette redressée, l’orc gris et vidé de ses forces s’affaisse sur les dalles. Le dernier souffle carmin s’élève de son armure en une grande courbe qui enveloppe le bras de Violette et se résorbe dans la même étincelle dorée. La lumière revient sur son visage. Un ruban carmin ponctué de particules remonte du plastron gris au cœur doré de Violette par son bras.",
+              "cadrage": "Plan large en plongée oblique, perspective rectiligne. Le contraste entre l’orc éteint en bas à droite et Violette rayonnante debout à gauche raconte le transfert."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 6,
+      "nom": "La salle du treuil",
+      "decor": "Au bout du pont suspendu, un corps de garde rectangulaire au sol de larges madriers parallèles. Par les fenêtres brisées, les montagnes sous la lune. Un treuil de chêne commande les chaînes de la herse qui précède le dernier verrou.",
+      "pouvoirs": [
+        {
+          "id": "dash-attack",
+          "nom": "Dash attaque",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp",
+            "monsters/orc.webp"
+          ],
+          "continuite": "Sur le pont suspendu, garder la cape rouge en tissu mat. Un souffle cyan pâle, étroit et translucide, se dissipe derrière les bottes parmi la poussière. L’impact de l’épée est ambre. Les planches restent visibles, sans rail lumineux. Un seul guerrier.",
+          "cartes": [
+            {
+              "id": "dash_attack_1",
+              "rang": 1,
+              "sortie": "powers/dash-attack-1.webp",
+              "prompt": "La première charge s’arrête au contact du casque du gobelin. Un bref filet d’air cyan souligne l’impulsion.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "dash_attack_2",
+              "rang": 2,
+              "sortie": "powers/dash-attack-2.webp",
+              "prompt": "Rouge dépasse un gobelin qui bascule sur le dos, les deux bottes en l’air. L’orc attend au bout du pont.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "dash_attack_3",
+              "rang": 3,
+              "sortie": "powers/dash-attack-3.webp",
+              "prompt": "Deux gobelins basculent au-dessus des planches intactes. Rouge frappe le dernier orc. Quelques touches de cyan dans la poussière relient les trois impacts. Un sillage cyan effilé traverse le pont entre les gobelins et aboutit au choc ambré sur le plastron.",
+              "cadrage": "Plan large en plongée oblique, dans la profondeur du décor. L’effet global domine, le héros reste identifiable à son écharpe. Les trois impacts jalonnent toute la trajectoire sur le pont qui cède."
+            }
+          ]
+        },
+        {
+          "id": "whirlwind",
+          "nom": "Tourbillon",
+          "references": [
+            "hero-1.webp",
+            "monsters/goblin.webp"
+          ],
+          "continuite": "Sur le plancher du corps de garde, six gobelins encerclent Rouge. Une seule épée à deux mains laisse un ruban de cuivre lumineux. Le voleur profite du combat pour filer sous la herse. Le treuil reste à droite, la chaîne tendue au bord du mouvement de lame.",
+          "cartes": [
+            {
+              "id": "whirlwind_1",
+              "rang": 1,
+              "sortie": "powers/whirlwind-1.webp",
+              "prompt": "Deux gardes attaquent de face et de côté. La lame décrit un arc court qui les cueille tous deux. Un troisième gobelin en biais croit avoir trouvé une ouverture. À l’arrière-plan, le casque de cuivre se glisse sous la herse à demi levée.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "whirlwind_2",
+              "rang": 2,
+              "sortie": "powers/whirlwind-2.webp",
+              "prompt": "Le même gobelin se baisse trop tard. Le ruban se referme en cercle complet et touche aussi les gardes placés en diagonale. Le pan rouge de la cape se déploie au centre. À la fin de la taille, un maillon éclate dans une gerbe d’étincelles.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "whirlwind_3",
+              "rang": 3,
+              "sortie": "powers/whirlwind-3.webp",
+              "prompt": "Rouge prend appui un pas plus loin pour achever sa rotation. Tout autour, les gobelins basculent en arrière dans un nuage de poussière et d’échardes. La silhouette de Rouge se détache au centre du cercle. La chaîne rompue fouette les madriers. En se glissant sous la herse, le voleur perd la clé solaire. Elle rebondit sur les madriers du côté des héros. Des rubans d’air blanc entraînent poussière, étincelles ambrées et échardes dans le sens de la lame.",
+              "cadrage": "Plan large en plongée oblique depuis les poutres. Le sillage de l’épée traverse les lignes droites du plancher. Les gobelins basculent à des distances inégales, la herse ferme le fond du plan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "salle": 7,
+      "nom": "Le dernier verrou",
+      "decor": "Devant la dernière porte, Rouge s’effondre. Les battants de bois cerclés de fer frémissent sous les coups venus de l’autre côté.",
+      "pouvoirs": [
+        {
+          "id": "heal",
+          "nom": "Soin",
+          "references": [
+            "hero-2.webp",
+            "hero-1.webp"
+          ],
+          "continuite": "Violette soigne Rouge. Ils sont seuls devant la porte. Des fils d’or réunissent les plaques de son armure. Aucune clé visible.",
+          "cartes": [
+            {
+              "id": "heal_1",
+              "rang": 1,
+              "sortie": "powers/heal-1.webp",
+              "prompt": "Rouge est affaissé, son épée à plat sur le sol. Violette pose deux doigts sur son gantelet. Un fil doré rejoint ses phalanges. Il parvient à agripper le pommeau.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "heal_2",
+              "rang": 2,
+              "sortie": "powers/heal-2.webp",
+              "prompt": "Deux nappes de fil d’or suivent les bras du guerrier. Rouge se hisse sur un genou, appuyé sur son épée.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "heal_3",
+              "rang": 3,
+              "sortie": "powers/heal-3.webp",
+              "prompt": "Trois grandes boucles d’or se rejoignent sur le plastron. Rouge se redresse. Violette relâche les épaules, soulagée, les mains vides. Une étoile d’or rayonne au croisement des boucles. De fines braises dorées montent autour de Rouge.",
+              "cadrage": "Plan large oblique sur les deux héros et la porte close."
+            }
+          ]
+        },
+        {
+          "id": "reinforce",
+          "nom": "Renforcement",
+          "references": [
+            "hero-2.webp",
+            "hero-1.webp",
+            "monsters/slasher.webp"
+          ],
+          "continuite": "Violette confère sa puissance à Rouge. La porte possède un seul verrou sur le battant gauche. Aucun témoin derrière les caisses. Les arcs bleus suivent l’armure et soulèvent des gravillons.",
+          "cartes": [
+            {
+              "id": "reinforce_1",
+              "rang": 1,
+              "sortie": "powers/reinforce-1.webp",
+              "prompt": "Violette pose la paume sur l’épaule de Rouge. Une première décharge bleue court entre les plaques d’acier. Les héros échangent un regard complice.",
+              "cadrage": "Plan américain à hauteur du héros, tête entière, bras et geste lisibles jusqu’à mi-cuisse. Garder de l’air autour de la silhouette, une cible et un repère du lieu."
+            },
+            {
+              "id": "reinforce_2",
+              "rang": 2,
+              "sortie": "powers/reinforce-2.webp",
+              "prompt": "Les battants s’entrouvrent sur une énorme lame. De loin, Violette alimente l’armure de Rouge d’un éclair. Son écharpe se hérisse, les gravillons quittent les dalles.",
+              "cadrage": "Plan moyen en légère plongée. Montrer le geste et sa première conséquence dans le même cadre."
+            },
+            {
+              "id": "reinforce_3",
+              "rang": 3,
+              "sortie": "powers/reinforce-3.webp",
+              "prompt": "Rouge s’élance, armure électrisée et cape au vent, vers le Slasher aux deux lames. Des éclats de pierre flottent dans son sillage. Les caisses sont désertes. Des arcs bleu électrique courent le long de l’armure et se concentrent sur le poing, sans atteindre le Slasher.",
+              "cadrage": "Plan large oblique dans l’axe de la charge, le Slasher occupe le fond du passage."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
