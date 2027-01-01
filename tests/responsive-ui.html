@@ -8,9 +8,13 @@
   <style>
     body {margin:0}
     .whiteblock {padding:10px}
-    @media (min-width:981px) { #game_play_area {margin-right:240px} }
+    #page-title {flex-grow:1; box-sizing:border-box}
+    @media (min-width:981px) { #left-side {margin-right:240px; display:flex; flex-wrap:wrap} }
   </style>
-  <main id="game_play_area"></main>
+  <div id="left-side">
+    <div id="page-title" class="whiteblock">You must choose an action</div>
+    <div id="game_play_area_wrap"><main id="game_play_area"></main></div>
+  </div>
   <script>
     window.$ = id => document.getElementById(id);
     window._ = text => text;

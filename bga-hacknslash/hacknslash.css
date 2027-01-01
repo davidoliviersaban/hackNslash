@@ -85,6 +85,11 @@
 
 /* ===== Layout ===== */
 
+#game_play_area_wrap,
+#game_play_area {
+  width: 100%;
+}
+
 .hns_layout {
   container: hns / inline-size;
   width: 100%;
