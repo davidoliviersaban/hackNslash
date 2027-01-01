@@ -920,6 +920,7 @@ define([
       if (!board || !main) {
         return;
       }
+      board.style.zoom = '';
       var mainStyle = window.getComputedStyle(main);
       var boardStyle = window.getComputedStyle(board);
       var frame = parseFloat(boardStyle.borderLeftWidth) + parseFloat(boardStyle.borderRightWidth);
