@@ -654,6 +654,44 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
+    public function testPushAndPullResolveEachStackedGoblinShieldOnceAfterFatalCollision(): void
+    {
+        foreach (['push_ortho_3tiles', 'pull_chebyshev_a1'] as $key) {
+            $state = $this->state;
+            $state['entities'] = [10 => $state['entities'][10],
+                20 => ['id' => 20, 'type' => 'monster', 'tile_id' => 2, 'health' => 1, 'state' => 'active']];
+            foreach ([30, 31] as $id) {
+                $state['entities'][$id] = ['id' => $id, 'type' => 'monster', 'type_arg' => 1,
+                    'tile_id' => 3, 'health' => 2, 'state' => 'active', 'has_shield' => 1];
+            }
+            $powers = $this->powers;
+            $powers['pull_chebyshev_a1']['pull_distance'] = 3;
+            $result = HNS_PowerResolver::resolve($key, 10, ['target_entity_id' => 20, 'selected_tile_id' => 3], $state, $powers);
+            $this->assertSame('dead', $result['state']['entities'][20]['state']);
+            $this->assertSame(2, $result['state']['entities'][20]['tile_id']);
+            foreach ([30, 31] as $id) {
+                $this->assertSame(2, $result['state']['entities'][$id]['health']);
+                $this->assertSame(1, $result['state']['entities'][$id]['shield_broken']);
+                $breaks = array_filter($result['events'], static fn($e) => $e['type'] === 'shieldBroken' && $e['source_entity_id'] === $id);
+                $this->assertCount(1, $breaks);
+            }
+        }
+    }
+
+    public function testDeadPushedMonsterDoesNotHitTheBlockingShieldAgain(): void
+    {
+        $state = $this->state;
+        $state['entities'] = [10 => $state['entities'][10],
+            20 => ['id' => 20, 'type' => 'monster', 'tile_id' => 2, 'health' => 1, 'state' => 'active'],
+            30 => ['id' => 30, 'type' => 'monster', 'tile_id' => 3, 'health' => 2, 'state' => 'active', 'has_shield' => 1]];
+        $result = HNS_PowerResolver::resolve('push_ortho_3tiles', 10, ['target_entity_id' => 20], $state, $this->powers);
+        $this->assertSame('dead', $result['state']['entities'][20]['state']);
+        $this->assertSame(2, $result['state']['entities'][30]['health']);
+        $this->assertSame(1, $result['state']['entities'][30]['shield_broken']);
+        $hits = array_filter($result['events'], static fn($e) => ($e['target_entity_id'] ?? null) === 30 && $e['type'] === 'entityDamaged');
+        $this->assertCount(0, $hits);
+    }
+
     public function testShieldedTargetStillGetsPushedAndCollisionBreaksBlockingShield(): void
     {
         $state = $this->state;
@@ -666,14 +704,13 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(0, $result['state']['entities'][20]['health']);
         $this->assertSame('dead', $result['state']['entities'][20]['state']);
         $this->assertSame(1, $result['state']['entities'][20]['shield_broken']);
-        $this->assertSame(1, $result['state']['entities'][30]['health']);
+        $this->assertSame(2, $result['state']['entities'][30]['health']);
         $this->assertSame(1, $result['state']['entities'][30]['shield_broken']);
         $this->assertSame([
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'melee_ortho_3dmg_push2'],
             ['type' => 'shieldBroken', 'source_entity_id' => 20, 'damage_absorbed' => 3],
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_KILL, 'source_entity_id' => 10, 'target_entity_id' => 20],
             ['type' => 'shieldBroken', 'source_entity_id' => 30, 'damage_absorbed' => 1],
-            ['type' => 'entityDamaged', 'source_entity_id' => 10, 'target_entity_id' => 30, 'damage' => 1, 'target_health' => 1],
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_PUSH_OR_PULL, 'source_entity_id' => 10, 'target_entity_ids' => [20]],
         ], $result['events']);
     }

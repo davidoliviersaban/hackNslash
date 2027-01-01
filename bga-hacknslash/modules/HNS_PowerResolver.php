@@ -760,6 +760,9 @@ final class HNS_PowerResolver
     private static function pullEntityTowardTile(int $entityId, int $destinationTileId, int $distance, array $state, array &$events, int $sourceEntityId): array
     {
         for ($step = 0; $step < $distance; $step++) {
+            if (($state['entities'][$entityId]['state'] ?? 'active') !== 'active') {
+                break;
+            }
             $currentTile = HNS_BoardRules::entityTile($state, $entityId);
             $destinationTile = $state['tiles'][$destinationTileId];
             if ((int) $currentTile['id'] === $destinationTileId) {
@@ -776,7 +779,7 @@ final class HNS_PowerResolver
                 $state = self::resolveBlockedMovement($entityId, $nextTileId, $sourceEntityId, $state, $events);
             }
 
-            if (HNS_BoardRules::isTileWalkable($nextTile) && self::monsterIdsOnTile($nextTileId, $state['entities'], $entityId) === [] && HNS_BoardRules::canEnterTile($nextTileId, $state['entities'], $state['entities'][$entityId], $entityId)) {
+            if (($state['entities'][$entityId]['state'] ?? 'active') === 'active' && HNS_BoardRules::isTileWalkable($nextTile) && self::monsterIdsOnTile($nextTileId, $state['entities'], $entityId) === [] && HNS_BoardRules::canEnterTile($nextTileId, $state['entities'], $state['entities'][$entityId], $entityId)) {
                 $state['entities'][$entityId]['tile_id'] = $nextTileId;
                 $events[] = ['type' => 'monsterMove', 'source_entity_id' => $entityId, 'target_tile_id' => $nextTileId];
             }
@@ -801,6 +804,9 @@ final class HNS_PowerResolver
         }
         $crossedHoles = 0;
         for ($step = 0; $step < $distance || $crossedHoles > 0; $step++) {
+            if (($state['entities'][$entityId]['state'] ?? 'active') !== 'active') {
+                break;
+            }
             $nextTile = self::tileAtCoordinates((int) $currentTile['x'] + $dx, (int) $currentTile['y'] + $dy, $state['tiles']);
             if ($nextTile === null) {
                 break;
@@ -815,7 +821,7 @@ final class HNS_PowerResolver
             if (!$canLand || self::monsterIdsOnTile($nextTileId, $state['entities'], $entityId) !== [] || !HNS_BoardRules::canEnterTile($nextTileId, $state['entities'], $state['entities'][$entityId], $entityId)) {
                 $state = self::resolveBlockedMovement($entityId, $nextTileId, $sourceEntityId, $state, $events);
             }
-            if ($canLand && self::monsterIdsOnTile($nextTileId, $state['entities'], $entityId) === [] && HNS_BoardRules::canEnterTile($nextTileId, $state['entities'], $state['entities'][$entityId], $entityId)) {
+            if (($state['entities'][$entityId]['state'] ?? 'active') === 'active' && $canLand && self::monsterIdsOnTile($nextTileId, $state['entities'], $entityId) === [] && HNS_BoardRules::canEnterTile($nextTileId, $state['entities'], $state['entities'][$entityId], $entityId)) {
                 $currentTile = $nextTile;
                 $crossedHoles = 0;
                 $state['entities'][$entityId]['tile_id'] = $nextTileId;
