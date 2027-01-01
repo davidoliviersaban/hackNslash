@@ -549,6 +549,15 @@ final class PowerResolverTest extends TestCase
         HNS_PowerResolver::resolve('ranged_chebyshev_r1to2_push1', 10, ['target_entity_id' => 30], $state, $this->powers);
     }
 
+    public function testWhirlwindCountsAsAMovementPowerOnlyWhenTheHeroSteps(): void
+    {
+        $stay = HNS_PowerResolver::resolve('move_then_area_chebyshev_d1_1dmg', 10, ['target_tile_id' => 1], $this->state, $this->powers);
+        $step = HNS_PowerResolver::resolve('move_then_area_chebyshev_d1_1dmg', 10, ['target_tile_id' => 8], $this->state, $this->powers);
+
+        $this->assertNotContains(HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, array_column($stay['events'], 'type'));
+        $this->assertContains(['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, 'source_entity_id' => 10, 'target_tile_id' => 8], $step['events']);
+    }
+
     public function testSpikyDamageHeroWhenAttackingOrthogonallyAdjacentMonster(): void
     {
         $state = $this->state;
@@ -761,7 +770,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(6, $result['state']['entities'][10]['tile_id']);
         $this->assertSame([
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'dash_ortho_d1to2'],
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH, 'source_entity_id' => 10, 'target_tile_id' => 6],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, 'source_entity_id' => 10, 'target_tile_id' => 6],
         ], $result['events']);
     }
 
@@ -908,7 +917,7 @@ final class PowerResolverTest extends TestCase
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'dash_ortho_d1to2'],
             ['type' => 'entityDamaged', 'source_entity_id' => 10, 'target_entity_id' => 10, 'damage' => 1, 'target_health' => 9],
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_KILL, 'source_entity_id' => 10, 'target_entity_id' => 20],
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH, 'source_entity_id' => 10, 'target_tile_id' => 2],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, 'source_entity_id' => 10, 'target_tile_id' => 2],
         ], $result['events']);
     }
 
@@ -1285,7 +1294,7 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(3, $result['state']['entities'][10]['tile_id']);
         $this->assertSame([
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_2dmg_2plays'],
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH, 'source_entity_id' => 10, 'target_tile_id' => 3],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, 'source_entity_id' => 10, 'target_tile_id' => 3],
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH_ATTACK, 'source_entity_id' => 10, 'power_key' => 'dash_attack_ortho_d1to2_2dmg_2plays'],
         ], $result['events']);
     }

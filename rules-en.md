@@ -141,7 +141,7 @@ Some powers can be triggered **for free** when a specific event happens earlier 
 | Trigger           | When it fires                                          |
 | ----------------- | ------------------------------------------------------ |
 | After Move        | You just used your free move                           |
-| After Dash        | You just used Dash or Dash Attack                              |
+| After movement power | You just moved with a power: Dash, Dash Attack, Jump, or Whirlwind if you took the step |
 | After Card Played | You just played any card                               |
 | After Kill        | You just killed a monster                              |
 | After Push/Pull   | You just pushed or pulled an enemy                     |

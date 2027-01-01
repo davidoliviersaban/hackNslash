@@ -11,7 +11,7 @@ final class FreeActionEnginePlaysRemainingTest extends TestCase
     {
         return [
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_CARD_PLAYED, 'source_entity_id' => 10, 'power_key' => 'dash_attack_2'],
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH, 'source_entity_id' => 10, 'target_tile_id' => 5],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, 'source_entity_id' => 10, 'target_tile_id' => 5],
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH_ATTACK, 'source_entity_id' => 10, 'power_key' => 'dash_attack_2'],
         ];
     }

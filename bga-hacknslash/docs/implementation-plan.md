@@ -25,7 +25,7 @@ The game is not a locked simultaneous planning game. It is an event-driven seque
 
 ## Event Chain Rule
 
-Resolved actions produce an active event chain, for example `afterMove`, `afterDash`, `afterPushOrPull`, or `afterKill`.
+Resolved actions produce an active event chain, for example `afterMove`, `afterMovementPower`, `afterPushOrPull`, or `afterKill`.
 
 - A free action is available when at least one event in the active chain matches its trigger.
 - When a free action is used, it consumes the triggering event and activates its cooldown immediately.

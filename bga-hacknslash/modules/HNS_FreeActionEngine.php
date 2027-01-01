@@ -3,7 +3,7 @@
 final class HNS_FreeActionEngine
 {
     public const EVENT_AFTER_MOVE = 'afterMove';
-    public const EVENT_AFTER_DASH = 'afterDash';
+    public const EVENT_AFTER_MOVEMENT_POWER = 'afterMovementPower';
     public const EVENT_AFTER_PUSH_OR_PULL = 'afterPushOrPull';
     public const EVENT_AFTER_KILL = 'afterKill';
     public const EVENT_AFTER_CARD_PLAYED = 'afterCardPlayed';
