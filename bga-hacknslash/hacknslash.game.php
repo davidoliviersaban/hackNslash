@@ -116,7 +116,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         return [
             'shadow' => $this->shadowState(),
             'level' => (int) $this->getGameStateValue('current_level'),
-            'players' => $this->getPlayersWithState(),
+            'players' => $this->getPlayersWithTurnState(),
             'tiles' => $this->getTilesForLevel((int) $this->getGameStateValue('current_level')),
             'room_name' => $this->plannedRoomName((int) $this->getGameStateValue('current_level')),
             'entities' => $this->getEntities(),

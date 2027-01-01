@@ -440,6 +440,19 @@ final class GameFlowTest extends TestCase
         $this->assertSame('1', $this->game->player(self::P2)['action_points']);
     }
 
+    public function testGameDatasTellEachPlayerWhetherAFreeActionIsWaiting(): void
+    {
+        $placed = $this->giveBothPlayersAnAfterMoveJab();
+        $this->game->bonus_cards['reinforce_ally'] = ['effect' => 'reinforce', 'range' => [0, 3], 'range_metric' => 'chebyshev'] + $this->game->bonus_cards['attack'];
+        $this->game->givePowers(self::P1, [3 => 'reinforce_ally']);
+
+        $this->game->actingAs(self::P1)->actPlayCard($this->game->powerId(self::P1, 'reinforce_ally'), ['target_entity_id' => $placed['heroes'][self::P2]]);
+
+        $players = $this->game->datas()['players'];
+        $this->assertSame(0, $players[self::P1]['free_action_available']);
+        $this->assertSame(1, $players[self::P2]['free_action_available']);
+    }
+
     private function giveBothPlayersAnAfterMoveJab(): array
     {
         $this->game->bonus_cards['after_move_jab'] = ['free_triggers' => ['afterMove']] + $this->game->bonus_cards['attack'];
