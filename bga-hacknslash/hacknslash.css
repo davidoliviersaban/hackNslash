@@ -85,13 +85,13 @@
 
 /* ===== Layout ===== */
 
+#page-title ~ :has(.hns_layout),
 #game_play_area_wrap,
 #game_play_area {
   width: 100%;
 }
 
 .hns_layout {
-  container: hns / inline-size;
   width: 100%;
   min-width: 0;
 }
@@ -1207,14 +1207,14 @@
 
 /* ===== Responsive ===== */
 
-@container hns (max-width: 1100px) {
+@media (max-width: 1340px) {
   #hns_wrap {
     grid-template-columns: 160px minmax(420px, 1fr) 230px;
   }
 }
 
-/* Keep room for the 532px board, panel padding and both sidebars. */
-@container hns (max-width: 990px) {
+/* Keep room for the 532px board, both sidebars and the 240px BGA column. */
+@media (max-width: 1230px) {
   #hns_wrap,
   #hns_wrap.hns_reward_focus {
     grid-template-columns: minmax(0, 1fr);
@@ -1257,7 +1257,7 @@
   }
 }
 
-@container hns (max-width: 640px) {
+@media (max-width: 640px) {
   .hns_panel {
     padding: 8px;
   }
