@@ -2,6 +2,8 @@
 
 trait HNS_Stats
 {
+    private ?string $difficultyKeyCache = null;
+
     /** @param array<int|string, mixed> $playerIds */
     private function initPlayerStats(array $playerIds): void
     {
@@ -247,8 +249,15 @@ trait HNS_Stats
 
     private function currentDifficultyKey(): string
     {
-        $value = $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'difficulty'");
-        return is_string($value) && $value !== '' ? $value : $this->difficultyKey(HNS_DIFFICULTY_NORMAL);
+        if ($this->difficultyKeyCache === null) {
+            $value = $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'difficulty'");
+            if (!is_string($value) || $value === '') {
+                return $this->difficultyKey(HNS_DIFFICULTY_NORMAL);
+            }
+            $this->difficultyKeyCache = $value;
+        }
+
+        return $this->difficultyKeyCache;
     }
 
     private function scenarioKey(int $scenario): string

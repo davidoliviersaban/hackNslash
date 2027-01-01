@@ -59,6 +59,7 @@ final class GameHarness extends Hacknslash
         $level = $this->level();
         $this->DbQuery("DELETE FROM entity WHERE entity_type IN ('monster', 'boss')");
         $this->DbQuery("DELETE FROM tile WHERE tile_level = $level");
+        $this->tilesByLevel = [];
         $heroIds = array_map('intval', array_keys($this->getCollectionFromDb("SELECT entity_id FROM entity WHERE entity_type = 'hero' ORDER BY entity_owner")));
         $placed = ['heroes' => [], 'monsters' => []];
         foreach ($rows as $y => $row) {
@@ -138,6 +139,7 @@ final class GameHarness extends Hacknslash
     public function setLevel(int $level): void
     {
         $this->DbQuery("UPDATE tile SET tile_level = $level WHERE tile_level = {$this->level()}");
+        $this->tilesByLevel = [];
         $this->setGameStateValue('current_level', $level);
     }
 }

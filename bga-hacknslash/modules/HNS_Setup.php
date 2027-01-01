@@ -44,6 +44,7 @@ trait HNS_Setup
         $abilities = $this->hns_sql_escape((string) json_encode($levelState['level_monster_abilities']));
         $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('level_seed', '$seed')");
         $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('level_monster_abilities', '$abilities')");
+        $this->levelMonsterAbilities = null;
         $spawnLabels = $this->spawnLabelsByCoordinate($levelState['layout']['monster_starts'] ?? []);
 
         $tileRows = [];
@@ -55,6 +56,7 @@ trait HNS_Setup
             $tileRows[] = "($x, $y, '$type', 'revealed', $level, $spawnLabel)";
         }
         $this->DbQuery('INSERT INTO tile (tile_x, tile_y, tile_type, tile_state, tile_level, tile_spawn_label) VALUES ' . implode(', ', $tileRows));
+        unset($this->tilesByLevel[$level]);
 
         // Pre-load the (x, y) -> tile_id map for this level instead of querying
         // it once per entity (avoids an N+1 pattern during board setup).

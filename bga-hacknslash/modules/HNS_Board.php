@@ -2,9 +2,13 @@
 
 trait HNS_Board
 {
+    /** @var array<int, array<int|string, array<string, mixed>>> */
+    protected array $tilesByLevel = [];
+    protected ?array $levelMonsterAbilities = null;
+
     protected function getTilesForLevel(int $level): array
     {
-        return $this->getCollectionFromDb("SELECT tile_id id, tile_x x, tile_y y, tile_type type, tile_state state, tile_level level, tile_spawn_label spawn_label FROM tile WHERE tile_level = $level");
+        return $this->tilesByLevel[$level] ??= $this->getCollectionFromDb("SELECT tile_id id, tile_x x, tile_y y, tile_type type, tile_state state, tile_level level, tile_spawn_label spawn_label FROM tile WHERE tile_level = $level");
     }
 
     protected function getEntities(): array
@@ -31,14 +35,12 @@ trait HNS_Board
 
     protected function getLevelMonsterAbilities(): array
     {
-        $json = $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'level_monster_abilities'");
-        if (!is_string($json) || $json === '') {
-            return [];
+        if ($this->levelMonsterAbilities === null) {
+            $abilities = json_decode((string) $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'level_monster_abilities'"), true);
+            $this->levelMonsterAbilities = is_array($abilities) ? $abilities : [];
         }
 
-        $abilities = json_decode($json, true);
-
-        return is_array($abilities) ? $abilities : [];
+        return $this->levelMonsterAbilities;
     }
 
     protected function loadEngineState(): array
