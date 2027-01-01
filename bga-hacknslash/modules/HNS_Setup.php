@@ -46,38 +46,44 @@ trait HNS_Setup
         $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('level_monster_abilities', '$abilities')");
         $spawnLabels = $this->spawnLabelsByCoordinate($levelState['layout']['monster_starts'] ?? []);
 
+        $tileRows = [];
         foreach ($levelState['layout']['terrain'] as $tile) {
             $x = (int) $tile['x'];
             $y = (int) $tile['y'];
             $type = $this->hns_sql_escape((string) $tile['terrain']);
             $spawnLabel = $this->hns_sql_nullable_string($spawnLabels["$x,$y"] ?? null);
-            $this->DbQuery("INSERT INTO tile (tile_x, tile_y, tile_type, tile_state, tile_level, tile_spawn_label) VALUES ($x, $y, '$type', 'revealed', $level, $spawnLabel)");
+            $tileRows[] = "($x, $y, '$type', 'revealed', $level, $spawnLabel)";
         }
+        $this->DbQuery('INSERT INTO tile (tile_x, tile_y, tile_type, tile_state, tile_level, tile_spawn_label) VALUES ' . implode(', ', $tileRows));
 
         // Pre-load the (x, y) -> tile_id map for this level instead of querying
         // it once per entity (avoids an N+1 pattern during board setup).
         $coordsToTileId = $this->loadCoordsToTileIdMap($level);
 
+        $entityRows = [];
         foreach ($levelState['entities'] as $entity) {
             $type = (string) ($entity['type'] ?? 'monster');
             $monsterId = (int) ($entity['type_arg'] ?? 0);
             $health = (int) $entity['health'];
             $size = $this->hns_sql_escape((string) ($entity['monster_size'] ?? 'small'));
-            $onDeath = $this->hns_sql_nullable_string($entity['on_death'] ?? null);
             $hasShield = !empty($entity['has_shield']) ? 1 : 0;
             $shieldBroken = !empty($entity['shield_broken']) ? 1 : 0;
-            $slot = (int) ($entity['slot'] ?? 0);
             $tileX = (int) ($levelState['tiles'][$entity['tile_id']]['x'] ?? 0);
             $tileY = (int) ($levelState['tiles'][$entity['tile_id']]['y'] ?? 0);
             $tileId = $coordsToTileId["$tileX,$tileY"] ?? $this->tileIdForCoords($tileX, $tileY, $level);
             if ($type === 'boss') {
                 $bossKey = $this->hns_sql_nullable_string($entity['boss_key'] ?? null);
                 $phase = (int) ($entity['phase'] ?? 1);
-                $this->DbQuery("INSERT INTO entity (entity_type, entity_type_arg, entity_tile_id, entity_health, entity_monster_size, entity_boss_key, entity_phase, entity_has_shield, entity_shield_broken) VALUES ('boss', $monsterId, $tileId, $health, '$size', $bossKey, $phase, $hasShield, $shieldBroken)");
+                $entityRows[] = "('boss', $monsterId, $tileId, $health, '$size', $bossKey, $phase, NULL, $hasShield, $shieldBroken, NULL)";
                 continue;
             }
 
-            $this->DbQuery("INSERT INTO entity (entity_type, entity_type_arg, entity_tile_id, entity_health, entity_monster_size, entity_on_death, entity_has_shield, entity_shield_broken, entity_slot) VALUES ('monster', $monsterId, $tileId, $health, '$size', $onDeath, $hasShield, $shieldBroken, $slot)");
+            $onDeath = $this->hns_sql_nullable_string($entity['on_death'] ?? null);
+            $slot = (int) ($entity['slot'] ?? 0);
+            $entityRows[] = "('monster', $monsterId, $tileId, $health, '$size', NULL, 0, $onDeath, $hasShield, $shieldBroken, $slot)";
+        }
+        if ($entityRows !== []) {
+            $this->DbQuery('INSERT INTO entity (entity_type, entity_type_arg, entity_tile_id, entity_health, entity_monster_size, entity_boss_key, entity_phase, entity_on_death, entity_has_shield, entity_shield_broken, entity_slot) VALUES ' . implode(', ', $entityRows));
         }
     }
 
