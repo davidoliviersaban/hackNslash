@@ -6,7 +6,7 @@ $small = static fn (string $key): array => [$key => ['name' => $key, 'map' => [
     '# o . . . o #',
     '# . . . . . #',
     '# c . C . d #',
-    '# . H . H . #',
+    '# . H o H . #',
     '# # # E # # #',
 ]]];
 $large = static fn (string $key): array => [$key => ['name' => $key, 'map' => [

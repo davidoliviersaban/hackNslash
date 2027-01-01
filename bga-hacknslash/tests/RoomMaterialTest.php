@@ -40,6 +40,7 @@ final class RoomMaterialTest extends TestCase
             }
 
             $anchor = ['x' => $layout['entry']['x'], 'y' => $size - 2];
+            $this->assertContains(['x' => $anchor['x'], 'y' => $anchor['y'], 'terrain' => 'floor'], $layout['terrain'], "$key must keep the cell in front of the entry free, a solo hero starts there");
             $this->assertSame([['x' => $anchor['x'] - 1, 'y' => $anchor['y']], ['x' => $anchor['x'] + 1, 'y' => $anchor['y']]], $layout['player_starts'], "$key heroes must stand where HNS_Setup places them, beside the entry");
 
             if ($deck === 'boss') {
