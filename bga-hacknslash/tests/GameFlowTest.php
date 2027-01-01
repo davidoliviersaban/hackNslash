@@ -352,6 +352,50 @@ final class GameFlowTest extends TestCase
         return $cells;
     }
 
+    public function testAPartnersMoveDoesNotMakeYourAfterMoveCardFree(): void
+    {
+        $placed = $this->giveBothPlayersAnAfterMoveJab();
+
+        $this->game->actingAs(self::P1)->actMove($this->game->tileAt(1, 0));
+        $this->game->actingAs(self::P2)->actPlayCard($this->game->powerId(self::P2, 'after_move_jab'), ['target_entity_id' => $placed['monsters'][1]]);
+
+        $this->assertSame([self::P1], $this->game->activePlayers());
+    }
+
+    public function testAPartnersCardKeepsTheFreeActionYourMoveOpened(): void
+    {
+        $placed = $this->giveBothPlayersAnAfterMoveJab();
+
+        $this->game->actingAs(self::P1)->actMove($this->game->tileAt(1, 0));
+        $this->game->actingAs(self::P2)->actPlayCard($this->game->powerId(self::P2, 'strike'), ['target_entity_id' => $placed['monsters'][1]]);
+        $this->game->actingAs(self::P1)->actPlayCard($this->game->powerId(self::P1, 'after_move_jab'), ['target_entity_id' => $placed['monsters'][0]]);
+
+        $this->assertSame([self::P1], $this->game->activePlayers());
+        $this->assertSame('1', $this->game->player(self::P1)['action_points']);
+    }
+
+    public function testReinforcingThePartnerMakesTheirNextCardFree(): void
+    {
+        $placed = $this->giveBothPlayersAnAfterMoveJab();
+        $this->game->bonus_cards['reinforce_ally'] = ['effect' => 'reinforce', 'range' => [0, 3], 'range_metric' => 'chebyshev'] + $this->game->bonus_cards['attack'];
+        $this->game->givePowers(self::P1, [3 => 'reinforce_ally']);
+
+        $this->game->actingAs(self::P1)->actPlayCard($this->game->powerId(self::P1, 'reinforce_ally'), ['target_entity_id' => $placed['heroes'][self::P2]]);
+        $this->game->actingAs(self::P2)->actPlayCard($this->game->powerId(self::P2, 'strike'), ['target_entity_id' => $placed['monsters'][1]]);
+
+        $this->assertSame([self::P2], $this->game->activePlayers());
+        $this->assertSame('1', $this->game->player(self::P2)['action_points']);
+    }
+
+    private function giveBothPlayersAnAfterMoveJab(): array
+    {
+        $this->game->bonus_cards['after_move_jab'] = ['free_triggers' => ['afterMove']] + $this->game->bonus_cards['attack'];
+        $this->game->givePowers(self::P1, [2 => 'after_move_jab']);
+        $this->game->givePowers(self::P2, [2 => 'after_move_jab']);
+
+        return $this->game->arena(['.....', '.Hm..', '...m.', '...H.', '.....'], 5);
+    }
+
     private function clearLevel(): void
     {
         $placed = $this->game->arena(['.....', '.Hm..', '.....', '...H.', '.....']);
