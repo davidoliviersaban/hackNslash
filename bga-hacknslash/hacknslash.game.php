@@ -528,6 +528,10 @@ class Hacknslash extends \Bga\GameFramework\Table
     /** @param array<int, array<string, mixed>> $events */
     private function hasReinforceEventForPlayer(array $events, int $playerId): bool
     {
+        if (!$this->hasEventType($events, HNS_FreeActionEngine::EVENT_REINFORCE_NEXT_CARD)) {
+            return false;
+        }
+
         $state = $this->loadEngineState();
         $heroEntityId = $this->findHeroEntityIdForPlayer($state, $playerId);
         if ($heroEntityId === null) {
