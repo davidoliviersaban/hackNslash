@@ -77,8 +77,7 @@ trait HNS_EventDispatcher
             $messages = [
                 'afterCardPlayed' => clienttranslate('A power is played'),
                 'afterMove' => '',
-                'afterDash' => '',
-                'powerMovement' => '',
+                'afterMovementPower' => '',
                 'afterDashAttack' => '',
                 'reinforceNextCard' => '',
                 'afterKill' => '',

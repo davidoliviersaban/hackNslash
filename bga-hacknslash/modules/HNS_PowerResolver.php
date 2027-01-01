@@ -167,7 +167,7 @@ final class HNS_PowerResolver
         $destinationTile = self::dashAttackDestinationTile($sourceTile, $targetEntityIds, $state, $power, $sourceEntityId, $powerKey, $selectedTileId);
         $state['entities'][$sourceEntityId]['tile_id'] = (int) $destinationTile['id'];
         $events[] = [
-            'type' => HNS_FreeActionEngine::EVENT_AFTER_DASH,
+            'type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER,
             'source_entity_id' => $sourceEntityId,
             'target_tile_id' => (int) $destinationTile['id'],
         ];
@@ -335,7 +335,7 @@ final class HNS_PowerResolver
             self::assertHeroCanMoveWithPower($state, $sourceEntityId, $powerKey);
             $state['entities'][$sourceEntityId]['tile_id'] = $targetTileId;
             $events[] = [
-                'type' => 'powerMovement',
+                'type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER,
                 'source_entity_id' => $sourceEntityId,
                 'target_tile_id' => $targetTileId,
             ];
@@ -450,7 +450,7 @@ final class HNS_PowerResolver
             $state['entities'][$sourceEntityId]['tile_id'] = $targetTileId;
             $state['entities'][$sourceEntityId]['status'] = self::removeStatusToken((string) ($state['entities'][$sourceEntityId]['status'] ?? ''), 'slimed');
             $events[] = [
-                'type' => HNS_FreeActionEngine::EVENT_AFTER_DASH,
+                'type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER,
                 'source_entity_id' => $sourceEntityId,
                 'target_tile_id' => $targetTileId,
             ];
@@ -532,7 +532,7 @@ final class HNS_PowerResolver
 
         $state['entities'][$sourceEntityId]['tile_id'] = $targetTileId;
         $events[] = [
-            'type' => 'powerMovement',
+            'type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER,
             'source_entity_id' => $sourceEntityId,
             'target_tile_id' => $targetTileId,
         ];

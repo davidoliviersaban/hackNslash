@@ -1255,7 +1255,7 @@ define([
 
     powerCardLabel: function (info) {
       var triggers = info.free_triggers || [];
-      var condition = triggers.length === 1 && triggers[0] === 'afterDash' ? _('Free after Dash') : '';
+      var condition = triggers.length === 1 && triggers[0] === 'afterMovementPower' ? _('Free after a movement power') : '';
       var name = _(info.name);
       return { name: condition ? name + ' \u2014 ' + condition : name, condition: '' };
     },
@@ -2154,7 +2154,7 @@ define([
       dojo.subscribe('powerCooldownsUpdated', this, 'notif_powerCooldownsUpdated');
       dojo.subscribe('roundStarted', this, 'notif_roundStarted');
       var eventTypes = [
-        'afterCardPlayed', 'afterDash', 'powerMovement', 'afterKill',
+        'afterCardPlayed', 'afterMovementPower', 'afterKill',
         'afterPushOrPull', 'entityDamaged', 'entityHealed', 'entityStatusChanged',
         'spikyDamage', 'shieldBroken', 'monsterAttack', 'monsterSlime',
         'monsterCharge', 'monsterFrontArc', 'monsterMove', 'monsterSummon',
@@ -2174,7 +2174,7 @@ define([
       }
 
       var animatedEvents = [
-        'heroMoved', 'afterDash', 'powerMovement', 'afterPushOrPull',
+        'heroMoved', 'afterMovementPower', 'afterPushOrPull',
         'monsterAttack', 'monsterSlime', 'monsterCharge',
         'monsterFrontArc', 'monsterMove', 'monsterSummon', 'monsterExplode'
       ];

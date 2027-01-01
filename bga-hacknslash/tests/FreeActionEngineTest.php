@@ -10,7 +10,7 @@ final class FreeActionEngineTest extends TestCase
     {
         $engine = new HNS_FreeActionEngine([
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVE, 'source_player_id' => 1],
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH, 'source_player_id' => 1],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, 'source_player_id' => 1],
         ]);
 
         $this->assertTrue($engine->canUseFreeAction(
@@ -50,18 +50,18 @@ final class FreeActionEngineTest extends TestCase
     {
         $engine = new HNS_FreeActionEngine([
             ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVE, 'source_player_id' => 1],
-            ['type' => HNS_FreeActionEngine::EVENT_AFTER_DASH, 'source_player_id' => 1],
+            ['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, 'source_player_id' => 1],
         ]);
 
         $result = $engine->useFreeAction(
             'throw',
-            [HNS_FreeActionEngine::EVENT_AFTER_DASH],
+            [HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER],
             0,
             2,
             [['type' => HNS_FreeActionEngine::EVENT_AFTER_PUSH_OR_PULL, 'source_player_id' => 2]]
         );
 
-        $this->assertSame(HNS_FreeActionEngine::EVENT_AFTER_DASH, $result['consumed_event']['type']);
+        $this->assertSame(HNS_FreeActionEngine::EVENT_AFTER_MOVEMENT_POWER, $result['consumed_event']['type']);
         $this->assertSame(2, $result['cooldown']);
         $this->assertSame(['throw'], $result['used_action_keys']);
         $this->assertSame(

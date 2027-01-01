@@ -375,7 +375,7 @@ final class GameFlowTest extends TestCase
         }
     }
 
-    public function testJumpDoesNotTriggerFreeProjection(): void
+    public function testJumpMakesProjectionFree(): void
     {
         include dirname(__DIR__) . '/modules/material/bonus_cards.inc.php';
         $this->game->bonus_cards += $bonus_cards;
@@ -384,7 +384,7 @@ final class GameFlowTest extends TestCase
 
         $this->game->actingAs(self::P1)->actPlayCard($this->game->powerId(self::P1, 'jump_1'), ['target_tile_id' => $this->game->tileAt(1, 0)]);
 
-        $this->assertSame([self::P2], $this->game->activePlayers());
+        $this->assertSame([self::P1, self::P2], $this->game->activePlayers());
     }
 
     public function testDashMakesEveryRankOfProjectionFreeWithoutRemainingActionPoints(): void

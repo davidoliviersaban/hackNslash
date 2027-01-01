@@ -141,7 +141,7 @@ Certains pouvoirs peuvent etre declenches **gratuitement** quand un evenement sp
 | Declencheur              | Quand il se declenche                                                 |
 | ------------------------ | --------------------------------------------------------------------- |
 | Apres Deplacement        | Vous venez d'utiliser votre deplacement gratuit                       |
-| Apres Dash               | Vous venez de jouer Dash ou Dash Attaque                                |
+| Apres pouvoir de mouvement | Vous venez de vous deplacer avec un pouvoir : Dash, Dash Attaque, Saut, ou Tourbillon si vous avez fait le pas |
 | Apres Carte Jouee        | Vous venez de jouer une carte quelconque                              |
 | Apres Kill               | Vous venez de tuer un monstre                                         |
 | Apres Poussee/Attraction | Vous venez de pousser ou d'attirer un ennemi                          |
