@@ -234,7 +234,7 @@ A devastating area attacker. Steps forward, then slams the ground around it.
 | Phase | HP  | Behavior                                                                                                       |
 | :---: | :-: | -------------------------------------------------------------------------------------------------------------- |
 |   1   | 10  | Moves 1 (diagonal OK), then deals 2 damage to everyone within 1 tile (all 8 surrounding tiles + its own tile). |
-|   2   | 10  | **Pre-action**: charges the closest hero (1 damage, push). Then area attack.                                   |
+|   2   | 10  | **Pre-action**: charges the closest hero, orthogonally only (1 damage, push; with no adjacent hero, steps 1 tile orthogonally). Then area attack.                                   |
 |   3   | 10  | **Pre-actions**: grants shield + charges. Then area attack.                                                    |
 
 ### Boss Rules

@@ -198,6 +198,29 @@ final class BossEngineTest extends TestCase
         ], $events);
     }
 
+    public function testStrikerChargeMovesOrthogonallyEvenThoughItsPhaseMovesDiagonally(): void
+    {
+        include __DIR__ . '/fixtures/bosses.php';
+        include __DIR__ . '/fixtures/monsters.php';
+
+        $events = [];
+        $state = $this->bossState(2, $monsters, 'striker');
+        $state['tiles'] = [];
+        for ($y = 0; $y < 4; $y++) {
+            for ($x = 0; $x < 4; $x++) {
+                $id = 1 + $x + 4 * $y;
+                $state['tiles'][$id] = ['id' => $id, 'x' => $x, 'y' => $y, 'type' => 'floor'];
+            }
+        }
+        $state['entities'][10]['tile_id'] = 16;
+
+        HNS_BossEngine::activateBossTurn(30, $state, $bosses, $events);
+
+        $chargeMove = $events[0];
+        $this->assertSame('monsterMove', $chargeMove['type']);
+        $this->assertContains($chargeMove['target_tile_id'], [2, 5]);
+    }
+
     public function testStrikerPhaseThreeGrantsShieldThenChargesAndAreaAttacks(): void
     {
         include __DIR__ . '/fixtures/bosses.php';
