@@ -33,6 +33,7 @@ trait HNS_Player
 
     protected function resetRoundFlags(): void
     {
+        $this->resetTemptations();
         $round = (int) $this->getGameStateValue('round_number') + 1;
         $this->setGameStateValue('round_number', $round);
         $this->clearFreeActionChain();

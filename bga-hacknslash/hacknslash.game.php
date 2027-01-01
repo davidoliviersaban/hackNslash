@@ -23,6 +23,8 @@ require_once(__DIR__ . '/modules/HNS_PowerResolver.php');
 require_once(__DIR__ . '/modules/HNS_FreeActionEngine.php');
 require_once(__DIR__ . '/modules/HNS_BoardRules.php');
 
+require_once(__DIR__ . '/modules/HNS_Shadow.php');
+
 class Hacknslash extends \Bga\GameFramework\Table
 {
     use HNS_DbHelpers;
@@ -31,6 +33,7 @@ class Hacknslash extends \Bga\GameFramework\Table
     use HNS_Player;
     use HNS_Board;
     use HNS_Stats;
+    use HNS_Shadow;
 
     public $tile_types;
     public $monsters;
@@ -93,6 +96,9 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->setGameStateInitialValue('pending_action', 0);
         $this->setGameStateInitialValue('round_number', 1);
 
+        if ((int) ($options[103] ?? 1) === 2) {
+            $this->saveShadow(['points'=>0, 'total'=>0, 'used'=>[], 'passed'=>[]]);
+        }
         $this->setupStaticCards();
         $this->setupInitialBoard($startLevel);
         $this->initializePlayers(array_keys($players), $startLevel, $startingHealth, $startingPowers);
@@ -108,6 +114,8 @@ class Hacknslash extends \Bga\GameFramework\Table
         $currentPlayerId = $this->currentPlayerIdOrFirstPlayerId();
 
         return [
+            'shadow' => $this->shadowState(),
+            'level' => (int) $this->getGameStateValue('current_level'),
             'players' => $this->getPlayersWithState(),
             'tiles' => $this->getTilesForLevel((int) $this->getGameStateValue('current_level')),
             'room_name' => $this->plannedRoomName((int) $this->getGameStateValue('current_level')),
@@ -343,14 +351,18 @@ class Hacknslash extends \Bga\GameFramework\Table
 
         $playerId = (int) $this->getCurrentPlayerId();
         $powerId = (int) $card_id;
-        ['powerKey' => $powerKey, 'currentCooldown' => $currentCooldown, 'playsRemaining' => $playsRemaining, 'isFree' => $isFree] = $this->validateAndLoadPower($playerId, $powerId);
+        ['powerKey' => $powerKey, 'currentCooldown' => $currentCooldown, 'playsRemaining' => $playsRemaining, 'isFree' => $isFree] = $this->validateAndLoadPower($playerId, $powerId, !empty($payload['impatience']));
         ['events' => $events, 'cooldown' => $cooldown, 'newPlaysRemaining' => $newPlaysRemaining] = $this->executeAndRecordPower($playerId, $powerId, $powerKey, $currentCooldown, $playsRemaining, $isFree, $payload);
         $this->handleActionConsumption($playerId, $powerKey, $isFree, $cooldown, $playsRemaining, $events);
+        if (($this->shadowState()['points'] ?? 0) >= 4) {
+            $this->shadowDefeat();
+            return;
+        }
         $this->transitionAfterCardPlay($playerId, $powerId, $powerKey, $cooldown, $newPlaysRemaining, $events);
     }
 
     /** @return array{powerKey:string, currentCooldown:int, playsRemaining:int, isFree:bool} */
-    private function validateAndLoadPower(int $playerId, int $powerId): array
+    private function validateAndLoadPower(int $playerId, int $powerId, bool $impatience): array
     {
         $power = $this->getObjectFromDB("SELECT power_key, power_cooldown, power_plays_remaining FROM player_power WHERE player_power_id = $powerId AND player_id = $playerId");
         if (!$power) {
@@ -364,7 +376,10 @@ class Hacknslash extends \Bga\GameFramework\Table
 
         $currentCooldown = (int) $power['power_cooldown'];
         $playsRemaining = (int) ($power['power_plays_remaining'] ?? 0);
-        if ($currentCooldown > 0 && $playsRemaining <= 0) {
+        if ($impatience && ($currentCooldown <= 0 || $playsRemaining > 0)) {
+            throw new BgaUserException(clienttranslate('Choisissez une carte en recharge.'));
+        }
+        if (!$impatience && $currentCooldown > 0 && $playsRemaining <= 0) {
             throw new BgaUserException(clienttranslate('Card is on cooldown.'));
         }
 
@@ -617,7 +632,8 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     private function shouldEndActivePlayerTurn(int $playerId): bool
     {
-        return $this->isPlayerTurnSpent($playerId) && !$this->isPlayerFreeActionAvailable($playerId);
+        return $this->isPlayerTurnSpent($playerId) && !$this->isPlayerFreeActionAvailable($playerId)
+            && !$this->canUseTemptation($this->shadowState(), $playerId, 'frenzy');
     }
 
     private function isActivePlayerFreeActionAvailable(): bool
@@ -643,10 +659,15 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     private function playersWithAvailableActions(): array
     {
+        $shadow = $this->shadowState();
         $players = $this->getCollectionFromDb('SELECT player_id id FROM player WHERE player_free_move_available = 1 OR player_main_action_available = 1');
         foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
             $playerId = (int) $player['id'];
-            if (!isset($players[$playerId]) && $this->isPlayerFreeActionAvailable($playerId)) {
+            if (!empty($shadow['passed'][$playerId])) {
+                unset($players[$playerId]);
+                continue;
+            }
+            if (!isset($players[$playerId]) && ($this->isPlayerFreeActionAvailable($playerId) || $this->canUseTemptation($shadow, $playerId, 'frenzy'))) {
                 $players[$playerId] = ['id' => $playerId];
             }
         }
@@ -692,6 +713,12 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     private function scoreCooperativeVictory(): void
     {
+        $shadow = $this->shadowState();
+        if ($shadow !== null) {
+            $shadow['won'] = true;
+            $this->saveShadow($shadow, !$shadow['total'] ? clienttranslate('Victoire pure · Sans tentation') :
+                (!$shadow['points'] ? clienttranslate('Victoire pure') : clienttranslate('Victoire avec ombre')));
+        }
         $this->recordFinalCombo('win');
         foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
             $this->bga->playerScore->set((int) $player['id'], 1);
@@ -894,6 +921,18 @@ class Hacknslash extends \Bga\GameFramework\Table
             throw new BgaUserException(clienttranslate($e->getMessage()));
         }
 
+        $temptations = array_filter(['impatience', 'violence'], static fn($key) => !empty($payload[$key]));
+        if ($temptations) {
+            $shadow = $this->shadowState();
+            foreach ($temptations as $key) {
+                if (!$this->canUseTemptation($shadow, $playerId, $key)) {
+                    throw new BgaUserException(clienttranslate('Tentation indisponible.'));
+                }
+            }
+            if ($this->rollTemptations($playerId, $temptations)) {
+                $result['events'] = array_values(array_filter($result['events'], static fn($e) => $e['type'] !== 'gameWon'));
+            }
+        }
         $this->persistEngineState($result['state']);
         $this->notifyEngineEvents($result['events']);
 
@@ -925,6 +964,11 @@ class Hacknslash extends \Bga\GameFramework\Table
     private function endTurnFor(int $playerId): void
     {
         $this->clearFreeActionChain();
+        $shadow = $this->shadowState();
+        if ($shadow !== null) {
+            $shadow['passed'][$playerId] = true;
+            $this->saveShadow($shadow);
+        }
         $state = HNS_RoundEngine::endPlayerTurn($this->loadEngineState(), $playerId);
         $this->persistPlayerActionFlags($state['players'][$playerId]);
         $this->gamestate->setPlayerNonMultiactive($playerId, 'roundEnd');
@@ -984,6 +1028,11 @@ class Hacknslash extends \Bga\GameFramework\Table
     public function actSkipReward(): void
     {
         $this->checkAction('actSkipReward');
+        $shadow = $this->shadowState();
+        if (($shadow['points'] ?? 0) > 0) {
+            $shadow['points'] = max(0, $shadow['points'] - 2);
+            $this->saveShadow($shadow, clienttranslate('Purification · Ombre ${points}/4'), ['points'=>$shadow['points']]);
+        }
         $this->skipRewardFor((int) $this->getCurrentPlayerId());
     }
 
@@ -1133,7 +1182,9 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     private function isRewardPendingForPlayer(int $playerId): bool
     {
-        return $this->getCurrentRewardOfferForPlayer($playerId) !== [] || $this->getCurrentRewardUpgradesForPlayer($playerId) !== [];
+        $offers = $this->getCurrentRewardOffersByPlayer();
+        return !empty($offers[$playerId]) || $this->getCurrentRewardUpgradesForPlayer($playerId) !== []
+            || (isset($offers[$playerId]) && ($this->shadowState()['points'] ?? 0) > 0);
     }
 
     private function saveCurrentRewardOffersByPlayer(array $offers): void

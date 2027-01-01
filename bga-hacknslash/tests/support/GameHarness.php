@@ -5,6 +5,13 @@ require_once dirname(__DIR__, 2) . '/hacknslash.game.php';
 
 final class GameHarness extends Hacknslash
 {
+    public array $shadowDice = [];
+
+    protected function shadowDie(): int
+    {
+        return array_shift($this->shadowDice) ?? parent::shadowDie();
+    }
+
     public const MONSTER = 1;
 
     public static function start(array $playerIds = [1001, 1002], array $options = []): self

@@ -273,3 +273,19 @@ Quand une creature poussee ou attiree est bloquee (mur, case occupee, bord du pl
 | ------------ | ----------------------------------------------- |
 | **Victoire** | Vaincre la troisieme phase du boss.             |
 | **Defaite**  | Un heros tombe a 0 PV. Fin de partie immediate. |
+
+## Extension optionnelle — Ombre
+
+Activez **Extension · Ombre** à la création de la table. La jauge de l’équipe commence à zéro. Chaque héros peut utiliser chacune des trois tentations une fois par tour, dans l’ordre de son choix.
+
+| Tentation | Effet |
+|---|---|
+| Violence | Sélectionnez cette tentation avant une attaque. Le premier ennemi touché reçoit 1 dégât supplémentaire. Les boucliers s’appliquent normalement. |
+| Frénésie | Gagnez 1 PA immédiatement, même si vous avez déjà dépensé tous vos PA. Cliquez sur « Prêt » pour terminer votre tour sans l’utiliser. |
+| Impatience | Sélectionnez cette tentation pour jouer une carte en recharge en payant son coût normal. La recharge repart après utilisation. |
+
+Le serveur lance un D6 par tentation confirmée. L’équipe gagne une ombre sur **6+** à zéro ombre, **5+** à une, **4+** à deux et **3+** à trois. Si Impatience et Violence sont combinées, résolvez d’abord Impatience puis recalculez le seuil pour Violence. **La quatrième ombre fait perdre la partie**, même si l’attaque terrasse le boss.
+
+En fin de salle, chaque héros peut renoncer à sa récompense pour retirer jusqu’à deux ombres. Chaque ombre restante ajoute un petit monstre dans la prochaine salle ordinaire. Copiez un individu de chaque groupe de petits monstres dans l’ordre des emplacements, puis recommencez si nécessaire. S’il n’y a que des gros monstres, ajoutez des gobelins. La salle du boss ne reçoit aucun renfort d’ombre.
+
+Une **victoire pure** exige de terminer à zéro ombre. La distinction **Sans tentation** exige en plus qu’aucun héros n’ait utilisé de tentation, quel que soit le résultat des dés.

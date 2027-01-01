@@ -41,6 +41,7 @@ trait HNS_Setup
         $seed = random_int(1, PHP_INT_MAX);
         $levelState = HNS_GameEngine::createLevel($level, $seed, $this->monsters, array_keys($this->monsters), $this->drawLevelEnchantments($level, $this->currentStartingLevel()), $this->bosses ?? [], $this->standardRoomLayout($level, $seed));
 
+        $this->addShadowReinforcements($levelState, $this->shadowState()['points'] ?? 0);
         $abilities = $this->hns_sql_escape((string) json_encode($levelState['level_monster_abilities']));
         $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('level_seed', '$seed')");
         $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('level_monster_abilities', '$abilities')");

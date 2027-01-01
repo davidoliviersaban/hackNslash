@@ -35,7 +35,25 @@ final class HNS_PowerResolver
             throw new InvalidArgumentException("Unsupported power $powerKey.");
         }
 
-        return self::$handler($powerKey, $sourceEntityId, $payload, $state, $power, $events);
+        if (!empty($payload['violence'])) {
+            $state['violencePending'] = true;
+        }
+        $result = self::$handler($powerKey, $sourceEntityId, $payload, $state, $power, $events);
+        if (!empty($result['state']['violencePending'])) {
+            throw new InvalidArgumentException('Violence requires a damaging hit on an enemy.');
+        }
+        return $result;
+    }
+
+    private static function hitDamage(array $power, int $target, array &$state): int
+    {
+        $damage = (int) $power['damage'];
+        if (!empty($state['violencePending']) && $damage > 0
+            && in_array($state['entities'][$target]['type'] ?? '', ['monster', 'boss'], true)) {
+            unset($state['violencePending']);
+            return $damage + 1;
+        }
+        return $damage;
     }
 
     public static function supportedEffects(): array
@@ -91,13 +109,14 @@ final class HNS_PowerResolver
                 continue;
             }
 
+            $damage = self::hitDamage($power, $targetEntityId, $state);
             $attackAbsorbedByShield = false;
             if ((int) $power['damage'] > 0 && empty($power['ignores_shield']) && self::hasActiveShield($state, $targetEntityId)) {
-                $state = self::breakShield($targetEntityId, $shieldDamageByTargetId[$targetEntityId] ?? (int) $power['damage'], $state, $events);
+                $state = self::breakShield($targetEntityId, $shieldDamageByTargetId[$targetEntityId] + $damage - (int) $power['damage'], $state, $events);
                 $shieldAbsorbedTargetIds[] = $targetEntityId;
                 $attackAbsorbedByShield = true;
             } else {
-                $state = self::damageEntity($targetEntityId, (int) $power['damage'], $sourceEntityId, $state, $events, !empty($power['ignores_shield']));
+                $state = self::damageEntity($targetEntityId, $damage, $sourceEntityId, $state, $events, !empty($power['ignores_shield']));
             }
 
             if ((int) ($power['push_distance'] ?? 0) > 0 && ($state['entities'][$targetEntityId]['state'] ?? 'active') === 'active') {
@@ -162,7 +181,7 @@ final class HNS_PowerResolver
             if (!HNS_BoardRules::hasLineOfSight($destinationTile, $targetTile, $state['tiles'])) {
                 throw new InvalidArgumentException("Target is not in line of sight for $powerKey after dash.");
             }
-            $state = self::damageEntity($targetEntityId, (int) $power['damage'], $sourceEntityId, $state, $events);
+            $state = self::damageEntity($targetEntityId, self::hitDamage($power, $targetEntityId, $state), $sourceEntityId, $state, $events);
             $state = self::applyThornsDamageIfMelee($sourceEntityId, $targetEntityId, $destinationTile, $targetTile, $state, $events);
         }
 
@@ -273,7 +292,7 @@ final class HNS_PowerResolver
         }
 
         foreach ($targetEntityIds as $targetEntityId) {
-            $state = self::damageEntity($targetEntityId, (int) $power['damage'], $sourceEntityId, $state, $events, !empty($power['ignores_shield']));
+            $state = self::damageEntity($targetEntityId, self::hitDamage($power, $targetEntityId, $state), $sourceEntityId, $state, $events, !empty($power['ignores_shield']));
         }
 
         return ['state' => $state, 'events' => $events];
@@ -323,7 +342,7 @@ final class HNS_PowerResolver
         }
 
         foreach (self::enemyEntityIdsInArea($targetTile, $state, $power['area'], $power['area_metric'] ?? 'chebyshev') as $targetEntityId) {
-            $state = self::damageEntity($targetEntityId, (int) $power['damage'], $sourceEntityId, $state, $events, !empty($power['ignores_shield']));
+            $state = self::damageEntity($targetEntityId, self::hitDamage($power, $targetEntityId, $state), $sourceEntityId, $state, $events, !empty($power['ignores_shield']));
         }
 
         return ['state' => $state, 'events' => $events];
@@ -516,7 +535,7 @@ final class HNS_PowerResolver
         $pushedEntityIds = [];
         foreach ($blockingMonsterIds as $blockingMonsterId) {
             if ((int) ($power['damage'] ?? 0) > 0) {
-                $state = self::damageEntity($blockingMonsterId, (int) $power['damage'], $sourceEntityId, $state, $events);
+                $state = self::damageEntity($blockingMonsterId, self::hitDamage($power, $blockingMonsterId, $state), $sourceEntityId, $state, $events);
             }
 
             if ((int) ($power['push_distance'] ?? 0) > 0 && ($state['entities'][$blockingMonsterId]['state'] ?? 'active') === 'active') {

@@ -692,12 +692,17 @@ define([
 
     setup: function (gamedatas) {
       this.gamedatas = gamedatas;
+      this.shadowArmed = {};
       AssetManager.init(g_gamethemeurl);
       this.eventMessages = this.loadEventMessages();
       this.rewardOffersByPlayer = gamedatas.reward_offers || {};
       this.rewardUpgradesByPlayer = gamedatas.reward_upgrades_by_player || {};
       this.syncRewardForCurrentPlayer(gamedatas);
       this.buildPageLayout();
+      if (gamedatas.shadow) {
+        this.connect($('hns_shadow'), 'onclick', 'onShadowClick');
+        this.renderShadow();
+      }
       this.renderRoomName();
       this.renderBoard(gamedatas.tiles, gamedatas.entities);
       this.scheduleMoveHighlight();
@@ -746,6 +751,7 @@ define([
         +       '<h3>' + _('Active hero') + '</h3>'
         +       '<div id="hns_active_hero" class="hns_hero_card"></div>'
         +     '</div>'
+        +     (this.gamedatas.shadow ? '<section id="hns_shadow" class="hns_panel" aria-label="Ombre"></section>' : '')
         +     '<div id="hns_hand" class="whiteblock hns_panel">'
         +       '<div class="hns_hand_header">'
         +         '<h3>' + _('Hero cards') + '</h3>'
@@ -1112,6 +1118,7 @@ define([
 
     renderPowerCards: function () {
       this.updatePowerCardZoom();
+      this.renderShadow();
 
       var activePlayerId = this.getLocalActionPlayerId();
       var powers = this.getPowersForPlayer(activePlayerId);
@@ -1574,8 +1581,37 @@ define([
 
       var args = payload || {};
       args.card_id = power.id;
-      this.bgaPerformAction('actPlayCard', args);
-      this.clearSelectedPower();
+      var send = function () {
+        this.bgaPerformAction('actPlayCard', args);
+        this.shadowArmed = {};
+        this.clearSelectedPower();
+        this.renderShadow();
+      }.bind(this);
+      if (this.gamedatas.shadow && (this.shadowArmed.violence || this.shadowArmed.impatience)) {
+        var labels = [];
+        if (this.shadowArmed.impatience) {
+          if (!Number(power.cooldown) || Number(power.plays_remaining)) {
+            this.showMessage(_('Impatience exige une carte en recharge.'), 'error');
+            return;
+          }
+          args.impatience = 1;
+          labels.push(_('Impatience'));
+        }
+        if (this.shadowArmed.violence) {
+          if (!(Number(this.getPowerInfo(power.power_key).damage) > 0)) {
+            this.showMessage(_('Violence exige une attaque.'), 'error');
+            return;
+          }
+          args.violence = 1;
+          labels.push(_('Violence · +1 dégât au premier ennemi touché'));
+        }
+        if (labels.length === 2) {
+          labels.push(_('Deux jets successifs, risque recalculé après le premier'));
+        }
+        this.confirmShadow(labels.join(' · '), send);
+        return;
+      }
+      send();
     },
 
     clearSelectedPower: function () {
@@ -1799,7 +1835,106 @@ define([
 
     // ----- BGA state machine -----
 
+    shadowRisk: function () {
+      var n = this.gamedatas.shadow.points;
+      if (n >= 4) { return _('Défaite par corruption'); }
+      return (n === 3 ? _('Défaite') : _('Ombre +1')) + ' · ' + (6 - n) + '+ / D6 · ' + Math.round((1 + n) * 100 / 6) + ' %';
+    },
+
+    renderShadow: function (stateName) {
+      var panel = $('hns_shadow');
+      var shadow = this.gamedatas && this.gamedatas.shadow;
+      if (!panel || !shadow) { return; }
+      var player = this.getLocalActionPlayerId();
+      var used = shadow.used[player] || [];
+      var n = shadow.points;
+      var active = (stateName || this.gamedatas.gamestate.name) === 'playerTurn' &&
+        this.isCurrentPlayerActive() && !shadow.passed[player] && n < 4 && !shadow.won;
+      var cooling = this.getPowersForPlayer(player).some(function (p) {
+        return Number(p.cooldown) > 0 && !Number(p.plays_remaining);
+      });
+      var meter = '';
+      for (var i = 0; i < 4; i++) {
+        meter += '<i class="' + (i < n ? 'filled' : '') + '"></i>';
+      }
+      var title = shadow.won ? (n ? _('Victoire avec ombre') : _('Victoire pure')) : _('Ombre');
+      var html = '<div class="hns_shadow_title"><b>' + title + ' ' + n + '/4</b><span aria-hidden="true">' + meter + '</span></div>';
+      html += '<div class="hns_shadow_risk" role="status">' + this.shadowRisk() + '</div>';
+      if (!shadow.won && n < 4) {
+        html += '<div class="hns_temptations">';
+        var choices = [
+          ['violence', _('Violence'), _('+1 dégât')],
+          ['frenzy', _('Frénésie'), _('+1 PA')],
+          ['impatience', _('Impatience'), _('Ignorer CD')]
+        ];
+        choices.forEach(function (item) {
+          var key = item[0];
+          var done = used.indexOf(key) !== -1;
+          var disabled = !active || done || (key === 'impatience' && !cooling);
+          var armed = !!this.shadowArmed[key] && !disabled;
+          html += '<button type="button" data-temptation="' + key + '"' + (disabled ? ' disabled' : '') +
+            (key === 'frenzy' ? '' : ' aria-pressed="' + armed + '"') + '>' + item[1] +
+            '<span>' + (done ? _('✓ Utilisée') : armed ? _('Sélectionnée') : item[2]) + '</span></button>';
+        }, this);
+        html += '</div>';
+        var hint = this.shadowArmed.impatience ? _('Jouez une carte en recharge.') :
+          this.shadowArmed.violence ? _('Attaquez pour renforcer le premier ennemi touché.') : _('1 fois chacune par tour · 4 ombres = défaite');
+        html += '<div class="hns_shadow_hint">' + hint + '</div>';
+      }
+      html += '<div class="hns_shadow_footer">' + (shadow.total ? _('Tentations') + ' · ' + shadow.total : _('✧ Sans tentation')) + '</div>';
+      if (!shadow.won && n > 0 && n < 4 && Number(this.gamedatas.level) < 7) {
+        html += '<div class="hns_shadow_hint">' + _('Prochaine salle') + ' · +' + n + ' ' + (n === 1 ? _('renfort') : _('renforts')) + '</div>';
+      }
+      panel.innerHTML = html;
+      panel.classList.toggle('danger', n >= 3);
+      $('hns_hand').classList.toggle('hns_impatient', active && !!this.shadowArmed.impatience);
+      var skip = $('hns_skip_reward_button');
+      if (skip) { skip.textContent = this.shadowRewardLabel(); }
+    },
+
+    shadowRewardLabel: function () {
+      var shadow = this.gamedatas.shadow;
+      return shadow && shadow.points ? _('Purification') + ' · ' + shadow.points + ' → ' + Math.max(0, shadow.points - 2) : _('Skip');
+    },
+
+    onShadowClick: function (evt) {
+      var button = evt.target.closest('button[data-temptation]');
+      if (!button || button.disabled) { return; }
+      var key = button.getAttribute('data-temptation');
+      if (key === 'frenzy') {
+        this.confirmShadow(_('Frénésie · +1 PA'), function () {
+          if (this.checkAction('actFrenzy')) { this.bgaPerformAction('actFrenzy'); }
+        }.bind(this));
+        return;
+      }
+      this.shadowArmed[key] = !this.shadowArmed[key];
+      this.renderShadow();
+    },
+
+    confirmShadow: function (label, action) {
+      var shadow = this.gamedatas.shadow;
+      var warning = shadow.total ? '' : ' ' + _('Le succès « Sans tentation » sera perdu.');
+      this.confirmationDialog(label + ' — ' + this.shadowRisk() + '.' + warning, function () {
+        if (this.gamedatas.shadow.points !== shadow.points) {
+          this.showMessage(_('Le risque a changé. Confirmez à nouveau.'), 'info');
+          return;
+        }
+        action();
+      }.bind(this));
+    },
+
+    notif_shadowChanged: function (notif) {
+      var args = notif.args;
+      this.gamedatas.shadow = args.shadow;
+      if (args.die) {
+        this.pushEvent(escapeHtml(args.temptation) + ' · D6 = ' + args.die + ' · ' + _('Ombre') + ' ' + args.points + '/4');
+      }
+      this.renderShadow();
+    },
+
     onEnteringState: function (stateName, args) {
+      if (stateName !== 'playerTurn') { this.shadowArmed = {}; }
+      this.renderShadow(stateName);
       var stateArgs = args || (this.gamedatas.gamestate && this.gamedatas.gamestate.args) || {};
       if (stateName === 'upgradeReward') {
         this.syncRewardForCurrentPlayer(stateArgs);
@@ -1819,8 +1954,9 @@ define([
     },
 
     onUpdateActionButtons: function (stateName, args) {
+      this.renderShadow(stateName);
       if (this.isCurrentPlayerActive() && stateName === 'upgradeReward') {
-        this.addActionButton('hns_skip_reward_button', _('Skip'), 'onSkipReward');
+        this.addActionButton('hns_skip_reward_button', this.shadowRewardLabel(), 'onSkipReward');
         return;
       }
       if (this.isCurrentPlayerActive() && stateName === 'playerTurn') {
@@ -1838,7 +1974,18 @@ define([
       }
     },
 
-    onSkipReward: createSkipHandler('actSkipReward'),
+    onSkipReward: function () {
+      var skip = createSkipHandler('actSkipReward').bind(this);
+      if (!this.gamedatas.shadow || !this.gamedatas.shadow.points) {
+        skip();
+        return;
+      }
+      var points = this.gamedatas.shadow.points;
+      this.confirmationDialog(this.shadowRewardLabel() + ' · ' + _('Renoncer à votre carte ?'), function () {
+        if (points === this.gamedatas.shadow.points) { skip(); }
+        else { this.showMessage(_('La jauge a changé. Vérifiez la récompense.'), 'info'); }
+      }.bind(this));
+    },
     onSkipFreeMove: createSkipHandler('actSkipFreeMove'),
     onSkipMainAction: createSkipHandler('actSkipMainAction'),
     onEndTurn: createSkipHandler('actEndTurn'),
@@ -1846,6 +1993,7 @@ define([
     // ----- Notifications -----
 
     setupNotifications: function () {
+      dojo.subscribe('shadowChanged', this, 'notif_shadowChanged');
       dojo.subscribe('heroMoved', this, 'notif_heroMoved');
       dojo.subscribe('rewardChosen', this, 'notif_rewardChosen');
       dojo.subscribe('rewardSkipped', this, 'notif_rewardSkipped');
@@ -1947,6 +2095,7 @@ define([
     },
 
     notif_roundStarted: function (notif) {
+      this.shadowArmed = {};
       var args = notif.args || {};
       if (args.players) {
         this.gamedatas.players = args.players;
@@ -2511,7 +2660,9 @@ define([
         this.gamedatas.level_monster_abilities = event.level_monster_abilities;
       }
 
+      this.gamedatas.level = event.level;
       this.gamedatas.room_name = event.room_name || null;
+      this.renderShadow();
       this.renderRoomName();
       this.selectedEntityId = null;
       this.clearMoveHighlights();

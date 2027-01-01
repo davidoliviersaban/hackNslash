@@ -273,3 +273,19 @@ When a pushed or pulled creature is blocked (wall, occupied tile, board edge):
 | ----------- | --------------------------------------------- |
 | **Victory** | Defeat the boss's third phase.                |
 | **Defeat**  | Any hero reaches 0 HP. Game over immediately. |
+
+## Optional expansion — Shadow
+
+Enable **Extension · Ombre** when creating the table. The team starts with zero shadow. Each hero can use each temptation once per turn, in any order.
+
+| Temptation | Effect |
+|---|---|
+| Violence | Select before attacking. The first enemy hit takes 1 extra damage. Shields apply normally. |
+| Frenzy | Gain 1 AP immediately, even at zero AP. Choose Ready to end your turn without using it. |
+| Impatience | Select to play a card on cooldown at its normal cost. Its cooldown restarts after use. |
+
+Roll one D6 per confirmed temptation. Gain one shadow on **6+** at zero shadow, **5+** at one, **4+** at two and **3+** at three. When combining Impatience and Violence, resolve Impatience first and update the threshold for Violence. **The fourth shadow ends the game in defeat**, even on a killing blow against the boss.
+
+After clearing a room, each hero may forgo their reward to remove up to two shadow. Each remaining shadow adds one small monster to the next regular room. Copy one individual from each small monster group in slot order, cycling as needed. If all monsters are large, add goblins. The boss room receives no shadow reinforcements.
+
+A **pure victory** requires finishing with zero shadow. **Without temptation** also requires that nobody used a temptation, regardless of the dice.

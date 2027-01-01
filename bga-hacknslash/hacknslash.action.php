@@ -15,6 +15,13 @@ class action_hacknslash extends APP_GameAction
         }
     }
 
+    public function actFrenzy()
+    {
+        self::setAjaxMode();
+        $this->game->actFrenzy();
+        self::ajaxResponse();
+    }
+
     public function actMove()
     {
         self::setAjaxMode();
@@ -99,6 +106,8 @@ class action_hacknslash extends APP_GameAction
         }
 
         return [
+            'violence' => (int) self::getArg('violence', AT_posint, false, 0),
+            'impatience' => (int) self::getArg('impatience', AT_posint, false, 0),
             'target_entity_id' => $targetEntityId,
             'target_tile_id' => $targetTileId,
             'selected_tile_id' => $selectedTileId,

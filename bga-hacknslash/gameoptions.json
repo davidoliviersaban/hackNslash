@@ -24,5 +24,13 @@
       "2": { "name": "Random", "description": "A new generated room for every level" }
     },
     "default": 1
+  },
+  "103": {
+    "name": "Extension · Ombre",
+    "values": {
+      "1": { "name": "Désactivée" },
+      "2": { "name": "Activée", "description": "Trois tentations par héros, une jauge commune. La quatrième ombre entraîne la défaite." }
+    },
+    "default": 1
   }
 }
