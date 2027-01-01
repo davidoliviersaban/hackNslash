@@ -110,6 +110,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         return [
             'players' => $this->getPlayersWithState(),
             'tiles' => $this->getTilesForLevel((int) $this->getGameStateValue('current_level')),
+            'room_name' => $this->plannedRoomName((int) $this->getGameStateValue('current_level')),
             'entities' => $this->getEntities(),
             'hand' => $this->cards->getCardsInLocation('hand_' . $currentPlayerId),
             'tile_types' => $this->tile_types,
@@ -1037,6 +1038,7 @@ class Hacknslash extends \Bga\GameFramework\Table
             'type' => 'levelStarted',
             'level' => $nextLevel,
             'is_boss_level' => $nextLevel >= HNS_BOSS_LEVEL,
+            'room_name' => $this->plannedRoomName($nextLevel),
             'tiles' => $this->getTilesForLevel($nextLevel),
             'entities' => $this->getEntities(),
             'players' => $this->getPlayersWithState(),

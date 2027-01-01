@@ -697,6 +697,7 @@ define([
       this.rewardUpgradesByPlayer = gamedatas.reward_upgrades_by_player || {};
       this.syncRewardForCurrentPlayer(gamedatas);
       this.buildPageLayout();
+      this.renderRoomName();
       this.renderBoard(gamedatas.tiles, gamedatas.entities);
       this.scheduleMoveHighlight();
       this.renderAllPanels();
@@ -718,7 +719,7 @@ define([
         +   '<div id="hns_center">'
         +     '<div id="hns_main" class="whiteblock hns_panel">'
         +       '<div class="hns_board_header">'
-        +         '<h3>' + _('Dungeon') + '</h3>'
+        +         '<h3 id="hns_room_name"></h3>'
         +         '<div id="hns_board_hint" role="status">' + _('Select a card, then choose a target on the board.') + '</div>'
         +       '</div>'
         +       '<div id="hns_power_confirm" class="hns_power_confirm hns_hidden" role="alert">'
@@ -2487,6 +2488,10 @@ define([
       }
     },
 
+    renderRoomName: function () {
+      $('hns_room_name').textContent = this.gamedatas.room_name ? _(this.gamedatas.room_name) : _('Dungeon');
+    },
+
     applyLevelSnapshot: function (event) {
       if (!event.tiles || !event.entities) {
         return;
@@ -2504,6 +2509,8 @@ define([
         this.gamedatas.level_monster_abilities = event.level_monster_abilities;
       }
 
+      this.gamedatas.room_name = event.room_name || null;
+      this.renderRoomName();
       this.selectedEntityId = null;
       this.clearMoveHighlights();
       this.renderBoard(this.gamedatas.tiles, this.gamedatas.entities);

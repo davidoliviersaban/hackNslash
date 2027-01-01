@@ -35,14 +35,14 @@ final class HNS_StandardDungeon
 
     /**
      * @param array<string, list<array<string, array{name:string, map:list<string>}>>> $rooms
-     * @return list<string>
+     * @return array{name:string, map:list<string>}
      */
-    public static function roomMap(array $rooms, string $roomKey): array
+    public static function room(array $rooms, string $roomKey): array
     {
         foreach ($rooms as $tiles) {
             foreach ($tiles as $faces) {
                 if (isset($faces[$roomKey])) {
-                    return $faces[$roomKey]['map'];
+                    return $faces[$roomKey];
                 }
             }
         }

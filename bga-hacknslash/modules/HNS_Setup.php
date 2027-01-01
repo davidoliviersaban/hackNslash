@@ -161,13 +161,23 @@ trait HNS_Setup
     /** @return array<string, mixed>|null */
     private function standardRoomLayout(int $level, int $seed): ?array
     {
-        $plan = json_decode((string) $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'dungeon_plan'"), true);
-        $room = $plan[$level] ?? null;
-        if ($room === null) {
-            return null;
-        }
+        $planned = $this->plannedRoom($level);
 
-        return HNS_StandardDungeon::layout(HNS_StandardDungeon::roomMap($this->rooms, $room['room']), $room['mirror'], $seed);
+        return $planned === null ? null : HNS_StandardDungeon::layout($planned['room']['map'], $planned['mirror'], $seed);
+    }
+
+    protected function plannedRoomName(int $level): ?string
+    {
+        return $this->plannedRoom($level)['room']['name'] ?? null;
+    }
+
+    /** @return array{room:array{name:string, map:list<string>}, mirror:bool}|null */
+    private function plannedRoom(int $level): ?array
+    {
+        $plan = json_decode((string) $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'dungeon_plan'"), true);
+        $entry = $plan[$level] ?? null;
+
+        return $entry === null ? null : ['room' => HNS_StandardDungeon::room($this->rooms, $entry['room']), 'mirror' => $entry['mirror']];
     }
 
     /** @return list<int> */

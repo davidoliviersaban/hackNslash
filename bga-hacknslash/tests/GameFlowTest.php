@@ -283,6 +283,7 @@ final class GameFlowTest extends TestCase
     {
         $this->assertSame(['1,2', '5,2'], $this->pillarCells());
         $this->assertSame(['2,5', '4,5'], $this->heroCells());
+        $this->assertMatchesRegularExpression('/^s[123][ab]$/', $this->game->datas()['room_name']);
 
         $this->clearLevel();
         $this->game->actingAs(self::P1)->actSkipReward();
@@ -291,6 +292,9 @@ final class GameFlowTest extends TestCase
         $this->assertSame(4, $this->game->level());
         $this->assertSame(['1,2', '7,2'], $this->pillarCells());
         $this->assertSame(['3,7', '5,7'], $this->heroCells());
+        $levelStarted = $this->game->notificationsOfType('levelStarted')[0]['args'];
+        $this->assertMatchesRegularExpression('/^l[1-4][ab]$/', $levelStarted['room_name']);
+        $this->assertSame($levelStarted['room_name'], $this->game->datas()['room_name']);
     }
 
     public function testTheRandomDungeonKeepsGeneratingItsRooms(): void
@@ -298,6 +302,7 @@ final class GameFlowTest extends TestCase
         $this->game = GameHarness::start([self::P1, self::P2], [102 => HNS_DUNGEON_RANDOM]);
 
         $this->assertNotSame(['1,2', '5,2'], $this->pillarCells());
+        $this->assertNull($this->game->datas()['room_name']);
     }
 
     public function testTheStandardBossRoomPlacesTheBossOnItsThrone(): void
