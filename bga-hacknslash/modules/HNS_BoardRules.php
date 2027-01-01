@@ -123,6 +123,12 @@ final class HNS_BoardRules
         return in_array($tile['type'] ?? null, self::WALKABLE_TILE_TYPES, true);
     }
 
+    public static function canTraverseTerrain(array $tile, array $entity): bool
+    {
+        return self::isTileWalkable($tile)
+            || (($entity['type'] ?? null) === 'boss' && ($tile['type'] ?? null) === 'hole');
+    }
+
     /** @param array<int, array<string, mixed>> $tiles */
     private static function hasBlockingTileAt(int $x, int $y, array $tiles): bool
     {

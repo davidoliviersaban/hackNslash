@@ -335,7 +335,7 @@ final class HNS_PowerResolver
             self::assertHeroCanMoveWithPower($state, $sourceEntityId, $powerKey);
             $state['entities'][$sourceEntityId]['tile_id'] = $targetTileId;
             $events[] = [
-                'type' => HNS_FreeActionEngine::EVENT_AFTER_DASH,
+                'type' => 'powerMovement',
                 'source_entity_id' => $sourceEntityId,
                 'target_tile_id' => $targetTileId,
             ];
@@ -527,7 +527,7 @@ final class HNS_PowerResolver
 
         $state['entities'][$sourceEntityId]['tile_id'] = $targetTileId;
         $events[] = [
-            'type' => HNS_FreeActionEngine::EVENT_AFTER_DASH,
+            'type' => 'powerMovement',
             'source_entity_id' => $sourceEntityId,
             'target_tile_id' => $targetTileId,
         ];

@@ -9,7 +9,7 @@ final class GameinfosTest extends TestCase
         include dirname(__DIR__) . '/gameinfos.inc.php';
 
         $this->assertSame('HackNSlash', $gameinfos['game_name']);
-        $this->assertSame('David Saban (Self-published)', $gameinfos['publisher']);
+        $this->assertSame('David-Olivier Saban (Self-published)', $gameinfos['publisher']);
         $this->assertSame(4, $gameinfos['publisher_bgg_id']);
         $this->assertNotSame(999999, $gameinfos['bgg_id'] ?? null);
     }

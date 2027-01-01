@@ -1,14 +1,14 @@
 <?php
 /**
  * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
- * HackNSlash game design and BGA implementation © 2027 David Saban
+ * HackNSlash game design and BGA implementation © 2027 David-Olivier Saban
  *
  * This code is prepared for the BGA Studio platform.
  */
 
 $gameinfos = [
     'game_name' => 'HackNSlash',
-    'publisher' => 'David Saban (Self-published)',
+    'publisher' => 'David-Olivier Saban (Self-published)',
     'publisher_website' => '',
     'publisher_bgg_id' => 4,
     // Add bgg_id when HackNSlash has a verified BoardGameGeek listing.

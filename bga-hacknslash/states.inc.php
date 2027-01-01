@@ -17,8 +17,8 @@ $machinestates = [
 
     10 => [
         'name' => 'playerTurn',
-        'description' => clienttranslate('${name}'),
-        'descriptionmyturn' => clienttranslate('${you} ${name}'),
+        'description' => clienttranslate('${action_players} must choose an action'),
+        'descriptionmyturn' => clienttranslate('${action_players} must choose an action'),
         'type' => 'multipleactiveplayer',
         'action' => 'stEnterPlayerTurn',
         'possibleactions' => ['actFrenzy', 'actMove', 'actPlayCard', 'actChooseReward', 'actSkipFreeMove', 'actSkipMainAction', 'actEndTurn'],

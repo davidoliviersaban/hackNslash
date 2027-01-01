@@ -78,6 +78,7 @@ trait HNS_EventDispatcher
                 'afterCardPlayed' => clienttranslate('A power is played'),
                 'afterMove' => '',
                 'afterDash' => '',
+                'powerMovement' => '',
                 'afterDashAttack' => '',
                 'reinforceNextCard' => '',
                 'afterKill' => '',

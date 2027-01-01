@@ -141,7 +141,7 @@ Some powers can be triggered **for free** when a specific event happens earlier 
 | Trigger           | When it fires                                          |
 | ----------------- | ------------------------------------------------------ |
 | After Move        | You just used your free move                           |
-| After Dash        | You just dashed or jumped                              |
+| After Dash        | You just used Dash or Dash Attack                              |
 | After Card Played | You just played any card                               |
 | After Kill        | You just killed a monster                              |
 | After Push/Pull   | You just pushed or pulled an enemy                     |
@@ -239,6 +239,7 @@ A devastating area attacker. Steps forward, then slams the ground around it.
 
 ### Boss Rules
 
+- Both bosses can fly over holes and end their movement above one. Each hole counts as one space.
 - **Phase transition**: When a boss phase is defeated, all hero actions stop immediately. The round jumps to the enemy phase (cooldown → traps → monster activation) with the boss entering its new phase at full HP.
 - **Pre-actions** happen at the start of the boss's activation (step 7 of the round). They may grant shields, spawn minions, or charge.
 - **Newly spawned minions do not act on the turn they appear.** Since small monsters activate before bosses (step 5), any minions spawned during the boss's pre-actions won't move until the next round.

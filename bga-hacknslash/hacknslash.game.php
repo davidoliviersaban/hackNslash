@@ -152,8 +152,11 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     public function argPlayerTurn(): array
     {
+        $active = array_flip($this->gamestate->getActivePlayerList());
+        $players = array_intersect_key($this->getPlayersWithState(), $active);
+
         return [
-            'name' => clienttranslate('must choose an action'),
+            'action_players' => htmlspecialchars(implode(', ', array_column($players, 'name')), ENT_QUOTES, 'UTF-8'),
             'action_points' => $this->getActivePlayerActionPoints(),
             'selected_tile' => (int) $this->getGameStateValue('selected_tile'),
             'free_move_available' => $this->isActivePlayerFreeMoveAvailable(),
@@ -319,8 +322,8 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->assertFreeMoveTarget($entityId, $tileId);
         try {
             $state = HNS_RoundEngine::consumeMove($this->loadEngineState(), $playerId);
-        } catch (InvalidArgumentException $e) {
-            throw new BgaUserException(clienttranslate($e->getMessage()));
+        } catch (InvalidArgumentException) {
+            throw new BgaUserException(clienttranslate('Move is not available.'));
         }
         if (isset($state['entities'][$entityId])) {
             $state['entities'][$entityId]['tile_id'] = $tileId;
@@ -948,8 +951,8 @@ class Hacknslash extends \Bga\GameFramework\Table
                 unset($payload['_power_override']);
             }
             $result = HNS_PowerResolver::resolve($powerKey, $heroEntityId, $payload, $state, $powers);
-        } catch (InvalidArgumentException $e) {
-            throw new BgaUserException(clienttranslate($e->getMessage()));
+        } catch (InvalidArgumentException) {
+            throw new BgaUserException(clienttranslate('This power cannot be used with the selected targets.'));
         }
 
         $temptations = array_filter(['impatience', 'violence'], static fn($key) => !empty($payload[$key]));
@@ -1024,8 +1027,8 @@ class Hacknslash extends \Bga\GameFramework\Table
             } else {
                 throw new InvalidArgumentException('Unknown reward choice.');
             }
-        } catch (InvalidArgumentException $e) {
-            throw new BgaUserException(clienttranslate($e->getMessage()));
+        } catch (InvalidArgumentException) {
+            throw new BgaUserException(clienttranslate('This reward is not available.'));
         }
 
         $chosenPowerKey = $powerKey;

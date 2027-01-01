@@ -24,6 +24,45 @@ final class BossEngineTest extends TestCase
         $this->assertSame(8, $entity['health']);
     }
 
+    public function testSlasherCrossesHoleAndAttacksOnTheOtherSide(): void
+    {
+        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
+        $state = $this->bossState(1, []);
+        $state['tiles'][2]['type'] = 'hole';
+        $events = [];
+
+        $state = HNS_BossEngine::activateBossTurn(30, $state, $bosses, $events);
+
+        $this->assertSame(3, $state['entities'][30]['tile_id']);
+        $this->assertSame(8, $state['entities'][10]['health']);
+    }
+
+    public function testStrikerCanHoverOverAHoleAndContinueNextTurn(): void
+    {
+        include dirname(__DIR__) . '/modules/material/bosses.inc.php';
+        $state = $this->bossState(1, [], 'striker');
+        unset($state['tiles'][5], $state['tiles'][6]);
+        $state['tiles'][2]['type'] = 'hole';
+        $events = [];
+
+        $state = HNS_BossEngine::activateBossTurn(30, $state, $bosses, $events);
+        $this->assertSame(2, $state['entities'][30]['tile_id']);
+        $state = HNS_BossEngine::activateBossTurn(30, $state, $bosses, $events);
+        $this->assertSame(3, $state['entities'][30]['tile_id']);
+    }
+
+    public function testHolesStillBlockMinionsAndSolidObstaclesStillBlockBosses(): void
+    {
+        $state = $this->bossState(1, []);
+        foreach ([['monster', 'hole'], ['boss', 'wall'], ['boss', 'pillar']] as [$type, $terrain]) {
+            $state['entities'][30]['type'] = $type;
+            $state['tiles'][2]['type'] = $terrain;
+            $this->assertSame([], HNS_Pathfinding::reachableTilesBySteps(
+                $state['tiles'][1], $state['tiles'], $state['entities'], 30, 'orthogonal', 2
+            ));
+        }
+    }
+
     public function testSlasherPhaseTwoSpawnsTwoMinionsMovesThemThenActs(): void
     {
         include __DIR__ . '/fixtures/bosses.php';

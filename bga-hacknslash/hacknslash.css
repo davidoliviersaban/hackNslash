@@ -184,9 +184,6 @@
   box-sizing: border-box;
   border: 1px solid var(--hns-border-tile);
   background-color: var(--hns-tile-bg);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
   image-rendering: pixelated;
   color: var(--hns-tile-text);
   display: flex;
@@ -196,6 +193,29 @@
   user-select: none;
   transition: filter var(--hns-transition), outline-color var(--hns-transition), transform var(--hns-transition);
   z-index: 1;
+}
+
+#hns_board .hns_terrain {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Draw inset highlights above the terrain and below spawn labels. */
+.hns_tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: var(--hns-tile-highlight, none);
+}
+
+.hns_tile_floor {
+  background-color: #796a59;
 }
 
 .hns_tile.hns_free_move_tile,
@@ -220,7 +240,6 @@
 .hns_tile_entry,
 .hns_tile_exit {
   border: 0;
-  background-size: 100% 100%;
 }
 
 .hns_tile_wall {
@@ -272,7 +291,8 @@
 .hns_tile.hns_free_move_tile {
   outline: 4px solid var(--hns-green);
   outline-offset: -4px;
-  box-shadow: inset 0 0 0 2px rgba(213, 255, 207, 0.72), 0 0 18px var(--hns-green-glow);
+  --hns-tile-highlight: inset 0 0 0 2px rgba(213, 255, 207, 0.72);
+  box-shadow: 0 0 18px var(--hns-green-glow);
   filter: brightness(1.28) saturate(1.35);
 }
 
@@ -306,14 +326,15 @@
 }
 
 .hns_tile.hns_power_area_candidate_tile {
-  box-shadow: inset 0 0 14px rgba(99, 230, 255, 0.36);
+  --hns-tile-highlight: inset 0 0 14px rgba(99, 230, 255, 0.36);
   filter: brightness(1.1) saturate(1.12);
 }
 
 .hns_tile.hns_power_area_preview_tile {
   outline: 4px solid var(--hns-cyan);
   outline-offset: -8px;
-  box-shadow: inset 0 0 18px var(--hns-cyan-glow), 0 0 16px rgba(99, 230, 255, 0.42);
+  --hns-tile-highlight: inset 0 0 18px var(--hns-cyan-glow);
+  box-shadow: 0 0 16px rgba(99, 230, 255, 0.42);
   filter: brightness(1.25) saturate(1.3);
 }
 
@@ -330,7 +351,7 @@
 }
 
 .hns_tile.hns_danger {
-  box-shadow: inset 0 0 0 3px rgba(202, 49, 49, 0.7);
+  --hns-tile-highlight: inset 0 0 0 3px rgba(202, 49, 49, 0.7);
 }
 
 /* ===== Entities ===== */
@@ -873,6 +894,7 @@
 }
 
 .hns_power_card {
+  container-type: inline-size;
   position: relative;
   overflow: hidden;
   border: 2px solid var(--hns-border);
@@ -917,6 +939,20 @@
 
 .hns_power_card.hns_cooldown {
   filter: grayscale(0.85) brightness(0.72);
+}
+
+.hns_power_condition:not(:empty) {
+  position: absolute;
+  inset: 85% 4% 4%;
+  display: grid;
+  place-items: center;
+  background: #192015;
+  color: #d3ff96;
+  border: 1px solid #b89a5c;
+  border-radius: 4px;
+  font: bold 9.5cqw/1 Arial, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .hns_power_cooldown_overlay {

@@ -33,6 +33,11 @@ for (const level of [1, 3, 4, 8]) {
   }
   client.gamedatas = {level: String(level)};
   client.renderBoard(tiles, {});
+  const cells = nodes.filter(html => html.includes('data-tile-id='));
+  assert.equal(cells.length, tiles.length);
+  for (const cell of cells) {
+    assert.match(cell, /<img class="hns_terrain" src="tiles\/levels\/[\w/-]+\.webp"/);
+  }
   const urls = nodes.join('').match(/tiles\/levels\/[\w/-]+\.webp/g);
   assert.equal(urls.filter(url => url.includes('/' + theme + '/wall-')).length, 4 * size + 2);
   assert.equal(urls.filter(url => url.endsWith('/ivy.webp')).length, level <= 3 ? 2 : 0);

@@ -267,8 +267,14 @@ final class StructureTest extends TestCase
         $this->assertSame(0, $exitCode, 'git lists the files a deploy ships; gitignored local files such as .DS_Store never reach BGA');
         $this->assertNotEmpty($files);
 
+        $metadata = ['game_box.png' => 280, 'game_icon.png' => 50, 'publisher.png' => 280];
         foreach ($files as $relative) {
             if ($relative === 'README.md') {
+                continue;
+            }
+            if (isset($metadata[$relative])) {
+                [$width, $height, $type] = getimagesize(self::path('img/' . $relative));
+                $this->assertSame([$metadata[$relative], $metadata[$relative], IMAGETYPE_PNG], [$width, $height, $type], $relative);
                 continue;
             }
             $this->assertStringEndsWith('.webp', $relative);

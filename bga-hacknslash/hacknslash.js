@@ -612,8 +612,8 @@ define([
 
   function createSkipHandler(actionName) {
     return function () {
-      if (this.checkAction(actionName)) {
-        this.bgaPerformAction(actionName);
+      if (this.checkAction(actionName, true)) {
+        this.performGameAction(actionName);
       }
     };
   }
@@ -623,10 +623,10 @@ define([
   // =========================================================================
 
   /* eslint-disable no-undef */
-  jstpl_hns_tile = '<div id="hns_tile_${id}" class="hns_tile hns_tile_${type} ${rim_class}" style="left:${left}px; top:${top}px; width:${width}px; height:${height}px; background-image:url(\'${image}\');" data-tile-id="${id}" role="button" tabindex="-1" aria-label="${type}" title="${type}"><span class="hns_spawn_label">${spawn_label}</span></div>';
+  jstpl_hns_tile = '<div id="hns_tile_${id}" class="hns_tile hns_tile_${type} ${rim_class}" style="left:${left}px; top:${top}px; width:${width}px; height:${height}px;" data-tile-id="${id}" role="button" tabindex="-1" aria-label="${type}" title="${type}"><img class="hns_terrain" src="${image}" alt="" draggable="false"><span class="hns_spawn_label">${spawn_label}</span></div>';
   jstpl_hns_entity = '<div id="hns_entity_${id}" class="hns_entity hns_entity_${type} hns_entity_${slug} ${state_class}" data-entity-id="${id}" data-entity-type="${type}" data-monster-key="${monster_key}" role="button" tabindex="-1" aria-label="${label}"><img src="${image}" alt="${label}" /><span class="hns_entity_effects">${effects}</span><span class="hns_entity_health">${health}</span></div>';
   jstpl_hns_monster_card = '<div id="hns_monster_card_${key}" class="hns_monster_card ${state_class}" data-monster-key="${key}" role="button" tabindex="0" aria-label="${name}"><div class="hns_monster_card_effects">${effects}</div><img src="${image}" alt="${name}" /><div class="hns_monster_card_footer"><strong>${name}</strong><span>${count}</span></div><div class="hns_monster_card_losses">${losses}</div></div>';
-  jstpl_hns_power_card = '<div id="hns_power_card_${key}" class="hns_power_card ${classes}" data-power-key="${power_key}" data-slot="${slot}" role="button" tabindex="0" aria-label="${name}" title="${name}"><img src="${image}" alt="${name}" /><div class="hns_power_cooldown_overlay">${cooldown_overlay}</div><div class="hns_power_card_badges">${badges}</div></div>';
+  jstpl_hns_power_card = '<div id="hns_power_card_${key}" class="hns_power_card ${classes}" data-power-key="${power_key}" data-slot="${slot}" role="button" tabindex="0" aria-label="${name}" title="${name}"><img src="${image}" alt="${name}" /><span class="hns_power_condition" aria-hidden="true">${condition}</span><div class="hns_power_cooldown_overlay">${cooldown_overlay}</div><div class="hns_power_card_badges">${badges}</div></div>';
   jstpl_hns_hero_card = '<div class="hns_hero_card_body"><img class="hns_hero_portrait" src="${portrait}" alt="${name}" /><div class="hns_hero_details"><div class="hns_hero_identity"><span class="hns_hero_color" style="background:#${color}"></span><strong>${name}</strong></div><div class="hns_hero_stats"><div class="hns_hero_health" aria-label="${health_label}">${health_icons}</div><div class="hns_hero_action_row"><div class="hns_hero_ap" aria-label="${ap_label}">${action_points}</div><div class="hns_hero_free_move ${free_move_class}" title="${free_move_label}"><span class="hns_free_move_icon">&rarr;</span><span>${free_move_label}</span></div></div></div><div class="hns_hero_effects">${effects}</div></div></div><div class="hns_hero_mini_powers">${powers}</div>';
   jstpl_hns_event = '<div class="hns_event hns_event_${type}">${message}</div>';
   /* eslint-enable no-undef */
@@ -645,6 +645,7 @@ define([
     // ----- Lifecycle -----
 
     constructor: function () {
+      this.pendingGameActions = 0;
       this.selectedEntityId = null;
       this.selectedPowerKey = null;
       this.selectedPowerSlot = null;
@@ -659,6 +660,39 @@ define([
       this.pendingMultiTargetAction = false;
       this._dirtyPanels = {};
       this._renderScheduled = false;
+    },
+
+    format_string_recursive: function (log, args) {
+      if (typeof log === 'string' && log.indexOf('${action_players}') !== -1 && this.gamedatas) {
+        var state = this.gamedatas.gamestate || {};
+        var players = this.gamedatas.players || {};
+        var ids = this.isCurrentPlayerActive() ? [this.player_id] : state.multiactive;
+        if (Array.isArray(ids)) {
+          var names = ids.filter(function (id) { return players[id]; })
+            .map(function (id) { return escapeHtml(players[id].name); });
+          if (names.length) {
+            args = Object.assign({}, args, { action_players: names.join(', ') });
+          }
+        }
+      }
+      return this.inherited(arguments, [log, args]);
+    },
+
+    performGameAction: async function (action, data) {
+      this.pendingGameActions++;
+      try {
+        return await this.bgaPerformAction(action, data);
+      } finally {
+        this.pendingGameActions--;
+      }
+    },
+
+    showMessage: function (message, type) {
+      if (type === 'error' && this.pendingGameActions > 0) {
+        console.warn(message);
+        return this.inherited(arguments, [ _('Action could not be completed.'), 'info' ]);
+      }
+      return this.inherited(arguments);
     },
 
     setup: function (gamedatas) {
@@ -737,14 +771,16 @@ define([
         +   '</aside>'
         + '</div></div>';
 
-      var gameArea = (typeof bga !== 'undefined' && bga.gameArea && bga.gameArea())
-        ? bga.gameArea().getElement()
-        : document.getElementById('game_play_area');
+      var api = this.bga && this.bga.gameArea ? this.bga : (typeof bga !== 'undefined' ? bga : null);
+      var area = api && (typeof api.gameArea === 'function' ? api.gameArea() : api.gameArea);
+      var gameArea = (area && typeof area.getElement === 'function' && area.getElement())
+        || document.getElementById('game_play_area');
 
-      if (gameArea) {
-        gameArea.insertAdjacentHTML('beforeend', html);
-        this.connect($('hns_card_zoom'), 'onclick', 'onPowerCardZoomClick');
+      if (!gameArea) {
+        throw new Error('HackNSlash: BGA game area unavailable');
       }
+      gameArea.insertAdjacentHTML('beforeend', html);
+      this.connect($('hns_card_zoom'), 'onclick', 'onPowerCardZoomClick');
     },
 
     onPowerCardZoomClick: function () {
@@ -1106,6 +1142,12 @@ define([
       return html;
     },
 
+    powerCardLabel: function (info) {
+      var triggers = info.free_triggers || [];
+      var condition = triggers.length === 1 && triggers[0] === 'afterDash' ? _('Gratuit après Dash') : '';
+      return { name: condition ? info.name + ' — ' + condition : info.name, condition: condition };
+    },
+
     renderPowerCards: function () {
       this.updatePowerCardZoom();
       this.renderShadow();
@@ -1148,6 +1190,7 @@ define([
           badges += '<button type="button" id="hns_upgrade_power_' + power.id + '" class="hns_upgrade_power" data-slot="' + power.slot + '">' + _('Upgrade') + '</button>';
         }
 
+        var label = this.powerCardLabel(info);
         var key = power.id || power.slot || power.power_key;
         var node = $('hns_power_card_' + key);
         var cardClasses = classes;
@@ -1162,7 +1205,8 @@ define([
             key: key,
             power_key: power.power_key,
             slot: power.slot || '',
-            name: info.name,
+            name: label.name,
+            condition: label.condition,
             image: AssetManager.getPowerCardImage(power.power_key),
             classes: cardClasses,
             cooldown_overlay: isPlayableCooldown ? cooldown : '',
@@ -1174,8 +1218,10 @@ define([
           node.className = fullClasses;
           node.setAttribute('data-power-key', power.power_key);
           node.setAttribute('data-slot', power.slot || '');
-          node.setAttribute('aria-label', info.name);
-          node.setAttribute('title', info.name);
+          node.setAttribute('aria-label', label.name);
+          node.setAttribute('title', label.name);
+          var conditionNode = dojo.query('.hns_power_condition', node);
+          if (conditionNode.length) { conditionNode[0].textContent = label.condition; }
           var img = dojo.query('img', node);
           if (img.length) {
             img[0].src = AssetManager.getPowerCardImage(power.power_key);
@@ -1214,12 +1260,13 @@ define([
       dojo.place('<div class="hns_reward_title">' + _('Choose a new power, then click one of your cards to replace it.') + '</div>', 'hns_reward_cards');
       for (var i = 0; i < (this.rewardOffer || []).length; i++) {
         var powerKey = this.rewardOffer[i];
-        var info = this.getPowerInfo(powerKey);
+        var infoLabel = this.powerCardLabel(this.getPowerInfo(powerKey));
         dojo.place(this.format_block('jstpl_hns_power_card', {
           key: 'reward_' + powerKey,
           power_key: powerKey,
           slot: '',
-          name: info.name,
+          name: infoLabel.name,
+          condition: infoLabel.condition,
           image: AssetManager.getPowerCardImage(powerKey),
           classes: 'hns_reward_offer' + (this.selectedRewardPowerKey === powerKey ? ' hns_selected' : ''),
           cooldown_overlay: '',
@@ -1233,12 +1280,13 @@ define([
       }
       for (var j = 0; j < (this.rewardUpgrades || []).length; j++) {
         var upgrade = this.rewardUpgrades[j];
-        var upgradeInfo = this.getPowerInfo(upgrade.to);
+        var upgradeInfoLabel = this.powerCardLabel(this.getPowerInfo(upgrade.to));
         dojo.place(this.format_block('jstpl_hns_power_card', {
           key: 'upgrade_' + upgrade.slot,
           power_key: upgrade.to,
           slot: upgrade.slot,
-          name: upgradeInfo.name,
+          name: upgradeInfoLabel.name,
+          condition: upgradeInfoLabel.condition,
           image: AssetManager.getPowerCardImage(upgrade.to),
           classes: 'hns_reward_upgrade',
           cooldown_overlay: '',
@@ -1413,8 +1461,8 @@ define([
 
       var tile = tiles[tileId];
       var hero = this.getHeroEntityForPlayer(this.getLocalActionPlayerId());
-      if (this.checkAction('actMove') && tile && GameRules.isWalkableTile(tile) && !GameRules.isTileOccupied(tile.id, entities) && !GameRules.isHeroHeldBySlime(hero, tiles, entities)) {
-        this.bgaPerformAction('actMove', { tile_id: tileId });
+      if (hero && tiles[hero.tile_id] && tile && GameRules.isFreeMoveTile(tiles[hero.tile_id], tile, entities) && this.checkAction('actMove', true) && !GameRules.isHeroHeldBySlime(hero, tiles, entities)) {
+        this.performGameAction('actMove', { tile_id: tileId });
       }
     },
 
@@ -1492,8 +1540,8 @@ define([
       var slot = evt.currentTarget.getAttribute('data-slot');
       if (this.selectedRewardPowerKey) {
         var power = this.getPowerForCurrentPlayer(powerKey, slot);
-        if (power && this.checkAction('actChooseReward')) {
-          this.bgaPerformAction('actChooseReward', { mode: 'replace', slot: power.slot, power_key: this.selectedRewardPowerKey });
+        if (power && this.checkAction('actChooseReward', true)) {
+          this.performGameAction('actChooseReward', { mode: 'replace', slot: power.slot, power_key: this.selectedRewardPowerKey });
         }
         return;
       }
@@ -1538,8 +1586,8 @@ define([
     onUpgradePowerClick: function (evt) {
       dojo.stopEvent(evt);
       var slot = evt.currentTarget.getAttribute('data-slot');
-      if (this.checkAction('actChooseReward')) {
-        this.bgaPerformAction('actChooseReward', { mode: 'upgrade', slot: slot });
+      if (this.checkAction('actChooseReward', true)) {
+        this.performGameAction('actChooseReward', { mode: 'upgrade', slot: slot });
       }
     },
 
@@ -1560,7 +1608,7 @@ define([
     // ----- Power selection -----
 
     playSelectedPower: function (payload) {
-      if (!this.selectedPowerKey || !this.checkAction('actPlayCard')) {
+      if (!this.selectedPowerKey || !this.checkAction('actPlayCard', true)) {
         return;
       }
 
@@ -1572,7 +1620,7 @@ define([
       var args = payload || {};
       args.card_id = power.id;
       var send = function () {
-        this.bgaPerformAction('actPlayCard', args);
+        this.performGameAction('actPlayCard', args);
         this.shadowArmed = {};
         this.clearSelectedPower();
         this.renderShadow();
@@ -1893,7 +1941,7 @@ define([
       var key = button.getAttribute('data-temptation');
       if (key === 'frenzy') {
         this.confirmShadow(_('Frénésie · +1 PA'), function () {
-          if (this.checkAction('actFrenzy')) { this.bgaPerformAction('actFrenzy'); }
+          if (this.checkAction('actFrenzy', true)) { this.performGameAction('actFrenzy'); }
         }.bind(this));
         return;
       }
@@ -1991,7 +2039,7 @@ define([
       dojo.subscribe('powerCooldownsUpdated', this, 'notif_powerCooldownsUpdated');
       dojo.subscribe('roundStarted', this, 'notif_roundStarted');
       var eventTypes = [
-        'afterCardPlayed', 'afterDash', 'afterKill',
+        'afterCardPlayed', 'afterDash', 'powerMovement', 'afterKill',
         'afterPushOrPull', 'entityDamaged', 'entityHealed', 'entityStatusChanged',
         'spikyDamage', 'shieldBroken', 'monsterAttack', 'monsterSlime',
         'monsterCharge', 'monsterFrontArc', 'monsterMove', 'monsterSummon',
@@ -2011,7 +2059,7 @@ define([
       }
 
       var animatedEvents = [
-        'heroMoved', 'afterDash', 'afterPushOrPull',
+        'heroMoved', 'afterDash', 'powerMovement', 'afterPushOrPull',
         'monsterAttack', 'monsterSlime', 'monsterCharge',
         'monsterFrontArc', 'monsterMove', 'monsterSummon', 'monsterExplode'
       ];

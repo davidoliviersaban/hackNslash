@@ -581,7 +581,7 @@ final class HNS_MonsterAi
             $currentTile = $tiles[$currentTileId];
             foreach (HNS_Pathfinding::neighboursForMoveMetric($currentTile, $tiles, $moveMetric) as $tile) {
                 $tileId = (int) $tile['id'];
-                if (isset($stepsByTileId[$tileId]) || !HNS_BoardRules::isTileWalkable($tile)) {
+                if (isset($stepsByTileId[$tileId]) || !HNS_BoardRules::canTraverseTerrain($tile, $entities[$movingEntityId])) {
                     continue;
                 }
                 if ($tileId !== $targetTileId && !HNS_BoardRules::canEnterTile($tileId, $entities, $entities[$movingEntityId], $movingEntityId)) {

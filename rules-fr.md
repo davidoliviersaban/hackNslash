@@ -141,7 +141,7 @@ Certains pouvoirs peuvent etre declenches **gratuitement** quand un evenement sp
 | Declencheur              | Quand il se declenche                                                 |
 | ------------------------ | --------------------------------------------------------------------- |
 | Apres Deplacement        | Vous venez d'utiliser votre deplacement gratuit                       |
-| Apres Dash               | Vous venez de faire un dash ou un saut                                |
+| Apres Dash               | Vous venez de jouer Dash ou Dash Attaque                                |
 | Apres Carte Jouee        | Vous venez de jouer une carte quelconque                              |
 | Apres Kill               | Vous venez de tuer un monstre                                         |
 | Apres Poussee/Attraction | Vous venez de pousser ou d'attirer un ennemi                          |
@@ -239,6 +239,7 @@ Un devastateur de zone. Avance d'un pas, puis frappe le sol autour de lui.
 
 ### Regles du Boss
 
+- Les deux boss peuvent survoler les trous et terminer leur déplacement au-dessus. Chaque trou compte pour une case.
 - **Transition de phase** : Quand une phase de boss est vaincue, toutes les actions des heros s'arretent immediatement. Le round saute a la phase ennemie (cooldown → pieges → activation des monstres) avec le boss entrant dans sa nouvelle phase a PV pleins.
 - **Les pre-actions** se deroulent au debut de l'activation du boss (etape 7 du round). Elles peuvent accorder des boucliers, invoquer des sbires ou charger.
 - **Les sbires invoques n'agissent pas au tour ou ils apparaissent.** Puisque les petits monstres s'activent avant les boss (etape 5), les sbires invoques pendant les pre-actions du boss ne bougeront qu'au round suivant.

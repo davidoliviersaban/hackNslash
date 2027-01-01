@@ -1,46 +1,90 @@
-<!doctype html><meta charset="utf-8"><title>HackNSlash responsive</title>
-<div id="results"></div>
-<script>
-for (const width of [980,981,1024,1101,1200,1280,1440,1920,979]) {
-  const frame = document.createElement('iframe');
-  frame.width = width;
-  frame.height = 900;
-  frame.onload = () => {
-    const fits = frame.contentWindow.fits();
-    document.getElementById('results').append(width + (fits ? ' OK ' : ' FAIL '));
-    frame.remove();
-  };
-  frame.srcdoc = `<!doctype html><link rel="stylesheet" href="../bga-hacknslash/hacknslash.css">
-    <style>
-      body {margin:0}
-      .whiteblock {padding:10px}
-      @media (min-width:981px) { #game_play_area {margin-right:240px} }
-    </style><main id="game_play_area"></main>
-    <script>
-      window.$ = id => document.getElementById(id);
-      window._ = text => text;
-      window.ebg = {core:{}};
-      window.define = (_, factory) => {
-        window.client = factory({style: (id, styles) => Object.assign($(id).style, styles)},
-          (_, parent, proto) => proto);
+<!doctype html>
+<meta charset="utf-8">
+<title>HackNSlash responsive</title>
+<pre id="results"></pre>
+<iframe width="980" height="900" title="Dungeon"></iframe>
+<template>
+  <link rel="stylesheet" href="../hacknslash.css">
+  <style>
+    body {margin:0}
+    .whiteblock {padding:10px}
+    @media (min-width:981px) { #game_play_area {margin-right:240px} }
+  </style>
+  <main id="game_play_area"></main>
+  <script>
+    window.$ = id => document.getElementById(id);
+    window._ = text => text;
+    window.ebg = {core:{}};
+    window.define = (_, factory) => {
+      const dojo = {
+        empty(id) { $(id).replaceChildren(); },
+        place(html, id) { $(id).insertAdjacentHTML('beforeend', html); },
+        style(node, prop, value) {
+          const style = (typeof node === 'string' ? $(node) : node).style;
+          if (typeof prop === 'string') style[prop] = value;
+          else Object.assign(style, prop);
+        }
       };
-    <\/script>
-    <script src="../bga-hacknslash/hacknslash.js"><\/script>
-    <script>
-    function fits() {
-      client.gamedatas = {shadow:{}};
-      client.connect = () => {};
-      client.buildPageLayout();
-      client.resizeBoardToTiles([{x:0,y:0},{x:8,y:8}]);
-
-        const area = $('game_play_area').getBoundingClientRect();
-        const panels = ['hns_board','hns_side','hns_monster_panel'].map(id => $(id).getBoundingClientRect());
-        const [board, side] = panels;
-        return panels.every(p => p.width && p.height && p.left >= area.left && p.right <= area.right)
-          && (board.right <= side.left || board.bottom <= side.top);
-
+      window.client = factory(dojo, (_, parent, proto) => proto);
+    };
+  </script>
+  <script src="../hacknslash.js"></script>
+  <script>
+    client.connect = () => {};
+    client.format_block = (name, data) => window[name].replace(/\$\{(\w+)\}/g, (_, key) => data[key]);
+    client.gamedatas = {shadow:{}};
+    client.buildPageLayout();
+    function draw(size) {
+      const tiles = {};
+      let id = 0;
+      for (let y = 0; y <= size+1; y++) {
+        for (let x = 0; x <= size+1; x++) {
+          const type = x && y && x <= size && y <= size ? 'floor' : 'wall';
+          id++;
+          tiles[id] = {id,x,y,type};
+        }
+      }
+      const entities = {1:{id:1,type:'hero',tile_id:size+4,health:3,owner:1}};
+      client.gamedatas = {tiles,entities,level:size === 5 ? 1 : 4};
+      client.renderBoard(tiles, entities);
     }
-    <\/script>`;
-  document.body.append(frame);
-}
+    function check(size) {
+      const area = $('game_play_area').getBoundingClientRect();
+      const panels = ['hns_board','hns_side','hns_monster_panel'].map(id => $(id).getBoundingClientRect());
+      const [board, side] = panels;
+      if (!panels.every(p => p.width && p.height && p.left >= area.left && p.right <= area.right)
+          || (board.right > side.left && board.bottom > side.top)) throw Error('panel overlap');
+      const cells = document.querySelectorAll('.hns_tile');
+      if (cells.length !== (size+2)**2) throw Error('missing cells');
+      for (const cell of cells) {
+        const image = cell.querySelector('.hns_terrain');
+        if (!image?.naturalWidth || !image.getBoundingClientRect().width) throw Error('missing terrain ' + cell.id);
+        const r = cell.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x+r.width/2, r.y+r.height/2);
+        if (!top || !(cell.contains(top) || top.closest('.hns_entity'))) throw Error('hidden ' + cell.id);
+      }
+      if (!$('hns_entity_1').getBoundingClientRect().width) throw Error('hidden hero');
+    }
+  </script>
+</template>
+<script>
+const frame = document.querySelector('iframe');
+const log = msg => document.querySelector('#results').textContent += msg + '\n';
+frame.onload = async () => {
+  const win = frame.contentWindow;
+  try {
+    for (const size of [5,7]) {
+      win.draw(size);
+      await Promise.all([...win.document.images].map(img => img.decode()));
+      for (const width of [979,980,981,1024,1101,1200,1280,1440,1920,980]) {
+        frame.width = width;
+        await new Promise(resolve => win.requestAnimationFrame(resolve));
+        try { win.check(size); log(size + '×' + size + ' ' + width + ' OK'); }
+        catch (e) { log(width + ' FAIL ' + e.message); }
+      }
+    }
+  } catch (e) { log('FAIL ' + e.message); }
+};
+frame.srcdoc = '<!doctype html><base href="../bga-hacknslash/img/">' +
+  document.querySelector('template').innerHTML;
 </script>

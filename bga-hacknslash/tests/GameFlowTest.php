@@ -33,6 +33,13 @@ final class GameFlowTest extends TestCase
         }
     }
 
+    public function testTurnTitleNamesOnlyPlayersStillChoosingAnAction(): void
+    {
+        $this->assertSame('Player1001, Player1002', $this->game->argPlayerTurn()['action_players']);
+        $this->game->actingAs(self::P1)->actEndTurn();
+        $this->assertSame('Player1002', $this->game->argPlayerTurn()['action_players']);
+    }
+
     public function testFreeMoveStepsOneOrthogonalTileAndKeepsTheTurnOpen(): void
     {
         $placed = $this->game->arena(['H....', '.....', '....m', '.....', '...H.']);
@@ -350,6 +357,52 @@ final class GameFlowTest extends TestCase
         sort($cells);
 
         return $cells;
+    }
+
+    public function testNormalMoveDoesNotMakeProjectionFree(): void
+    {
+        include dirname(__DIR__) . '/modules/material/bonus_cards.inc.php';
+        foreach (['grab_1', 'grab_2', 'grab_3'] as $key) {
+            $game = GameHarness::start([self::P1, self::P2]);
+            $game->bonus_cards[$key] = $bonus_cards[$key];
+            $game->givePowers(self::P1, [2 => $key]);
+            $placed = $game->arena(['H.m..', '.....', '.....', '...H.', '.....'], 5);
+
+            $game->actingAs(self::P1)->actMove($game->tileAt(1, 0));
+            $game->actPlayCard($game->powerId(self::P1, $key), ['target_entity_id' => $placed['monsters'][0]]);
+
+            $this->assertSame('0', $game->player(self::P1)['action_points'], $key);
+        }
+    }
+
+    public function testJumpDoesNotTriggerFreeProjection(): void
+    {
+        include dirname(__DIR__) . '/modules/material/bonus_cards.inc.php';
+        $this->game->bonus_cards += $bonus_cards;
+        $this->game->givePowers(self::P1, [2 => 'grab_1', 3 => 'jump_1']);
+        $this->game->arena(['H.m..', '.....', '.....', '...H.', '.....'], 5);
+
+        $this->game->actingAs(self::P1)->actPlayCard($this->game->powerId(self::P1, 'jump_1'), ['target_tile_id' => $this->game->tileAt(1, 0)]);
+
+        $this->assertSame([self::P2], $this->game->activePlayers());
+    }
+
+    public function testDashMakesEveryRankOfProjectionFreeWithoutRemainingActionPoints(): void
+    {
+        include dirname(__DIR__) . '/modules/material/bonus_cards.inc.php';
+        foreach (['grab_1', 'grab_2', 'grab_3'] as $key) {
+            $game = GameHarness::start([self::P1, self::P2]);
+            $game->bonus_cards[$key] = $bonus_cards[$key];
+            $game->bonus_cards['dash_1'] = $bonus_cards['dash_1'];
+            $game->givePowers(self::P1, [2 => $key, 3 => 'dash_1']);
+            $placed = $game->arena(['H.m..', '.....', '.....', '...H.', '.....'], 5);
+
+            $game->actingAs(self::P1)->actPlayCard($game->powerId(self::P1, 'dash_1'), ['target_tile_id' => $game->tileAt(1, 0)]);
+            $this->assertSame('0', $game->player(self::P1)['action_points']);
+            $game->actPlayCard($game->powerId(self::P1, $key), ['target_entity_id' => $placed['monsters'][0]]);
+
+            $this->assertNotSame((string) $game->tileAt(2, 0), $game->entity($placed['monsters'][0])['tile_id'], $key);
+        }
     }
 
     public function testAPartnersMoveDoesNotMakeYourAfterMoveCardFree(): void
