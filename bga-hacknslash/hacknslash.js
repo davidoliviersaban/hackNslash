@@ -630,7 +630,7 @@ define([
   jstpl_hns_entity = '<div id="hns_entity_${id}" class="hns_entity hns_entity_${type} hns_entity_${slug} ${state_class}" data-entity-id="${id}" data-entity-type="${type}" data-monster-key="${monster_key}" role="button" tabindex="-1" aria-label="${label}"><img src="${image}" alt="${label}" /><span class="hns_entity_effects">${effects}</span><span class="hns_entity_health">${health}</span></div>';
   jstpl_hns_monster_card = '<div id="hns_monster_card_${key}" class="hns_monster_card ${state_class}" data-monster-key="${key}" role="button" tabindex="0" aria-label="${name}"><div class="hns_monster_card_effects">${effects}</div><img src="${image}" alt="${name}" /><div class="hns_monster_card_footer"><strong>${name}</strong><span>${count}</span></div><div class="hns_monster_card_losses">${losses}</div></div>';
   jstpl_hns_power_card = '<div id="hns_power_card_${key}" class="hns_power_card ${classes}" data-power-key="${power_key}" data-slot="${slot}" role="button" tabindex="0" aria-label="${name}" title="${name}"><img src="${image}" alt="${name}" /><span class="hns_power_condition" aria-hidden="true">${condition}</span><div class="hns_power_cooldown_overlay">${cooldown_overlay}</div><div class="hns_power_card_badges">${badges}</div></div>';
-  jstpl_hns_hero_card = '<div class="hns_hero_card_body"><img class="hns_hero_portrait" src="${portrait}" alt="${name}" /><div class="hns_hero_details"><div class="hns_hero_identity"><span class="hns_hero_color" style="background:#${color}"></span><strong>${name}</strong></div><div class="hns_hero_stats"><div class="hns_hero_health" aria-label="${health_label}">${health_icons}</div><div class="hns_hero_action_row"><div class="hns_hero_ap" aria-label="${ap_label}">${action_points}</div><div class="hns_hero_free_move ${free_move_class}" title="${free_move_label}"><span class="hns_free_move_icon">&rarr;</span><span>${free_move_label}</span></div></div></div><div class="hns_hero_effects">${effects}</div></div></div><div class="hns_hero_mini_powers">${powers}</div>';
+  jstpl_hns_hero_card = '<div class="hns_hero_card_body"><div class="hns_hero_portrait_wrap"><img class="hns_hero_portrait" src="${portrait}" alt="${name}" /><div class="hns_hero_effects">${effects}</div></div><div class="hns_hero_details"><div class="hns_hero_identity"><span class="hns_hero_color" style="background:#${color}"></span><strong>${name}</strong></div><div class="hns_hero_stats"><div class="hns_hero_health" aria-label="${health_label}">${health_icons}</div><div class="hns_hero_action_row"><div class="hns_hero_ap" aria-label="${ap_label}">${action_points}</div><div class="hns_hero_free_move ${free_move_class}" title="${free_move_label}" aria-label="${free_move_label}"><span class="hns_free_move_icon">&rarr;</span></div></div></div></div></div><div class="hns_hero_mini_powers">${powers}</div>';
   jstpl_hns_event = '<div class="hns_event hns_event_${type}">${message}</div>';
   /* eslint-enable no-undef */
 
@@ -1195,7 +1195,7 @@ define([
       var triggers = info.free_triggers || [];
       var condition = triggers.length === 1 && triggers[0] === 'afterDash' ? _('Free after Dash') : '';
       var name = _(info.name);
-      return { name: condition ? name + ' \u2014 ' + condition : name, condition: condition };
+      return { name: condition ? name + ' \u2014 ' + condition : name, condition: '' };
     },
 
     renderPowerCards: function () {
@@ -1408,7 +1408,7 @@ define([
       if (hero && this.hasReinforceEffect(hero)) {
         effects.push('<img class="hns_effect_icon" src="' + AssetManager.getUrl('tiles/markers/free-action.webp') + '" alt="Renforcement" title="Renforcement" />');
       }
-      return effects.length ? effects.join('') : '<span class="hns_empty_state">' + _('No effect') + '</span>';
+      return effects.join('');
     },
 
     // ----- Event log -----

@@ -1030,9 +1030,31 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 18px rgba(0, 0, 0, 0.28);
 }
 
+.hns_hero_portrait_wrap {
+  position: relative;
+}
+
+.hns_hero_portrait_wrap .hns_hero_effects {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  right: 3px;
+  gap: 2px;
+}
+
+.hns_hero_portrait_wrap .hns_effect_icon {
+  width: 18px;
+  height: 18px;
+}
+
+.hns_hero_effects:empty,
+.hns_hero_mini_powers:empty {
+  display: none;
+}
+
 .hns_hero_details {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 
 .hns_hero_identity {
@@ -1050,7 +1072,7 @@
 
 .hns_hero_stats {
   display: grid;
-  gap: 7px;
+  gap: 4px;
   color: var(--hns-text-secondary);
 }
 
@@ -1087,7 +1109,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 2px;
-  padding: 5px 9px;
+  padding: 3px 6px;
   border-radius: var(--hns-radius-pill);
   background: linear-gradient(180deg, rgba(246, 200, 95, 0.2), rgba(246, 200, 95, 0.08));
   border: 1px solid rgba(246, 200, 95, 0.42);
@@ -1096,7 +1118,7 @@
 }
 
 .hns_ap_value {
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1;
 }
