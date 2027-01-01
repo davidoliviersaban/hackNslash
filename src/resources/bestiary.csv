@@ -1,7 +1,7 @@
 Level,Name,Description,Size,Dash,Attack,Health,Damage,Range,Nb
 1,Goblin,Petite creature. Arrive toujours par paire. Se deplace orthogonalement vers le heros le plus proche.,petit,1 orthogonal,morsure orthogonale,1,1,1 orthogonal,2
 1,Slime,Arrive toujours par paire. Se deplace en diagonale et bloque les deplacements du heros au contact orthogonal.,petit,2 diagonale,prison,2,0,1 orthogonal,2
-1,Evil Eye,Ne bouge pas. Tire un rayon a distance avec diagonales incluses.,petit,0,rayon,2,1,3 diagonale,1
+1,Evil Eye,Ne bouge pas. Tire un rayon a distance avec diagonales incluses.,petit,0,rayon,2,1,2 diagonale,1
 1,Kamikaze,Explose au contact orthogonal d'un heros ou quand il meurt.,petit,1 diagonale,explosion,1,2,1 orthogonal,1
 1,Wizard,Attaque orthogonalement a distance et ne touche pas une cible sur sa propre case.,petit,1 orthogonal,sort,2,1,1-4 orthogonal,1
 1,Bomber,Attaque orthogonalement a moyenne distance et ne peut pas tirer au contact.,petit,1 orthogonal,bombe,3,1,2-3 orthogonal,1
