@@ -85,15 +85,10 @@
 
 /* ===== Layout ===== */
 
-#page-title ~ :has(.hns_layout),
+#page-title ~ :has(#hns_wrap),
 #game_play_area_wrap,
 #game_play_area {
   width: 100%;
-}
-
-.hns_layout {
-  width: 100%;
-  min-width: 0;
 }
 
 #hns_wrap {
@@ -1213,47 +1208,103 @@
   }
 }
 
-/* Keep room for the 532px board, both sidebars and the 240px BGA column. */
 @media (max-width: 1230px) {
   #hns_wrap,
   #hns_wrap.hns_reward_focus {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #hns_center {
-    display: contents;
-  }
-
-  #hns_main {
-    order: 1;
-  }
-
-  #hns_side {
-    order: 2;
+    grid-template-columns: minmax(558px, 1fr) minmax(170px, 260px);
+    gap: 12px;
   }
 
   #hns_monster_panel {
-    order: 3;
-  }
-
-  #hns_reward_panel {
-    order: 4;
-  }
-
-  #hns_events {
-    order: 5;
+    order: 1;
+    grid-column: 1 / -1;
   }
 
   #hns_monster_cards {
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   }
 
   #hns_cards {
-    grid-template-columns: repeat(3, minmax(88px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   #hns_board_hint {
     display: none;
+  }
+
+  .hns_hero_card_body {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .hns_hero_portrait {
+    width: 48px;
+    height: 64px;
+  }
+
+  .hns_hero_details,
+  .hns_hero_identity strong {
+    min-width: 0;
+  }
+
+  .hns_hero_identity strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hns_hero_free_move {
+    padding: 5px 6px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 780px) {
+  #hns_wrap,
+  #hns_wrap.hns_reward_focus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  #hns_center,
+  #hns_side {
+    display: contents;
+  }
+
+  #hns_wrap .hns_panel {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  #hns_wrap #hns_status:has(+ #hns_shadow),
+  #hns_wrap #hns_shadow {
+    grid-column: auto;
+  }
+
+  #hns_wrap.hns_reward_focus #hns_reward_panel {
+    grid-row: auto;
+    min-height: 0;
+  }
+
+  #hns_wrap.hns_reward_focus #hns_reward_panel { order: -1; }
+  #hns_main { order: 1; }
+  #hns_hand { order: 2; }
+  #hns_status,
+  #hns_shadow { order: 3; }
+  #hns_monster_panel { order: 4; }
+  #hns_partner_status { order: 5; }
+  #hns_reward_panel { order: 6; }
+  #hns_events { order: 7; }
+
+  #hns_cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hns_card_zoom {
+    flex: none;
+    width: auto;
   }
 }
 

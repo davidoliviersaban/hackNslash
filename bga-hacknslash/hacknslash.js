@@ -722,7 +722,7 @@ define([
 
     buildPageLayout: function () {
       var html = ''
-        + '<div class="hns_layout"><div id="hns_wrap">'
+        + '<div id="hns_wrap">'
         +   '<aside id="hns_monster_panel" class="whiteblock hns_panel" aria-label="' + _('Monsters') + '">'
         +     '<h3>' + _('Monsters') + '</h3>'
         +     '<div id="hns_monster_cards" class="hns_monster_cards"></div>'
@@ -769,7 +769,7 @@ define([
         +       '<div id="hns_partner_hero" class="hns_hero_card hns_hero_card_compact"></div>'
         +     '</div>'
         +   '</aside>'
-        + '</div></div>';
+        + '</div>';
 
       var api = this.bga && this.bga.gameArea ? this.bga : (typeof bga !== 'undefined' ? bga : null);
       var area = api && (typeof api.gameArea === 'function' ? api.gameArea() : api.gameArea);
