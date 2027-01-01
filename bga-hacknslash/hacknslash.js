@@ -17,6 +17,9 @@ define([
   var ANIM_LUNGE_FORWARD_MS = 170;
   var ANIM_LUNGE_RETURN_MS = 230;
   var LUNGE_DISTANCE_RATIO = 0.42;
+  var MAX_BOARD_SCALE = 2;
+  // Room kept above and below the board: sticky title bar, board header, panel padding.
+  var BOARD_VIEWPORT_MARGIN = 140;
   var MAX_POWER_CARDS = 3;
   var MAX_EVENTS = 3;
   var SOLO_ACTION_POINTS = 2;
@@ -718,6 +721,7 @@ define([
       this.connect($('hns_wrap'), 'onkeydown', 'onWrapKeyDown');
       this.setupNotifications();
       this.updateRewardFocusState();
+      this.watchBoardRoom();
     },
 
     buildPageLayout: function () {
@@ -899,6 +903,50 @@ define([
         width: boardAxisOffset(bounds.maxX + 1, bounds.maxX) + 'px',
         height: boardAxisOffset(bounds.maxY + 1, bounds.maxY) + 'px'
       });
+      this.fitBoardToPanel();
+    },
+
+    boardScale: function (roomWidth, roomHeight, width, height) {
+      var fit = Math.min(roomWidth / width, roomHeight / height);
+      return Math.max(1, Math.min(MAX_BOARD_SCALE, Math.floor(fit * 20) / 20));
+    },
+
+    fitBoardToPanel: function () {
+      if (typeof window === 'undefined' || !window.getComputedStyle) {
+        return;
+      }
+      var board = $('hns_board');
+      var main = $('hns_main');
+      if (!board || !main) {
+        return;
+      }
+      var mainStyle = window.getComputedStyle(main);
+      var boardStyle = window.getComputedStyle(board);
+      var frame = parseFloat(boardStyle.borderLeftWidth) + parseFloat(boardStyle.borderRightWidth);
+      var room = main.clientWidth - parseFloat(mainStyle.paddingLeft) - parseFloat(mainStyle.paddingRight);
+      var scale = this.boardScale(room, window.innerHeight - BOARD_VIEWPORT_MARGIN,
+        parseFloat(board.style.width) + frame, parseFloat(board.style.height) + frame);
+      board.style.zoom = scale === 1 ? '' : String(scale);
+    },
+
+    watchBoardRoom: function () {
+      var self = this;
+      var fit = function () { self.fitBoardToPanel(); };
+      window.addEventListener('resize', fit);
+      if (window.ResizeObserver && $('hns_main')) {
+        new window.ResizeObserver(fit).observe($('hns_main'));
+      }
+    },
+
+    boardScreenRatio: function () {
+      var board = $('hns_board');
+      var width = board && parseFloat(board.style.width);
+      if (!width) {
+        return 1;
+      }
+      var style = window.getComputedStyle(board);
+      var frame = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+      return board.getBoundingClientRect().width / (width + frame) || 1;
     },
 
     placeEntity: function (entity, tiles) {
@@ -2251,9 +2299,10 @@ define([
       var fromPosition = this.entityNodePosition(sourceNode);
       var sourceBox = sourceNode.getBoundingClientRect();
       var targetBox = targetNode.getBoundingClientRect();
+      var lunge = LUNGE_DISTANCE_RATIO / this.boardScreenRatio();
       var lungePosition = {
-        left: fromPosition.left + (((targetBox.left + targetBox.width / 2) - (sourceBox.left + sourceBox.width / 2)) * LUNGE_DISTANCE_RATIO),
-        top: fromPosition.top + (((targetBox.top + targetBox.height / 2) - (sourceBox.top + sourceBox.height / 2)) * LUNGE_DISTANCE_RATIO)
+        left: fromPosition.left + (((targetBox.left + targetBox.width / 2) - (sourceBox.left + sourceBox.width / 2)) * lunge),
+        top: fromPosition.top + (((targetBox.top + targetBox.height / 2) - (sourceBox.top + sourceBox.height / 2)) * lunge)
       };
       dojo.animateProperty({
         node: sourceNode,
