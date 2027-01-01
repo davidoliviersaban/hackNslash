@@ -125,8 +125,7 @@ final class HNS_BoardRules
 
     public static function canTraverseTerrain(array $tile, array $entity): bool
     {
-        return self::isTileWalkable($tile)
-            || (($entity['type'] ?? null) === 'boss' && ($tile['type'] ?? null) === 'hole');
+        return self::isTileWalkable($tile);
     }
 
     /** @param array<int, array<string, mixed>> $tiles */

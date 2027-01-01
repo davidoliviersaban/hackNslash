@@ -24,7 +24,7 @@ final class BossEngineTest extends TestCase
         $this->assertSame(8, $entity['health']);
     }
 
-    public function testSlasherCrossesHoleAndAttacksOnTheOtherSide(): void
+    public function testSlasherCannotCrossHoleToAttack(): void
     {
         include dirname(__DIR__) . '/modules/material/bosses.inc.php';
         $state = $this->bossState(1, []);
@@ -33,11 +33,11 @@ final class BossEngineTest extends TestCase
 
         $state = HNS_BossEngine::activateBossTurn(30, $state, $bosses, $events);
 
-        $this->assertSame(3, $state['entities'][30]['tile_id']);
-        $this->assertSame(8, $state['entities'][10]['health']);
+        $this->assertSame(1, $state['entities'][30]['tile_id']);
+        $this->assertSame(10, $state['entities'][10]['health']);
     }
 
-    public function testStrikerCanHoverOverAHoleAndContinueNextTurn(): void
+    public function testStrikerCannotEnterHoleOnSuccessiveTurns(): void
     {
         include dirname(__DIR__) . '/modules/material/bosses.inc.php';
         $state = $this->bossState(1, [], 'striker');
@@ -46,15 +46,15 @@ final class BossEngineTest extends TestCase
         $events = [];
 
         $state = HNS_BossEngine::activateBossTurn(30, $state, $bosses, $events);
-        $this->assertSame(2, $state['entities'][30]['tile_id']);
+        $this->assertSame(1, $state['entities'][30]['tile_id']);
         $state = HNS_BossEngine::activateBossTurn(30, $state, $bosses, $events);
-        $this->assertSame(3, $state['entities'][30]['tile_id']);
+        $this->assertSame(1, $state['entities'][30]['tile_id']);
     }
 
     public function testHolesStillBlockMinionsAndSolidObstaclesStillBlockBosses(): void
     {
         $state = $this->bossState(1, []);
-        foreach ([['monster', 'hole'], ['boss', 'wall'], ['boss', 'pillar']] as [$type, $terrain]) {
+        foreach ([['hero', 'hole'], ['monster', 'hole'], ['boss', 'hole'], ['boss', 'wall'], ['boss', 'pillar']] as [$type, $terrain]) {
             $state['entities'][30]['type'] = $type;
             $state['tiles'][2]['type'] = $terrain;
             $this->assertSame([], HNS_Pathfinding::reachableTilesBySteps(
