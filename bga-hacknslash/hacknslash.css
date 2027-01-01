@@ -85,6 +85,12 @@
 
 /* ===== Layout ===== */
 
+/* BGA's title box inner fills the flex line and hides the game beside it. */
+.roundedbox .roundedboxinner {
+  position: absolute;
+  height: 100%;
+}
+
 #page-title ~ :has(#hns_wrap),
 #game_play_area_wrap,
 #game_play_area {
