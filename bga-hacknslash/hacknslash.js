@@ -771,6 +771,7 @@ define([
         +         '<h3>' + _('Hero cards') + '</h3>'
         +         '<button type="button" id="hns_card_zoom" class="hns_card_zoom" aria-label="' + _('Zoom cards') + '" title="' + _('Zoom cards') + '">&#128269;<span id="hns_card_zoom_level">1</span></button>'
         +       '</div>'
+        +       '<div id="hns_turn_prompt" class="hns_turn_prompt" role="status" hidden></div>'
         +       '<div id="hns_cards"></div>'
         +     '</div>'
         +     '<div id="hns_partner_status" class="whiteblock hns_panel hns_hero_panel hns_partner_panel">'
@@ -980,6 +981,9 @@ define([
       this.connect(node, 'onclick', 'onEntityClick');
       this.connect(node, 'onmouseenter', 'onEntityMouseEnter');
       this.connect(node, 'onmouseleave', 'onPowerAreaMouseLeave');
+      if (entity.type === 'hero' && this.gamedatas.players && this.gamedatas.players[entity.owner]) {
+        this.renderHeroTokenStatus(this.gamedatas.players[entity.owner]);
+      }
     },
 
     updateEntityStackOrder: function (tileId) {
@@ -1149,6 +1153,57 @@ define([
 
       this.renderHeroPanel('hns_active_hero', activePlayer, false);
       this.renderHeroPanel('hns_partner_hero', partnerPlayer, true);
+      for (var id in players) {
+        this.renderHeroTokenStatus(players[id]);
+      }
+    },
+
+    renderHeroTokenStatus: function (player) {
+      var hero = this.getHeroEntityForPlayer(player.id);
+      var node = hero && $('hns_entity_' + hero.id);
+      if (!node) {
+        return;
+      }
+      dojo.query('.hns_hero_status', node).forEach(dojo.destroy);
+      var actionPoints = Math.max(0, parseInt(player.action_points || 0, 10));
+      var html = '';
+      for (var i = 0; i < actionPoints; i++) {
+        html += '<span class="hns_status_ap"></span>';
+      }
+      if (parseInt(player.free_move_available || 0, 10) === 1) {
+        html += '<span class="hns_status_free_move" title="' + _('Free move') + '">&rarr;</span>';
+      }
+      if (parseInt(player.free_action_available || 0, 10) === 1) {
+        html += '<span class="hns_status_free_action" title="' + _('Free action') + '">&#9889;</span>';
+      }
+      if (html) {
+        dojo.place('<span class="hns_hero_status" aria-label="' + actionPoints + ' ' + _('AP') + '">' + html + '</span>', node);
+      }
+    },
+
+    renderTurnPrompt: function () {
+      var node = $('hns_turn_prompt');
+      if (!node) {
+        return;
+      }
+      var state = this.gamedatas.gamestate || {};
+      var html = '';
+      var isPlayer = !!(this.gamedatas.players || {})[this.player_id];
+      if (isPlayer && state.name === 'playerTurn') {
+        if (!this.isCurrentPlayerActive()) {
+          html = '<span>' + _('Your turn is over. Waiting for your partner.') + '</span>';
+        } else if (!this.isLocalMainActionAvailable() && !this.isLocalFreeMoveAvailable()) {
+          html = '<span>' + _('No AP left. You can still take a free action.') + '</span>'
+            + '<button type="button" id="hns_turn_prompt_end" class="hns_turn_prompt_end">' + _('End my turn') + '</button>';
+        }
+      }
+      node.innerHTML = html;
+      node.classList.toggle('hns_turn_prompt_done', html !== '' && !this.isCurrentPlayerActive());
+      node.hidden = html === '';
+      var button = $('hns_turn_prompt_end');
+      if (button) {
+        this.connect(button, 'onclick', 'onEndTurn');
+      }
     },
 
     renderHeroPanel: function (nodeId, player, compact) {
@@ -1207,7 +1262,9 @@ define([
       this.updatePowerCardZoom();
       this.renderShadow();
 
+      this.renderTurnPrompt();
       var activePlayerId = this.getLocalActionPlayerId();
+      var noActionLeft = !this.isLocalMainActionAvailable();
       var powers = this.getPowersForPlayer(activePlayerId);
       if (powers.length === 0) {
         powers = [
@@ -1227,7 +1284,7 @@ define([
         var playsRemaining = parseInt(power.plays_remaining || 0, 10);
         var isFree = this.isPowerFree(power.power_key, activePlayerId);
         var isPlayableCooldown = cooldown > 0 && playsRemaining <= 0;
-        var classes = (isPlayableCooldown ? 'hns_cooldown ' : '') + (isFree ? 'hns_free ' : '');
+        var classes = (isPlayableCooldown ? 'hns_cooldown ' : '') + (isFree ? 'hns_free ' : '') + (noActionLeft && !isFree ? 'hns_no_ap ' : '');
         if (this.isRewardReplacementSuggested(power)) {
           classes += 'hns_reward_replace_candidate ';
         }
@@ -2048,6 +2105,7 @@ define([
 
     onUpdateActionButtons: function (stateName, args) {
       this.renderShadow(stateName);
+      this.renderTurnPrompt();
       if (this.isCurrentPlayerActive() && stateName === 'upgradeReward') {
         this.addActionButton('hns_skip_reward_button', this.shadowRewardLabel(), 'onSkipReward');
         return;
@@ -2690,6 +2748,9 @@ define([
       }
       if (typeof args.main_action_available !== 'undefined') {
         player.main_action_available = parseInt(args.main_action_available || 0, 10);
+      }
+      if (typeof args.free_action_available !== 'undefined') {
+        player.free_action_available = parseInt(args.free_action_available || 0, 10);
       }
 
       if (typeof args.free_action_events !== 'undefined' && String(args.player_id) === String(this.player_id)) {

@@ -19,6 +19,16 @@ trait HNS_Player
         return $players;
     }
 
+    private function getPlayersWithTurnState(): array
+    {
+        $players = $this->getPlayersWithState();
+        foreach ($players as $playerId => $player) {
+            $players[$playerId]['free_action_available'] = $this->isPlayerFreeActionAvailable((int) $playerId) ? 1 : 0;
+        }
+
+        return $players;
+    }
+
     protected function getActivePlayerActionPoints(): int
     {
         $playerId = $this->currentPlayerIdOrFirstPlayerId();

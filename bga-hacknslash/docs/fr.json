@@ -190,5 +190,9 @@
   "Shadow expansion": "Extension Ombre",
   "Disabled": "Désactivée",
   "Enabled": "Activée",
-  "Each hero has three temptations. The party shares a Shadow track and loses at 4 Shadow.": "Chaque héros dispose de trois tentations. La piste d’ombre est commune. À 4 points d’ombre, le groupe perd la partie."
+  "Each hero has three temptations. The party shares a Shadow track and loses at 4 Shadow.": "Chaque héros dispose de trois tentations. La piste d’ombre est commune. À 4 points d’ombre, le groupe perd la partie.",
+  "Free action": "Action gratuite",
+  "Your turn is over. Waiting for your partner.": "Votre tour est terminé. En attente de votre partenaire.",
+  "No AP left. You can still take a free action.": "Plus de PA. Vous pouvez encore faire une action gratuite.",
+  "End my turn": "Terminer mon tour"
 }
