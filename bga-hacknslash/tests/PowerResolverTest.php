@@ -579,6 +579,20 @@ final class PowerResolverTest extends TestCase
         ], $result['events']);
     }
 
+    public function testSpikyDamagesWhirlwindOnceForItsOrthogonalHitOnly(): void
+    {
+        $state = $this->state;
+        $state['level_monster_abilities'] = ['spiky'];
+
+        $result = HNS_PowerResolver::resolve('move_then_area_chebyshev_d1_1dmg', 10, ['target_tile_id' => 1], $state, $this->powers);
+
+        $this->assertSame(9, $result['state']['entities'][10]['health']);
+        $this->assertSame(
+            [['type' => 'spikyDamage', 'source_entity_id' => 20, 'target_entity_id' => 10, 'damage' => 1]],
+            array_values(array_filter($result['events'], static fn (array $e): bool => $e['type'] === 'spikyDamage'))
+        );
+    }
+
     public function testSpikyDoNotDamageHeroWhenAttackingAtRangeTwo(): void
     {
         $state = $this->state;

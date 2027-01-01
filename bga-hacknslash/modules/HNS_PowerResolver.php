@@ -342,7 +342,12 @@ final class HNS_PowerResolver
         }
 
         foreach (self::enemyEntityIdsInArea($targetTile, $state, $power['area'], $power['area_metric'] ?? 'chebyshev') as $targetEntityId) {
+            $absorbedByShield = empty($power['ignores_shield']) && self::hasActiveShield($state, $targetEntityId);
+            $monsterTile = HNS_BoardRules::entityTile($state, $targetEntityId);
             $state = self::damageEntity($targetEntityId, self::hitDamage($power, $targetEntityId, $state), $sourceEntityId, $state, $events, !empty($power['ignores_shield']));
+            if (!$absorbedByShield) {
+                $state = self::applyThornsDamageIfMelee($sourceEntityId, $targetEntityId, $targetTile, $monsterTile, $state, $events);
+            }
         }
 
         return ['state' => $state, 'events' => $events];
