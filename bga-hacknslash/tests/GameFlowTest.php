@@ -279,6 +279,60 @@ final class GameFlowTest extends TestCase
         $this->assertSame([self::P2], $this->game->activePlayers());
     }
 
+    public function testTheStandardDungeonBuildsEveryLevelFromItsPreDrawnRoom(): void
+    {
+        $this->assertSame(['1,2', '5,2'], $this->pillarCells());
+        $this->assertSame(['2,5', '4,5'], $this->heroCells());
+
+        $this->clearLevel();
+        $this->game->actingAs(self::P1)->actSkipReward();
+        $this->game->actingAs(self::P2)->actSkipReward();
+
+        $this->assertSame(4, $this->game->level());
+        $this->assertSame(['1,2', '7,2'], $this->pillarCells());
+        $this->assertSame(['3,7', '5,7'], $this->heroCells());
+    }
+
+    public function testTheRandomDungeonKeepsGeneratingItsRooms(): void
+    {
+        $this->game = GameHarness::start([self::P1, self::P2], [102 => HNS_DUNGEON_RANDOM]);
+
+        $this->assertNotSame(['1,2', '5,2'], $this->pillarCells());
+    }
+
+    public function testTheStandardBossRoomPlacesTheBossOnItsThrone(): void
+    {
+        $this->game = GameHarness::start([self::P1, self::P2], [100 => HNS_SCENARIO_BOSS_FIGHT]);
+
+        $boss = array_values(array_filter($this->game->datas()['entities'], static fn (array $e): bool => $e['type'] === 'boss'))[0];
+        $this->assertSame((string) $this->game->tileAt(4, 2), (string) $boss['tile_id']);
+    }
+
+    /** @return list<string> */
+    private function pillarCells(): array
+    {
+        $cells = array_map(static fn (array $tile): string => "{$tile['x']},{$tile['y']}", array_filter($this->game->datas()['tiles'], static fn (array $tile): bool => $tile['type'] === 'pillar'));
+        sort($cells);
+
+        return array_values($cells);
+    }
+
+    /** @return list<string> */
+    private function heroCells(): array
+    {
+        $tiles = $this->game->datas()['tiles'];
+        $cells = [];
+        foreach ($this->game->datas()['entities'] as $entity) {
+            if ($entity['type'] === 'hero') {
+                $tile = $tiles[$entity['tile_id']];
+                $cells[] = "{$tile['x']},{$tile['y']}";
+            }
+        }
+        sort($cells);
+
+        return $cells;
+    }
+
     private function clearLevel(): void
     {
         $placed = $this->game->arena(['.....', '.Hm..', '.....', '...H.', '.....']);

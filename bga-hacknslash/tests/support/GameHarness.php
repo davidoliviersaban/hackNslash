@@ -13,6 +13,7 @@ final class GameHarness extends Hacknslash
         $game->bonus_cards = require dirname(__DIR__) . '/fixtures/powers.php';
         $game->monsters = require dirname(__DIR__) . '/fixtures/monsters.php';
         $game->bosses = require dirname(__DIR__) . '/fixtures/bosses.php';
+        $game->rooms = require dirname(__DIR__) . '/fixtures/rooms.php';
         $players = [];
         foreach ($playerIds as $playerId) {
             $players[$playerId] = ['player_name' => "Player$playerId", 'player_canal' => '', 'player_avatar' => ''];

@@ -16,5 +16,13 @@
       "4": { "name": "Hardcore" }
     },
     "default": 2
+  },
+  "102": {
+    "name": "Dungeon",
+    "values": {
+      "1": { "name": "Standard", "description": "Pre-drawn rooms, one side of each room tile per level" },
+      "2": { "name": "Random", "description": "A new generated room for every level" }
+    },
+    "default": 1
   }
 }

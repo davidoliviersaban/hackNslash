@@ -11,6 +11,7 @@ require_once(__DIR__ . '/modules/HNS_Board.php');
 require_once(__DIR__ . '/modules/HNS_Stats.php');
 require_once(__DIR__ . '/modules/HNS_SeededRandom.php');
 require_once(__DIR__ . '/modules/HNS_LevelGenerator.php');
+require_once(__DIR__ . '/modules/HNS_StandardDungeon.php');
 require_once(__DIR__ . '/modules/HNS_RoomSlotPattern.php');
 require_once(__DIR__ . '/modules/HNS_Pathfinding.php');
 require_once(__DIR__ . '/modules/HNS_MonsterAi.php');
@@ -35,6 +36,7 @@ class Hacknslash extends \Bga\GameFramework\Table
     public $monsters;
     public $bosses;
     public $bonus_cards;
+    public $rooms;
     public $cards;
 
     public function __construct()
@@ -84,6 +86,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $startingPowers = $scenario === HNS_SCENARIO_BOSS_FIGHT ? $this->bossFightStartingPowersByPlayer(array_keys($players)) : null;
         $this->saveGameContext($scenario, $difficulty);
         $this->saveStartingLevel($startLevel);
+        $this->saveDungeonPlan((int) ($options[102] ?? HNS_DUNGEON_STANDARD));
 
         $this->setGameStateInitialValue('current_level', $startLevel);
         $this->setGameStateInitialValue('selected_tile', 0);

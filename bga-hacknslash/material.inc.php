@@ -13,3 +13,4 @@ $this->tile_types = require(__DIR__ . '/modules/material/tiles.inc.php');
 $this->monsters = require(__DIR__ . '/modules/material/monsters.inc.php');
 $this->bosses = require(__DIR__ . '/modules/material/bosses.inc.php');
 $this->bonus_cards = require(__DIR__ . '/modules/material/bonus_cards.inc.php');
+$this->rooms = require(__DIR__ . '/modules/material/rooms.inc.php');

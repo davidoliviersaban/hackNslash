@@ -7,15 +7,16 @@ final class HNS_GameEngine
      * @param array<int, int> $monsterDeck
      * @param array<int, string> $enchantmentDeck
      * @param array<string, array<string, mixed>> $bossMaterial
+     * @param array<string, mixed>|null $layout
      * @return array<string, mixed>
      */
-    public static function createLevel(int $levelNumber, int $seed, array $monsterMaterial, array $monsterDeck, array $enchantmentDeck = [], array $bossMaterial = []): array
+    public static function createLevel(int $levelNumber, int $seed, array $monsterMaterial, array $monsterDeck, array $enchantmentDeck = [], array $bossMaterial = [], ?array $layout = null): array
     {
         if ($levelNumber === HNS_BOSS_LEVEL) {
-            $layout = HNS_LevelGenerator::generate(7, $seed);
-            $layout = self::forceCentralBossFloor($layout);
+            $layout ??= self::forceCentralBossFloor(HNS_LevelGenerator::generate(7, $seed));
             $tiles = self::tilesFromLayout($layout);
-            $bossTileId = self::tileIdFor((int) floor($layout['grid_size'] / 2), (int) floor($layout['grid_size'] / 2));
+            $bossStart = $layout['boss_start'] ?? ['x' => (int) floor($layout['grid_size'] / 2), 'y' => (int) floor($layout['grid_size'] / 2)];
+            $bossTileId = self::tileIdFor($bossStart['x'], $bossStart['y']);
             $bossKey = self::randomBossKey($bossMaterial, $seed + $levelNumber);
 
             return [
@@ -31,7 +32,7 @@ final class HNS_GameEngine
             ];
         }
 
-        $layout = HNS_LevelGenerator::generate($levelNumber <= 3 ? 5 : 7, $seed);
+        $layout ??= HNS_LevelGenerator::generate($levelNumber <= 3 ? 5 : 7, $seed);
         $rng = new HNS_SeededRandom($seed + $levelNumber);
         $levelMonsterIds = self::selectMonstersForRoomSlots($rng->shuffle($monsterDeck), $monsterMaterial, $levelNumber);
         $slotPayloads = array_map(static function (int $monsterId) use ($monsterMaterial): array {

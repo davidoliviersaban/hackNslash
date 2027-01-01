@@ -39,7 +39,7 @@ trait HNS_Setup
     protected function setupInitialBoard(int $level): void
     {
         $seed = random_int(1, PHP_INT_MAX);
-        $levelState = HNS_GameEngine::createLevel($level, $seed, $this->monsters, array_keys($this->monsters), $this->drawLevelEnchantments($level, $this->currentStartingLevel()), $this->bosses ?? []);
+        $levelState = HNS_GameEngine::createLevel($level, $seed, $this->monsters, array_keys($this->monsters), $this->drawLevelEnchantments($level, $this->currentStartingLevel()), $this->bosses ?? [], $this->standardRoomLayout($level, $seed));
 
         $abilities = $this->hns_sql_escape((string) json_encode($levelState['level_monster_abilities']));
         $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('level_seed', '$seed')");
@@ -146,6 +146,28 @@ trait HNS_Setup
         }
 
         return $labels;
+    }
+
+    protected function saveDungeonPlan(int $dungeon): void
+    {
+        if ($dungeon !== HNS_DUNGEON_STANDARD) {
+            return;
+        }
+
+        $plan = $this->hns_sql_escape((string) json_encode(HNS_StandardDungeon::drawPlan($this->rooms, random_int(1, PHP_INT_MAX))));
+        $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('dungeon_plan', '$plan')");
+    }
+
+    /** @return array<string, mixed>|null */
+    private function standardRoomLayout(int $level, int $seed): ?array
+    {
+        $plan = json_decode((string) $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'dungeon_plan'"), true);
+        $room = $plan[$level] ?? null;
+        if ($room === null) {
+            return null;
+        }
+
+        return HNS_StandardDungeon::layout(HNS_StandardDungeon::roomMap($this->rooms, $room['room']), $room['mirror'], $seed);
     }
 
     /** @return list<int> */
