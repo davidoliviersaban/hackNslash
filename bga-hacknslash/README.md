@@ -11,6 +11,18 @@ It provides:
 - Placeholder material files to be replaced or generated from `src/resources`.
 - Asset folders ready for BGA deployment.
 
+## Game Metadata Manager
+
+Designer: David Saban
+
+### Description
+
+An orc is about to strike. You can knock it onto a row of spikes, but then your best attack will be on cooldown when the next monster reaches you. Can your partner finish the job?
+
+HackNSlash is a tactical dungeon crawler for one or two players. Each round, take two actions on your own or one each as a team. Learn how monsters move, use the terrain against them, and time your powers so you can cover each other. If either hero falls, you both lose.
+
+After each room, choose a new power or upgrade a favorite. Build a combination that can carry you through all three phases of the final boss fight.
+
 ## Rule Book Notes
 
 This section records clarified rules as they are provided, so the implementation does not drift.

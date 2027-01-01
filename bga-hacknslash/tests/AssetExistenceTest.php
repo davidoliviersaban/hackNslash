@@ -78,15 +78,6 @@ final class AssetExistenceTest extends TestCase
             'tiles/levels/floor-1.webp',
             'tiles/levels/floor-2.webp',
             'tiles/levels/floor-3.webp',
-            'tiles/levels/wall-top-left.webp',
-            'tiles/levels/wall-top-right.webp',
-            'tiles/levels/wall-bottom-left.webp',
-            'tiles/levels/wall-bottom-right.webp',
-            'tiles/levels/wall-top.webp',
-            'tiles/levels/wall-bottom.webp',
-            'tiles/levels/wall-left.webp',
-            'tiles/levels/wall-right.webp',
-            'tiles/levels/wall--left-right.webp',
         ];
 
         // Assets constructed dynamically via simpleTypes mapping — verify the
@@ -117,11 +108,14 @@ final class AssetExistenceTest extends TestCase
             );
         }
 
-        $this->assertLessThan(
-            strpos($js, "return 'tiles/levels/wall--left-right.webp'"),
-            strpos($js, "return 'tiles/levels/wall-top-left.webp'"),
-            'Corner wall variants must be tested before straight wall variants.'
-        );
+        $walls = ['wall-top', 'wall-bottom', 'wall-left', 'wall-right', 'wall-corner'];
+        foreach (['ruins' => ['ivy'], 'depths' => ['torch', 'glow']] as $theme => $decor) {
+            foreach (array_merge($walls, $decor) as $sprite) {
+                $path = "$root/img/tiles/levels/$theme/$sprite.webp";
+                $this->assertFileExists($path);
+                $this->assertSame(IMAGETYPE_WEBP, getimagesize($path)[2], $path);
+            }
+        }
     }
 
     public function testMonsterTileAssetsAreAllReferenced(): void

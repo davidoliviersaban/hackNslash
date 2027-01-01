@@ -420,7 +420,7 @@ define([
       return keys[typeArg] || 'goblin';
     },
 
-    getTileImage: function (tile, tileGrid) {
+    getTileImage: function (tile, bounds, theme) {
       var type = tile.type;
 
       var simpleTypes = {
@@ -430,7 +430,7 @@ define([
         return AssetManager.getUrl('tiles/levels/' + simpleTypes[type] + '.webp');
       }
       if (type === 'wall') {
-        return AssetManager.getUrl(AssetManager.pickWallVariant(tile, tileGrid || {}));
+        return AssetManager.getUrl(theme + '/wall-' + AssetManager.pickWallVariant(tile, bounds) + '.webp');
       }
 
       // Default = floor: pick a stable variant per coordinate.
@@ -444,41 +444,12 @@ define([
       return AssetManager.getUrl(variants[idx]);
     },
 
-    pickWallVariant: function (tile, tileGrid) {
-      var bounds = tileBounds(tileGrid || {});
-      var x = parseInt(tile.x || 0, 10);
-      var y = parseInt(tile.y || 0, 10);
-      if (x === 0 && y === 0) { return 'tiles/levels/wall-top-left.webp'; }
-      if (x === bounds.maxX && y === 0) { return 'tiles/levels/wall-top-right.webp'; }
-      if (x === 0 && y === bounds.maxY) { return 'tiles/levels/wall-bottom-left.webp'; }
-      if (x === bounds.maxX && y === bounds.maxY) { return 'tiles/levels/wall-bottom-right.webp'; }
-      if (y === 0) { return 'tiles/levels/wall-top.webp'; }
-      if (y === bounds.maxY) { return 'tiles/levels/wall-bottom.webp'; }
-      if (x === 0) { return 'tiles/levels/wall-left.webp'; }
-      if (x === bounds.maxX) { return 'tiles/levels/wall-right.webp'; }
-
-      function isOpen(x, y) {
-        var n = tileGrid[x + ',' + y];
-        return !!n && n.type !== 'wall';
-      }
-
-      var open = {
-        top: isOpen(tile.x, tile.y - 1),
-        bottom: isOpen(tile.x, tile.y + 1),
-        left: isOpen(tile.x - 1, tile.y),
-        right: isOpen(tile.x + 1, tile.y)
-      };
-
-      if (open.top && open.left)    { return 'tiles/levels/wall-top-left.webp'; }
-      if (open.top && open.right)   { return 'tiles/levels/wall-top-right.webp'; }
-      if (open.bottom && open.left) { return 'tiles/levels/wall-bottom-left.webp'; }
-      if (open.bottom && open.right){ return 'tiles/levels/wall-bottom-right.webp'; }
-      if (open.left && open.right)  { return 'tiles/levels/wall--left-right.webp'; }
-      if (open.top)    { return 'tiles/levels/wall-top.webp'; }
-      if (open.bottom) { return 'tiles/levels/wall-bottom.webp'; }
-      if (open.left)   { return 'tiles/levels/wall-left.webp'; }
-      if (open.right)  { return 'tiles/levels/wall-right.webp'; }
-      return 'tiles/levels/wall-top.webp';
+    pickWallVariant: function (tile, bounds) {
+      var x = Number(tile.x);
+      var y = Number(tile.y);
+      var side = x === 0 ? 'left' : x === bounds.maxX ? 'right' : '';
+      var row = y === 0 ? 'top' : y === bounds.maxY ? 'bottom' : '';
+      return side && row ? 'corner' : side || row || 'top';
     },
 
     getMonsterTileImage: function (monsterKey) {
@@ -717,7 +688,7 @@ define([
 
     buildPageLayout: function () {
       var html = ''
-        + '<div id="hns_wrap">'
+        + '<div class="hns_layout"><div id="hns_wrap">'
         +   '<aside id="hns_monster_panel" class="whiteblock hns_panel" aria-label="' + _('Monsters') + '">'
         +     '<h3>' + _('Monsters') + '</h3>'
         +     '<div id="hns_monster_cards" class="hns_monster_cards"></div>'
@@ -764,7 +735,7 @@ define([
         +       '<div id="hns_partner_hero" class="hns_hero_card hns_hero_card_compact"></div>'
         +     '</div>'
         +   '</aside>'
-        + '</div>';
+        + '</div></div>';
 
       var gameArea = (typeof bga !== 'undefined' && bga.gameArea && bga.gameArea())
         ? bga.gameArea().getElement()
@@ -799,14 +770,14 @@ define([
       dojo.empty('hns_board');
       this.resizeBoardToTiles(tiles);
 
-      var tileGrid = {};
-      for (var tIdx in tiles) {
-        var t = tiles[tIdx];
-        tileGrid[t.x + ',' + t.y] = t;
-      }
-
+      var bounds = tileBounds(tiles);
+      var theme = 'tiles/levels/' + (Number(this.gamedatas.level) >= 4 ? 'depths' : 'ruins');
+      var exitOnLeft = false;
       for (var tileId in tiles) {
         var tile = tiles[tileId];
+        if (tile.type === 'exit') {
+          exitOnLeft = Number(tile.x) < bounds.maxX / 2;
+        }
         var box = tileBox(tile, tiles);
         dojo.place(this.format_block('jstpl_hns_tile', {
           id: tile.id,
@@ -817,18 +788,37 @@ define([
           width: box.width,
           height: box.height,
           spawn_label: escapeHtml(tile.spawn_label || ''),
-          image: AssetManager.getTileImage(tile, tileGrid)
+          image: AssetManager.getTileImage(tile, bounds, theme)
         }), 'hns_board');
         this.connect($('hns_tile_' + tile.id), 'onclick', 'onTileClick');
         this.connect($('hns_tile_' + tile.id), 'onmouseenter', 'onTileMouseEnter');
         this.connect($('hns_tile_' + tile.id), 'onmouseleave', 'onPowerAreaMouseLeave');
       }
 
+      this.renderWallDecor(theme, exitOnLeft);
       for (var entityId in entities) {
         this.placeEntity(entities[entityId], tiles);
       }
 
       this.updateAllEntityStackOrders();
+    },
+
+    renderWallDecor: function (theme, exitOnLeft) {
+      function overlay(sprite, position) {
+        var url = AssetManager.getUrl(theme + '/' + sprite + '.webp');
+        dojo.place('<img alt="" draggable="false" class="hns_wall_decor hns_' + sprite + ' ' + position + '" src="' + url + '">', 'hns_board');
+      }
+
+      if (theme === 'tiles/levels/ruins') {
+        // Keep vines off the stairs, even when the room is mirrored.
+        overlay('ivy', exitOnLeft ? 'hns_ne' : 'hns_nw');
+        overlay('ivy', exitOnLeft ? 'hns_sw' : 'hns_se');
+        return;
+      }
+      ['hns_nw', 'hns_ne', 'hns_sw', 'hns_se'].forEach(function (position) {
+        overlay('glow', position);
+        overlay('torch', position);
+      });
     },
 
     syncBoardEntities: function (entities) {

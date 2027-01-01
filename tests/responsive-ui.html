@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>HackNSlash responsive</title>
+<div id="results"></div>
+<script>
+for (const width of [980,981,1024,1101,1200,1280,1440,1920,979]) {
+  const frame = document.createElement('iframe');
+  frame.width = width;
+  frame.height = 900;
+  frame.onload = () => {
+    const fits = frame.contentWindow.fits();
+    document.getElementById('results').append(width + (fits ? ' OK ' : ' FAIL '));
+    frame.remove();
+  };
+  frame.srcdoc = `<!doctype html><link rel="stylesheet" href="../bga-hacknslash/hacknslash.css">
+    <style>
+      body {margin:0}
+      .whiteblock {padding:10px}
+      @media (min-width:981px) { #game_play_area {margin-right:240px} }
+    </style><main id="game_play_area"></main>
+    <script>
+      window.$ = id => document.getElementById(id);
+      window._ = text => text;
+      window.ebg = {core:{}};
+      window.define = (_, factory) => {
+        window.client = factory({style: (id, styles) => Object.assign($(id).style, styles)},
+          (_, parent, proto) => proto);
+      };
+    <\/script>
+    <script src="../bga-hacknslash/hacknslash.js"><\/script>
+    <script>
+    function fits() {
+      client.gamedatas = {shadow:{}};
+      client.connect = () => {};
+      client.buildPageLayout();
+      client.resizeBoardToTiles([{x:0,y:0},{x:8,y:8}]);
+
+        const area = $('game_play_area').getBoundingClientRect();
+        const panels = ['hns_board','hns_side','hns_monster_panel'].map(id => $(id).getBoundingClientRect());
+        const [board, side] = panels;
+        return panels.every(p => p.width && p.height && p.left >= area.left && p.right <= area.right)
+          && (board.right <= side.left || board.bottom <= side.top);
+
+    }
+    <\/script>`;
+  document.body.append(frame);
+}
+</script>

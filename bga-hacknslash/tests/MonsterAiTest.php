@@ -192,7 +192,7 @@ final class MonsterAiTest extends TestCase
         $this->assertSame([['type' => 'monsterMove', 'source_entity_id' => 20, 'target_tile_id' => 4]], $result['events']);
     }
 
-    public function testEvilEyeDoesNotMoveAndShootsAtChebyshevRangeThree(): void
+    public function testEvilEyeDoesNotMoveAndShootsAtChebyshevRangeTwo(): void
     {
         $state = $this->state;
         $state['tiles'][6] = ['id' => 6, 'x' => 5, 'y' => 5, 'type' => 'floor'];
