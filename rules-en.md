@@ -49,7 +49,7 @@ Each room is a grid filled with monsters. Clear all monsters in a room to advanc
 | Spikes  |     Yes      |          No           | 1 damage per round to anything standing here |
 | Wall    |      No      |          Yes          | —                                            |
 | Pillar  |      No      |          Yes          | —                                            |
-| Hole    |      No      |          No           | —                                            |
+| Pit (hole) | No, except Evil Eye | No | Forced crossing: see Pushes, pulls and collisions |
 | Entry   |      No      |          No           | —                                            |
 | Exit    |      No      |          No           | —                                            |
 
@@ -239,7 +239,7 @@ A devastating area attacker. Steps forward, then slams the ground around it.
 
 ### Boss Rules
 
-- Both bosses can fly over holes and end their movement above one. Each hole counts as one space.
+- Bosses cannot fly: they cannot voluntarily enter a pit or end their movement over one. Forced movement follows the same rules as for other grounded monsters.
 - **Phase transition**: When a boss phase is defeated, all hero actions stop immediately. The round jumps to the enemy phase (cooldown → traps → monster activation) with the boss entering its new phase at full HP.
 - **Pre-actions** happen at the start of the boss's activation (step 7 of the round). They may grant shields, spawn minions, or charge.
 - **Newly spawned minions do not act on the turn they appear.** Since small monsters activate before bosses (step 5), any minions spawned during the boss's pre-actions won't move until the next round.
@@ -259,12 +259,50 @@ In 2-player games, both players see the same new-power offer. If one player take
 
 ---
 
-## Collisions
+## Pushes, pulls and collisions
 
-When a pushed or pulled creature is blocked (wall, occupied tile, board edge):
+These rules apply to all forced movement, including Grab, Vortex and Jump’s push. Pushing and pulling differ only in the direction of movement.
 
-- The blocked creature takes **1 damage**.
-- If the blocking tile contains a monster, that monster also takes **1 damage**.
+### Resolve steps before landing
+
+Resolve multiple pushes or pulls step by step. Distinguish the monster’s **provisional airborne position** from its **last valid landing tile**. Being airborne during forced movement does not grant flight.
+
+1. Resolve movement and collisions for the step, tile by tile and monster by monster.
+2. Apply damage and each participant’s own shield, then remove the dead. A dead monster stops moving and causes no collisions on subsequent steps.
+3. If the tile becomes empty and the moving monster survives, it can take the defeated occupants’ place. If occupants survive, it remains provisionally airborne above their tile; another push or pull step can cause another collision with the survivors.
+4. Resolve landing and any fallback only after the final step. If landing is still impossible, return the survivor to its last valid tile. Returning to that tile causes no additional damage by itself.
+
+### Collisions and shields
+
+A collision with a wall, board edge or occupied tile deals **1 damage to the moving monster**. Each monster participating in the collision on the occupied tile also takes **1 damage**.
+
+Two goblins sharing a tile remain separate individuals: each takes its own damage and uses its own shield. The monster hitting them takes 1 damage for that collision, not 1 per goblin. It may take their place only once the tile is entirely cleared.
+
+Do not replay a collision merely because processing moves on to its next participant. A new movement step can, however, cause a new collision. Resolve chain reactions separately for each tile and participant, without copying damage or shield state from one monster to another.
+
+### Pits
+
+**Evil Eye is currently the only flying monster**: it may cross and remain over pits without falling damage. Other monsters, including bosses, cannot land there.
+
+A grounded monster crosses pits without damage when pushed or pulled if a free landing tile is reachable on the far side. If movement would end above a pit, extend the crossing to a landing tile; consecutive pits are crossed in the same way.
+
+If the exit is blocked, resolve collisions during the remaining steps, then apply the **fall penalty: 1 damage per pit in the interrupted crossing, once at landing**. Return the survivor to its last valid tile. Do not return it between steps: doing so would artificially restart the crossing and count pits again.
+
+Monsters pulled toward the same pit can collide above it. Resolve their collision before returning them to valid tiles, even if neither can remain above the pit.
+
+### Examples without shields
+
+| Situation | Resolution |
+|---|---|
+| `M → O ·`: one pit, free exit | Land on the far side, no damage. |
+| `M → O █`: single push, pit then wall | 1 collision + 1 fall = **2 damage**, return before the pit. |
+| `M → O O █`: single push | 1 collision + 2 fall = **3 damage**, return before the pits. |
+| `M ⇒ O O █`: double push | 2 collisions + 2 fall = **4 damage**; the pit penalty is not doubled. |
+| `A → [B C]`: two goblins on one tile | **1 damage each** to A, B and C. A takes their place if all occupants die and A survives. |
+| Double push of A onto `[B C]` | Resolve a second collision with surviving occupants; determine landing after the final step. |
+| `M → O ← M`: two monsters pulled toward one pit | **2 damage each**: 1 collision + 1 fall. Survivors return to their previous tiles. |
+
+`O` = pit, `█` = wall, `·` = free floor. Pulls follow the same outcomes.
 
 ---
 

@@ -49,7 +49,7 @@ Chaque salle est une grille remplie de monstres. Eliminez tous les monstres d'un
 | Pics    |     Oui      |       Non       | 1 degat par round a tout ce qui s'y trouve |
 | Mur     |     Non      |       Oui       | —                                          |
 | Pilier  |     Non      |       Oui       | —                                          |
-| Trou    |     Non      |       Non       | —                                          |
+| Fosse (trou) | Non, sauf Evil Eye | Non | Traversée forcée : voir Poussées, attractions et collisions |
 | Entree  |     Non      |       Non       | —                                          |
 | Sortie  |     Non      |       Non       | —                                          |
 
@@ -239,7 +239,7 @@ Un devastateur de zone. Avance d'un pas, puis frappe le sol autour de lui.
 
 ### Regles du Boss
 
-- Les deux boss peuvent survoler les trous et terminer leur déplacement au-dessus. Chaque trou compte pour une case.
+- Les boss ne volent pas : ils ne peuvent pas entrer volontairement dans une fosse ni y terminer leur déplacement. Ils suivent les mêmes règles de poussée et d’attraction que les autres monstres terrestres.
 - **Transition de phase** : Quand une phase de boss est vaincue, toutes les actions des heros s'arretent immediatement. Le round saute a la phase ennemie (cooldown → pieges → activation des monstres) avec le boss entrant dans sa nouvelle phase a PV pleins.
 - **Les pre-actions** se deroulent au debut de l'activation du boss (etape 7 du round). Elles peuvent accorder des boucliers, invoquer des sbires ou charger.
 - **Les sbires invoques n'agissent pas au tour ou ils apparaissent.** Puisque les petits monstres s'activent avant les boss (etape 5), les sbires invoques pendant les pre-actions du boss ne bougeront qu'au round suivant.
@@ -259,12 +259,50 @@ En partie a 2 joueurs, les deux voient la meme offre de nouveaux pouvoirs. Si un
 
 ---
 
-## Collisions
+## Poussées, attractions et collisions
 
-Quand une creature poussee ou attiree est bloquee (mur, case occupee, bord du plateau) :
+Ces règles sont communes à tous les déplacements forcés, notamment Projection (Grab), Vortex et la poussée de Saut. Pousser et attirer ne diffèrent que par la direction du déplacement.
 
-- La creature bloquee recoit **1 degat**.
-- Si la case bloquante contient un monstre, ce monstre recoit aussi **1 degat**.
+### Résoudre les étapes avant l’atterrissage
+
+Une poussée ou une attraction multiple se résout étape par étape. On distingue la **position provisoire en l’air** de la **dernière case où le monstre peut atterrir**. Être en l’air pendant un déplacement forcé ne donne pas la capacité de voler.
+
+1. Résoudre le déplacement et les collisions de l’étape, case par case et monstre par monstre.
+2. Appliquer à chaque participant ses dégâts et son propre bouclier, puis retirer les morts. Un monstre mort ne poursuit pas son déplacement et ne provoque plus de collision aux étapes suivantes.
+3. Si la case se libère et que le monstre déplacé survit, il peut prendre la place des occupants tués. Si des occupants survivent, il reste provisoirement en l’air au-dessus de leur case ; une nouvelle étape de poussée ou d’attraction peut provoquer un nouveau choc avec les survivants.
+4. Ne résoudre l’atterrissage et l’éventuel replacement qu’après la dernière étape. Si le monstre ne peut toujours pas atterrir, il revient sur sa dernière case valide. Ce replacement n’ajoute aucun dégât par lui-même.
+
+### Collisions et boucliers
+
+Un choc contre un mur, un bord du plateau ou une case occupée inflige **1 dégât au monstre déplacé**. Chaque monstre participant au choc sur la case occupée reçoit également **1 dégât**.
+
+Deux gobelins sur une même case sont deux individus : chacun reçoit son dégât et utilise son propre bouclier. Le monstre qui les heurte reçoit 1 dégât pour ce choc, pas 1 par gobelin. Il ne peut prendre leur place que si la case est entièrement libérée.
+
+Une collision ne doit pas être rejouée parce que la résolution passe au participant suivant. En revanche, une nouvelle étape de déplacement peut provoquer une nouvelle collision. Les réactions en chaîne se résolvent séparément pour chaque case et chaque participant, sans recopier les dégâts ou l’état du bouclier d’un monstre sur un autre.
+
+### Fosses
+
+**Seul l’Evil Eye est actuellement volant** : il peut traverser une fosse et y rester sans dégât de chute. Les autres monstres, boss compris, ne peuvent pas y atterrir.
+
+Un monstre terrestre poussé ou attiré traverse les fosses sans dégât si une case d’atterrissage libre est accessible de l’autre côté. Si le déplacement devait finir au-dessus d’une fosse, prolonger le passage jusqu’à une case d’atterrissage ; des fosses consécutives se franchissent de la même façon.
+
+Si la sortie est bloquée, résoudre les collisions pendant les étapes restantes, puis appliquer le **malus de chute : 1 dégât par fosse de la traversée interrompue, une seule fois à l’atterrissage**. Replacer ensuite le survivant sur sa dernière case valide. Ne pas replacer le monstre entre deux étapes : cela recommencerait artificiellement la traversée et le décompte des fosses.
+
+Les monstres attirés vers une même fosse peuvent se heurter au-dessus d’elle. Résoudre leur collision avant de les replacer, même si aucun d’eux ne peut rester sur la fosse.
+
+### Exemples sans bouclier
+
+| Situation | Résolution |
+|---|---|
+| `M → O ·` : une fosse, sortie libre | Le monstre atterrit de l’autre côté, sans dégât. |
+| `M → O █` : poussée simple, fosse puis mur | 1 collision + 1 chute = **2 dégâts**, retour avant la fosse. |
+| `M → O O █` : poussée simple | 1 collision + 2 de chute = **3 dégâts**, retour avant les fosses. |
+| `M ⇒ O O █` : double poussée | 2 collisions + 2 de chute = **4 dégâts** ; le malus de fosse n’est pas doublé. |
+| `A → [B C]` : une case avec deux gobelins | **1 dégât chacun** à A, B et C. A prend leur place si tous les occupants meurent et qu’il survit. |
+| Double poussée de A sur `[B C]` | Résoudre un second choc avec les occupants encore vivants ; décider de l’atterrissage après la dernière étape. |
+| `M → O ← M` : deux monstres attirés vers une fosse | **2 dégâts chacun** : 1 collision + 1 chute. Les survivants reviennent sur leurs cases précédentes. |
+
+`O` = fosse, `█` = mur, `·` = sol libre. Les mêmes résultats s’appliquent en attraction.
 
 ---
 
