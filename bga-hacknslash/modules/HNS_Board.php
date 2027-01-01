@@ -64,7 +64,7 @@ trait HNS_Board
             return;
         }
 
-        $existingIds = $this->fetchExistingEntityIds(array_map(static fn ($e) => (int) $e['id'], $entities));
+        $storedRows = $this->fetchStoredEntityRows(array_map(static fn ($e) => (int) $e['id'], $entities));
 
         foreach ($entities as $entity) {
             $id = (int) $entity['id'];
@@ -81,7 +81,10 @@ trait HNS_Board
             $shieldBroken = !empty($entity['shield_broken']) ? 1 : 0;
             $phase = (int) ($entity['phase'] ?? 0);
 
-            if (isset($existingIds[$id])) {
+            if (isset($storedRows[$id])) {
+                if ($storedRows[$id] === [$tileId, $health, $entityState, $phase, $status, $hasShield, $shieldBroken]) {
+                    continue;
+                }
                 $this->DbQuery("UPDATE entity SET entity_tile_id = $tileId, entity_health = $health, entity_state = '$entityState', entity_phase = $phase, entity_status = $status, entity_has_shield = $hasShield, entity_shield_broken = $shieldBroken WHERE entity_id = $id");
                 $this->syncHeroPlayerHealth($entity, $health);
                 continue;
@@ -112,22 +115,22 @@ trait HNS_Board
 
     /**
      * @param list<int> $ids
-     * @return array<int, true>
+     * @return array<int, array{int, int, string, int, string, int, int}>
      */
-    private function fetchExistingEntityIds(array $ids): array
+    private function fetchStoredEntityRows(array $ids): array
     {
         $ids = array_filter(array_unique(array_map('intval', $ids)), static fn (int $id) => $id > 0);
         if (empty($ids)) {
             return [];
         }
 
-        $rows = $this->getCollectionFromDb('SELECT entity_id, entity_id FROM entity WHERE entity_id IN (' . implode(',', $ids) . ')');
-        $existing = [];
-        foreach (array_keys($rows) as $id) {
-            $existing[(int) $id] = true;
+        $rows = $this->getCollectionFromDb('SELECT entity_id id, entity_tile_id tile_id, entity_health health, entity_state state, entity_phase phase, entity_status status, entity_has_shield has_shield, entity_shield_broken shield_broken FROM entity WHERE entity_id IN (' . implode(',', $ids) . ')');
+        $stored = [];
+        foreach ($rows as $id => $row) {
+            $stored[(int) $id] = [(int) $row['tile_id'], (int) $row['health'], $this->hns_sql_escape((string) $row['state']), (int) $row['phase'], $this->hns_sql_nullable_string($row['status']), (int) $row['has_shield'], (int) $row['shield_broken']];
         }
 
-        return $existing;
+        return $stored;
     }
 
     protected function moveHeroesToLevelStarts(int $level): void
