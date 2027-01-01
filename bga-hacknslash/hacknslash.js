@@ -1539,7 +1539,7 @@ define([
       dojo.stopEvent(evt);
       var slot = evt.currentTarget.getAttribute('data-slot');
       if (this.checkAction('actChooseReward')) {
-        this.bgaPerformAction('actChooseReward', { mode: 'upgrade', slot: slot, power_key: '' });
+        this.bgaPerformAction('actChooseReward', { mode: 'upgrade', slot: slot });
       }
     },
 

@@ -274,4 +274,13 @@ final class StructureTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('#^(illustrations|cards/boards|cards/placeholders|tiles/actions|tiles/free)/#', $relative);
         }
     }
+
+    public function testShippedPhpReadsRequestInputOnlyThroughGetArg(): void
+    {
+        $shipped = array_merge(glob(self::path('*.php')), glob(self::path('modules/*.php')), glob(self::path('modules/material/*.php')));
+
+        foreach ($shipped as $file) {
+            $this->assertDoesNotMatchRegularExpression('/\$_(REQUEST|GET|POST|COOKIE)\b/', (string) file_get_contents($file), basename($file) . ' reads request input directly, which the BGA Studio security scan refuses');
+        }
+    }
 }
