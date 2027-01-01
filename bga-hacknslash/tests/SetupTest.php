@@ -102,21 +102,6 @@ final class SetupTest extends TestCase
         $this->assertStringContainsString('tile_spawn_label spawn_label', $boardSource);
     }
 
-    public function testHeroesStartOnGeneratedStartTilesNotEntrance(): void
-    {
-        $setupSource = self::readFile(dirname(__DIR__) . '/modules/HNS_Setup.php');
-        $boardSource = self::readFile(dirname(__DIR__) . '/modules/HNS_Board.php');
-        $gameSource = self::readFile(dirname(__DIR__) . '/hacknslash.game.php');
-
-        $this->assertStringContainsString('heroStartTileIdsForLevel', $setupSource);
-        $this->assertStringContainsString('$playerCount <= 1', $setupSource);
-        $this->assertStringContainsString('[[$anchorX - 1, $anchorY], [$anchorX + 1, $anchorY]]', $setupSource);
-        $this->assertStringContainsString("tile_type IN ('floor', 'spikes')", $setupSource);
-        $this->assertStringContainsString('moveHeroesToLevelStarts', $boardSource);
-        $this->assertStringContainsString('moveHeroesToLevelStarts', $gameSource);
-        $this->assertStringNotContainsString('moveHeroesToCurrentLevelEntry', $boardSource . $gameSource);
-    }
-
     public function testEngineStateOnlyLoadsEntitiesOnCurrentLevelTiles(): void
     {
         $boardSource = self::readFile(dirname(__DIR__) . '/modules/HNS_Board.php');

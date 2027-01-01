@@ -200,9 +200,7 @@ trait HNS_Setup
         $anchorX = (int) $entry['x'];
         $anchorY = (int) $entry['y'] === 0 ? 1 : $maxY - 1;
 
-        $coords = $playerCount <= 1
-            ? [[$anchorX, $anchorY]]
-            : [[$anchorX - 1, $anchorY], [$anchorX + 1, $anchorY]];
+        $coords = array_slice([[$anchorX - 1, $anchorY], [$anchorX + 1, $anchorY]], 0, max(1, $playerCount));
 
         $tileIds = [];
         foreach ($coords as [$x, $y]) {

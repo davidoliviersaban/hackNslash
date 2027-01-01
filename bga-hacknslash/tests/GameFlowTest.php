@@ -297,6 +297,13 @@ final class GameFlowTest extends TestCase
         $this->assertSame($levelStarted['room_name'], $this->game->datas()['room_name']);
     }
 
+    public function testASoloHeroStartsOnTheRoomsFirstHeroCell(): void
+    {
+        $this->game = GameHarness::start([self::P1]);
+
+        $this->assertSame(['2,5'], $this->heroCells());
+    }
+
     public function testTheRandomDungeonKeepsGeneratingItsRooms(): void
     {
         $this->game = GameHarness::start([self::P1, self::P2], [102 => HNS_DUNGEON_RANDOM]);
