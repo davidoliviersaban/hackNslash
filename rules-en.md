@@ -1,8 +1,10 @@
-# Hack N Slash
+# HackNSlash
+
+Designed, self-published and adapted for Board Game Arena by David Saban. © 2027 David Saban.
 
 ## What is this game?
 
-Hack N Slash is a cooperative tactical dungeon crawler for 1 or 2 players. You control heroes fighting through a dungeon room by room, growing stronger until you face a final boss. You win or lose together.
+HackNSlash is a cooperative tactical dungeon crawler for 1 or 2 players. You control heroes fighting through a dungeon room by room, growing stronger until you face a final boss. You win or lose together.
 
 ---
 

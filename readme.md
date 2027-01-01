@@ -1,4 +1,6 @@
-Hack N Slash
+# HackNSlash
+
+Création, autoédition et adaptation sur Board Game Arena par David Saban. © 2027 David Saban.
 
 ## Rules / Regles
 
@@ -7,7 +9,7 @@ Hack N Slash
 
 ## Pitch
 
-Hack N Slash est un dungeon crawler tactique physique en pixel art.
+HackNSlash est un dungeon crawler tactique physique en pixel art.
 Le jeu combine un plateau central tres lisible, des salles generees aleatoirement, des monstres geres via cartes laterales, et une forte pression temporelle.
 
 L'intention est de proposer une experience tactique rapide a lire, facile a manipuler physiquement, et suffisamment dense pour recompenser l'optimisation de chaque tour.

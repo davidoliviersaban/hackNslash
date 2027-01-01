@@ -1,17 +1,17 @@
 <?php
 /**
  * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
- * HackNSlash implementation: David Saban
+ * HackNSlash game design and BGA implementation © 2027 David Saban
  *
  * This code is prepared for the BGA Studio platform.
  */
 
 $gameinfos = [
     'game_name' => 'HackNSlash',
-    'publisher' => 'Self-published',
+    'publisher' => 'David Saban (Self-published)',
     'publisher_website' => '',
-    'publisher_bgg_id' => 999999,
-    'bgg_id' => 999999,
+    'publisher_bgg_id' => 4,
+    // Add bgg_id when HackNSlash has a verified BoardGameGeek listing.
 
     'players' => [1, 2],
     'player_colors' => ['ff0000', '008000', '0000ff', 'ffa500'],
@@ -26,7 +26,7 @@ $gameinfos = [
     'medium_additional_time' => 40,
     'slow_additional_time' => 50,
 
-    'tie_breaker_description' => totranslate('The player with the most victory points wins'),
+    'tie_breaker_description' => '',
 
     'losers_not_ranked' => false,
     'solo_mode_ranked' => true,
