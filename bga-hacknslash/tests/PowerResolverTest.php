@@ -1320,6 +1320,65 @@ final class PowerResolverTest extends TestCase
         $this->assertSame(1, $result['state']['entities'][31]['health']);
     }
 
+    public function testJumpPushCrossesPitWithoutDamage(): void
+    {
+        $state = $this->state;
+        $state['entities'] = [10 => $state['entities'][10], 20 => $state['entities'][20]];
+        $state['tiles'][3]['type'] = 'hole';
+        $state['tiles'][10] = ['id' => 10, 'x' => 3, 'y' => 0, 'type' => 'floor'];
+        $result = HNS_PowerResolver::resolve('jump_chebyshev_d1to2_push1', 10, ['target_tile_id' => 2], $state, $this->powers);
+        $this->assertSame(10, $result['state']['entities'][20]['tile_id']);
+        $this->assertSame($state['entities'][20]['health'], $result['state']['entities'][20]['health']);
+    }
+
+    public function testOnlyEvilEyeCanLandOnPits(): void
+    {
+        $state = $this->state;
+        $state['tiles'][3]['type'] = 'hole';
+        $state['entities'] = [10 => $state['entities'][10], 20 => $state['entities'][20]];
+        $state['entities'][20]['type_arg'] = 3;
+        $state['entities'][20]['health'] = 10;
+        $powers = $this->powers;
+        $powers['push_ortho_3tiles']['push_distance'] = 1;
+        $result = HNS_PowerResolver::resolve('push_ortho_3tiles', 10, ['target_entity_id' => 20], $state, $powers);
+        $this->assertSame(3, $result['state']['entities'][20]['tile_id']);
+        $this->assertSame(10, $result['state']['entities'][20]['health']);
+        foreach ([1, 2, 3, 4, 5, 6, 7] as $type) {
+            $this->assertSame($type === 3, HNS_BoardRules::canTraverseTerrain(
+                ['type' => 'hole'], ['type' => 'monster', 'type_arg' => $type]
+            ));
+        }
+        $this->assertFalse(HNS_BoardRules::canTraverseTerrain(['type' => 'wall'], ['type' => 'monster', 'type_arg' => 3]));
+    }
+
+    public function testPushCrossesPitsAndAppliesFallDamageOnlyWhenBlocked(): void
+    {
+        foreach ([
+            [1, 1, 'floor', 4, 10],
+            [3, 1, 'floor', 5, 10],
+            [1, 2, 'floor', 5, 10],
+            [1, 1, 'wall', 2, 8],
+            [1, 2, 'wall', 2, 7],
+            [3, 1, 'wall', 2, 7],
+        ] as [$distance, $holes, $landing, $expectedTile, $health]) {
+            $state = $this->state;
+            $state['tiles'] = [];
+            for ($x = 0; $x < 7; $x++) {
+                $state['tiles'][$x + 1] = ['id' => $x + 1, 'x' => $x, 'y' => 0,
+                    'type' => $x >= 2 && $x < 2 + $holes ? 'hole' : ($x === 2 + $holes ? $landing : 'floor')];
+            }
+            $state['entities'] = [10 => $state['entities'][10], 20 => $state['entities'][20]];
+            $state['entities'][10]['tile_id'] = 1;
+            $state['entities'][20]['tile_id'] = 2;
+            $state['entities'][20]['health'] = 10;
+            $powers = $this->powers;
+            $powers['push_ortho_3tiles']['push_distance'] = $distance;
+            $result = HNS_PowerResolver::resolve('push_ortho_3tiles', 10, ['target_entity_id' => 20], $state, $powers);
+            $this->assertSame($expectedTile, $result['state']['entities'][20]['tile_id']);
+            $this->assertSame($health, $result['state']['entities'][20]['health']);
+        }
+    }
+
     public function testPushPushesOrthogonalTargetWithoutDamage(): void
     {
         $state = $this->state;
