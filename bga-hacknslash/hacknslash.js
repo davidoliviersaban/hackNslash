@@ -1174,7 +1174,7 @@ define([
         html += '<span class="hns_status_free_move" title="' + _('Free move') + '">&rarr;</span>';
       }
       if (parseInt(player.free_action_available || 0, 10) === 1) {
-        html += '<span class="hns_status_free_action" title="' + _('Free action') + '">&#9889;</span>';
+        html += '<span class="hns_status_free_action" title="' + _('Free action') + '"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6 0 1 6h3l-1 4 5-6H5z"/></svg></span>';
       }
       if (html) {
         dojo.place('<span class="hns_hero_status" aria-label="' + actionPoints + ' ' + _('AP') + '">' + html + '</span>', node);
@@ -1191,9 +1191,11 @@ define([
       var isPlayer = !!(this.gamedatas.players || {})[this.player_id];
       if (isPlayer && state.name === 'playerTurn') {
         if (!this.isCurrentPlayerActive()) {
-          html = '<span>' + _('Your turn is over. Waiting for your partner.') + '</span>';
+          html = '<span class="hns_turn_prompt_title">' + _('Your turn is over') + '</span>'
+            + '<span class="hns_turn_prompt_hint">' + _('Waiting for your partner.') + '</span>';
         } else if (!this.isLocalMainActionAvailable() && !this.isLocalFreeMoveAvailable()) {
-          html = '<span>' + _('No AP left. You can still take a free action.') + '</span>'
+          html = '<span class="hns_turn_prompt_title">' + _('No AP left') + '</span>'
+            + '<span class="hns_turn_prompt_hint">' + _('A free action is still possible.') + '</span>'
             + '<button type="button" id="hns_turn_prompt_end" class="hns_turn_prompt_end">' + _('End my turn') + '</button>';
         }
       }
