@@ -200,17 +200,16 @@ trait HNS_Setup
         $anchorX = (int) $entry['x'];
         $anchorY = (int) $entry['y'] === 0 ? 1 : $maxY - 1;
 
-        $coords = $playerCount <= 1
-            ? [[$anchorX, $anchorY]]
-            : [[$anchorX - 1, $anchorY], [$anchorX + 1, $anchorY]];
-
+        $heroCells = [[$anchorX - 1, $anchorY], [$anchorX + 1, $anchorY]];
+        $candidates = $playerCount <= 1 ? [[$anchorX, $anchorY], ...$heroCells] : $heroCells;
         $tileIds = [];
-        foreach ($coords as [$x, $y]) {
+        foreach ($candidates as [$x, $y]) {
             $tileId = $this->walkableTileIdForCoords($x, $y, $level);
             if ($tileId !== null) {
                 $tileIds[] = $tileId;
             }
         }
+        $tileIds = array_slice($tileIds, 0, max(1, $playerCount));
 
         if ($tileIds === []) {
             $tileIds[] = $this->walkableTileIdForCoords($anchorX, $anchorY, $level) ?? (int) $this->getUniqueValueFromDB("SELECT tile_id FROM tile WHERE tile_type = 'entry' AND tile_level = $level ORDER BY tile_id LIMIT 1");

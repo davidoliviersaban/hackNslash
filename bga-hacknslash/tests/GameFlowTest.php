@@ -281,7 +281,7 @@ final class GameFlowTest extends TestCase
 
     public function testTheStandardDungeonBuildsEveryLevelFromItsPreDrawnRoom(): void
     {
-        $this->assertSame(['1,2', '5,2'], $this->pillarCells());
+        $this->assertSame(['1,2', '3,5', '5,2'], $this->pillarCells());
         $this->assertSame(['2,5', '4,5'], $this->heroCells());
         $this->assertMatchesRegularExpression('/^s[123][ab]$/', $this->game->datas()['room_name']);
 
@@ -297,11 +297,25 @@ final class GameFlowTest extends TestCase
         $this->assertSame($levelStarted['room_name'], $this->game->datas()['room_name']);
     }
 
+    public function testASoloHeroStartsInFrontOfTheEntryDoor(): void
+    {
+        $this->game = GameHarness::start([self::P1], [100 => HNS_SCENARIO_BOSS_FIGHT]);
+
+        $this->assertSame(['4,7'], $this->heroCells());
+    }
+
+    public function testASoloHeroFallsBackToTheFirstHeroCellWhenTheDoorCellIsBlocked(): void
+    {
+        $this->game = GameHarness::start([self::P1]);
+
+        $this->assertSame(['2,5'], $this->heroCells());
+    }
+
     public function testTheRandomDungeonKeepsGeneratingItsRooms(): void
     {
         $this->game = GameHarness::start([self::P1, self::P2], [102 => HNS_DUNGEON_RANDOM]);
 
-        $this->assertNotSame(['1,2', '5,2'], $this->pillarCells());
+        $this->assertNotSame(['1,2', '3,5', '5,2'], $this->pillarCells());
         $this->assertNull($this->game->datas()['room_name']);
     }
 
