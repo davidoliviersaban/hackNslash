@@ -263,10 +263,11 @@ final class StructureTest extends TestCase
 
     public function testBgaImageFolderShipsOnlyWebpGameAssets(): void
     {
-        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::path('img'), FilesystemIterator::SKIP_DOTS));
+        exec('git -C ' . escapeshellarg(self::path('img')) . ' ls-files --cached --others --exclude-standard', $files, $exitCode);
+        $this->assertSame(0, $exitCode, 'git lists the files a deploy ships; gitignored local files such as .DS_Store never reach BGA');
+        $this->assertNotEmpty($files);
 
-        foreach ($files as $file) {
-            $relative = substr($file->getPathname(), strlen(self::path('img/')));
+        foreach ($files as $relative) {
             if ($relative === 'README.md') {
                 continue;
             }
