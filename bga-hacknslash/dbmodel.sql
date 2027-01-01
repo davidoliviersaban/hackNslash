@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS `player_power` (
 
 CREATE TABLE IF NOT EXISTS `free_chain` (
     `chain_id` INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `player_id` INT(10) UNSIGNED NOT NULL,
     `active_event_chain` TEXT NOT NULL,
     `used_action_keys` TEXT NOT NULL,
     `passed_player_ids` TEXT NOT NULL,

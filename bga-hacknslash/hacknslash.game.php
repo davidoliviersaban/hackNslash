@@ -126,7 +126,7 @@ class Hacknslash extends \Bga\GameFramework\Table
             'bonus_cards' => $this->bonus_cards,
             'bosses' => $this->bosses ?? [],
             'player_powers' => $this->getPlayerPowers(),
-            'free_action_events' => $this->getFreeActionEventTypes(),
+            'free_action_events' => $this->getFreeActionEventTypes((int) $currentPlayerId),
             'level_monster_abilities' => $this->getLevelMonsterAbilities(),
             'reward_offer' => $this->getCurrentRewardOfferForPlayer((int) $currentPlayerId),
             'reward_upgrades' => $this->getCurrentRewardUpgradesForPlayer((int) $currentPlayerId),
@@ -159,7 +159,7 @@ class Hacknslash extends \Bga\GameFramework\Table
             'free_move_available' => $this->isActivePlayerFreeMoveAvailable(),
             'main_action_available' => $this->isActivePlayerMainActionAvailable(),
             'free_action_available' => $this->isActivePlayerFreeActionAvailable() ? 1 : 0,
-            'free_action_events' => $this->getFreeActionEventTypes(),
+            'free_action_events' => $this->getFreeActionEventTypes($this->currentPlayerIdOrFirstPlayerId()),
         ];
     }
 
@@ -328,7 +328,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->persistPlayerActionFlags($state['players'][$playerId]);
         $this->persistEngineState($state);
         $this->syncPlayerPositionFromTile($playerId, $tileId);
-        $this->startFreeActionChain([['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVE, 'source_entity_id' => $entityId, 'target_tile_id' => $tileId]]);
+        $this->startFreeActionChain($playerId, [['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVE, 'source_entity_id' => $entityId, 'target_tile_id' => $tileId]]);
 
         $this->notifyAllPlayers('heroMoved', clienttranslate('${player_name} moves'), [
             'entity_id' => $entityId,
@@ -339,7 +339,7 @@ class Hacknslash extends \Bga\GameFramework\Table
             'free_move_available' => !empty($state['players'][$playerId]['free_move_available']) ? 1 : 0,
             'main_action_available' => !empty($state['players'][$playerId]['main_action_available']) ? 1 : 0,
             'free_action_available' => $this->isPlayerFreeActionAvailable($playerId) ? 1 : 0,
-            'free_action_events' => $this->getFreeActionEventTypes(),
+            'free_action_events' => $this->getFreeActionEventTypes($playerId),
         ]);
 
         $this->nextStateAfterHeroAction($playerId);
@@ -414,11 +414,11 @@ class Hacknslash extends \Bga\GameFramework\Table
     private function handleActionConsumption(int $playerId, string $powerKey, bool $isFree, int $cooldown, int $playsRemaining, array $events): void
     {
         if ($isFree) {
-            $this->consumeFreePower($powerKey, $events, $cooldown, $playsRemaining);
+            $this->consumeFreePower($playerId, $powerKey, $events, $cooldown, $playsRemaining);
             $this->DbQuery("UPDATE player SET player_free_move_available = 0 WHERE player_id = $playerId");
         } else {
             $this->consumeActivePlayerMainActionPoint($playerId);
-            $this->startFreeActionChain($events);
+            $this->startFreeActionChain($playerId, $events);
         }
     }
 
@@ -492,22 +492,22 @@ class Hacknslash extends \Bga\GameFramework\Table
             return false;
         }
 
-        $chain = $this->loadFreeActionChain();
+        $chain = $this->loadFreeActionChain($playerId);
         $engine = new HNS_FreeActionEngine($chain['active_event_chain'], $chain['used_action_keys']);
         return $engine->canUseFreeAction($powerKey, $freeTriggers, $cooldown, $playsRemaining);
     }
 
     /** @param array<int, array<string, mixed>> $events */
-    private function consumeFreePower(string $powerKey, array $events, int $cooldown, int $playsRemaining = 0): void
+    private function consumeFreePower(int $playerId, string $powerKey, array $events, int $cooldown, int $playsRemaining = 0): void
     {
-        $chain = $this->loadFreeActionChain();
+        $chain = $this->loadFreeActionChain($playerId);
         if ($playsRemaining > 0) {
-            $this->saveFreeActionChain($events, []);
+            $this->saveFreeActionChain($playerId, $events, []);
             return;
         }
 
         if ($this->isReinforceChainForPower($powerKey, $chain['active_event_chain'])) {
-            $this->saveFreeActionChain($events, []);
+            $this->saveFreeActionChain($playerId, $events, []);
             return;
         }
 
@@ -515,13 +515,13 @@ class Hacknslash extends \Bga\GameFramework\Table
         // currentCooldown is passed as 0 because canUseFreeAction was already
         // validated upstream with the real cooldown + playsRemaining bypass.
         $result = $engine->useFreeAction($powerKey, $this->bonus_cards[$powerKey]['free_triggers'] ?? [], 0, $cooldown, $events, $playsRemaining);
-        $this->saveFreeActionChain($result['active_event_chain'], $result['used_action_keys']);
+        $this->saveFreeActionChain($playerId, $result['active_event_chain'], $result['used_action_keys']);
     }
 
     /** @param array<int, array<string, mixed>> $events */
-    private function startFreeActionChain(array $events): void
+    private function startFreeActionChain(int $playerId, array $events): void
     {
-        $this->saveFreeActionChain($events, []);
+        $this->saveFreeActionChain($playerId, $events, []);
     }
 
     private function isReinforcedFreePower(string $powerKey, int $cooldown, int $playerId, int $playsRemaining = 0): bool
@@ -530,7 +530,7 @@ class Hacknslash extends \Bga\GameFramework\Table
             return false;
         }
 
-        return $this->hasReinforceEventForPlayer($this->loadFreeActionChain()['active_event_chain'], $playerId);
+        return $this->hasReinforceEventForPlayer($this->loadFreeActionChain($playerId)['active_event_chain'], $playerId);
     }
 
     /** @param array<int, array<string, mixed>> $events */
@@ -597,9 +597,9 @@ class Hacknslash extends \Bga\GameFramework\Table
     /**
      * @return array{active_event_chain: array<int, array<string, mixed>>, used_action_keys: array<int, string>}
      */
-    protected function loadFreeActionChain(): array
+    protected function loadFreeActionChain(int $playerId): array
     {
-        $row = $this->getObjectFromDB('SELECT active_event_chain, used_action_keys FROM free_chain ORDER BY chain_id DESC LIMIT 1');
+        $row = $this->getObjectFromDB("SELECT active_event_chain, used_action_keys FROM free_chain WHERE player_id = $playerId ORDER BY chain_id DESC LIMIT 1");
         if (!$row) {
             return ['active_event_chain' => [], 'used_action_keys' => []];
         }
@@ -617,17 +617,48 @@ class Hacknslash extends \Bga\GameFramework\Table
      * @param array<int, array<string, mixed>> $events
      * @param array<int, string> $usedActionKeys
      */
-    protected function saveFreeActionChain(array $events, array $usedActionKeys): void
+    protected function saveFreeActionChain(int $playerId, array $events, array $usedActionKeys): void
+    {
+        $ownEvents = [];
+        foreach ($events as $event) {
+            $partnerId = $this->reinforcedPartnerId($event, $playerId);
+            if ($partnerId === null) {
+                $ownEvents[] = $event;
+                continue;
+            }
+            $partnerChain = $this->loadFreeActionChain($partnerId);
+            $this->writeFreeActionChain($partnerId, [...$partnerChain['active_event_chain'], $event], $partnerChain['used_action_keys']);
+        }
+        $this->writeFreeActionChain($playerId, $ownEvents, $usedActionKeys);
+    }
+
+    /** @param array<string, mixed> $event */
+    private function reinforcedPartnerId(array $event, int $playerId): ?int
+    {
+        if (($event['type'] ?? null) !== HNS_FreeActionEngine::EVENT_REINFORCE_NEXT_CARD) {
+            return null;
+        }
+        $targetEntityId = (int) ($event['target_entity_id'] ?? 0);
+        $ownerId = (int) $this->getUniqueValueFromDB("SELECT entity_owner FROM entity WHERE entity_id = $targetEntityId AND entity_type = 'hero'");
+
+        return $ownerId > 0 && $ownerId !== $playerId ? $ownerId : null;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $events
+     * @param array<int, string> $usedActionKeys
+     */
+    private function writeFreeActionChain(int $playerId, array $events, array $usedActionKeys): void
     {
         $eventsJson = $this->hns_sql_escape((string) json_encode(array_values($events)));
         $usedJson = $this->hns_sql_escape((string) json_encode(array_values($usedActionKeys)));
-        $this->DbQuery('DELETE FROM free_chain');
-        $this->DbQuery("INSERT INTO free_chain (active_event_chain, used_action_keys, passed_player_ids) VALUES ('$eventsJson', '$usedJson', '[]')");
+        $this->DbQuery("DELETE FROM free_chain WHERE player_id = $playerId");
+        $this->DbQuery("INSERT INTO free_chain (player_id, active_event_chain, used_action_keys, passed_player_ids) VALUES ($playerId, '$eventsJson', '$usedJson', '[]')");
     }
 
-    protected function clearFreeActionChain(): void
+    protected function clearFreeActionChain(?int $playerId = null): void
     {
-        $this->DbQuery('DELETE FROM free_chain');
+        $this->DbQuery($playerId === null ? 'DELETE FROM free_chain' : "DELETE FROM free_chain WHERE player_id = $playerId");
     }
 
     private function shouldEndActivePlayerTurn(int $playerId): bool
@@ -852,9 +883,9 @@ class Hacknslash extends \Bga\GameFramework\Table
     }
 
     /** @return list<string> */
-    private function getFreeActionEventTypes(): array
+    private function getFreeActionEventTypes(int $playerId): array
     {
-        $chain = $this->loadFreeActionChain();
+        $chain = $this->loadFreeActionChain($playerId);
         $types = [];
         foreach ($chain['active_event_chain'] as $event) {
             if (isset($event['type']) && is_string($event['type'])) {
@@ -877,7 +908,7 @@ class Hacknslash extends \Bga\GameFramework\Table
             'power_key' => $powerKey,
             'power_cooldown' => $cooldown,
             'power_plays_remaining' => $playsRemaining,
-            'free_action_events' => $this->getFreeActionEventTypes(),
+            'free_action_events' => $this->getFreeActionEventTypes($playerId),
         ]);
     }
 
@@ -963,7 +994,7 @@ class Hacknslash extends \Bga\GameFramework\Table
 
     private function endTurnFor(int $playerId): void
     {
-        $this->clearFreeActionChain();
+        $this->clearFreeActionChain($playerId);
         $shadow = $this->shadowState();
         if ($shadow !== null) {
             $shadow['passed'][$playerId] = true;
@@ -1054,7 +1085,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $playerId = (int) $this->getCurrentPlayerId();
         $this->DbQuery("UPDATE player SET player_free_move_available = 0 WHERE player_id = $playerId");
         if ($this->isPlayerTurnSpent($playerId)) {
-            $this->clearFreeActionChain();
+            $this->clearFreeActionChain($playerId);
         }
         $this->nextStateAfterOptionalActionSkip($playerId);
     }

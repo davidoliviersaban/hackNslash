@@ -35,7 +35,7 @@ final class DbModelTest extends TestCase
     public function testFreeChainTableStoresActiveEventChain(): void
     {
         $this->assertStringContainsString('CREATE TABLE IF NOT EXISTS `free_chain`', $this->sql);
-        $this->assertStringContainsString('`active_event_chain` TEXT NOT NULL', $this->sql);
+        $this->assertStringContainsString("`player_id` INT(10) UNSIGNED NOT NULL,\n    `active_event_chain` TEXT NOT NULL", $this->sql);
         $this->assertStringContainsString('`used_action_keys` TEXT NOT NULL', $this->sql);
         $this->assertStringContainsString('`passed_player_ids` TEXT NOT NULL', $this->sql);
     }

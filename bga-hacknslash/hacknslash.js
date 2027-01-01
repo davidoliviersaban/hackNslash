@@ -2588,7 +2588,7 @@ define([
         player.main_action_available = parseInt(args.main_action_available || 0, 10);
       }
 
-      if (typeof args.free_action_events !== 'undefined') {
+      if (typeof args.free_action_events !== 'undefined' && String(args.player_id) === String(this.player_id)) {
         this.gamedatas.free_action_events = args.free_action_events || [];
         this.updateAllEntityEffects();
       }
