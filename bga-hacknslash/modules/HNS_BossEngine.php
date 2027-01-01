@@ -122,7 +122,8 @@ final class HNS_BossEngine
                 if (!self::hasEventSince($events, $eventCountBeforeCharge, 'monsterCharge')) {
                     $targetHeroId = HNS_Pathfinding::closestHeroId($bossEntityId, $state);
                     if ($targetHeroId !== null) {
-                        $state = self::moveToward($bossEntityId, $targetHeroId, $state, $phaseMaterial, $events);
+                        $chargeMove = ['move' => $phaseMaterial['move'] ?? 0, 'move_metric' => $action['range_metric'] ?? 'orthogonal'];
+                        $state = self::moveToward($bossEntityId, $targetHeroId, $state, $chargeMove, $events);
                     }
                 }
             }

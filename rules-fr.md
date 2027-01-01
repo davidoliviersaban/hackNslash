@@ -234,7 +234,7 @@ Un devastateur de zone. Avance d'un pas, puis frappe le sol autour de lui.
 | Phase | PV  | Comportement                                                                                                                                 |
 | :---: | :-: | -------------------------------------------------------------------------------------------------------------------------------------------- |
 |   1   | 10  | Se deplace de 1 (diagonales OK), puis inflige 2 degats a tout le monde dans un rayon de 1 case (les 8 cases environnantes + sa propre case). |
-|   2   | 10  | **Pre-action** : charge le heros le plus proche (1 degat, poussee). Puis attaque de zone.                                                    |
+|   2   | 10  | **Pre-action** : charge le heros le plus proche, en orthogonal uniquement (1 degat, poussee ; sans heros adjacent, avance de 1 case en orthogonal). Puis attaque de zone.                                                    |
 |   3   | 10  | **Pre-actions** : accorde un bouclier + charge. Puis attaque de zone.                                                                        |
 
 ### Regles du Boss
