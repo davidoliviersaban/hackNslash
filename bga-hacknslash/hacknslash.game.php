@@ -98,6 +98,7 @@ class Hacknslash extends \Bga\GameFramework\Table
 
         if ((int) ($options[103] ?? 1) === 2) {
             $this->saveShadow(['points'=>0, 'total'=>0, 'used'=>[], 'passed'=>[]]);
+            $this->initShadowStats();
         }
         $this->setupStaticCards();
         $this->setupInitialBoard($startLevel);
@@ -678,7 +679,7 @@ class Hacknslash extends \Bga\GameFramework\Table
     private function nextStateAfterHeroAction(int $playerId): void
     {
         if ($this->shouldEndActivePlayerTurn($playerId)) {
-            $this->safeIncPlayerStat(1, 'turns_played', $playerId);
+            $this->safeIncStat(1, 'turns_played', $playerId);
             $this->gamestate->setPlayerNonMultiactive($playerId, 'roundEnd');
             return;
         }
@@ -756,7 +757,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->recordFinalCombo('win');
         foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
             $this->bga->playerScore->set((int) $player['id'], 1);
-            $this->safeIncPlayerStat(1, 'victories', (int) $player['id']);
+            $this->safeIncStat(1, 'victories', (int) $player['id']);
         }
     }
 
@@ -991,7 +992,7 @@ class Hacknslash extends \Bga\GameFramework\Table
     {
         $this->checkAction('actEndTurn');
         $playerId = (int) $this->getCurrentPlayerId();
-        $this->safeIncPlayerStat(1, 'turns_played', $playerId);
+        $this->safeIncStat(1, 'turns_played', $playerId);
         $this->endTurnFor($playerId);
     }
 
@@ -1042,7 +1043,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         }
 
         $this->removePowerFromDeck($chosenPowerKey);
-        $this->safeIncPlayerStat(1, 'powers_taken', $playerId);
+        $this->safeIncStat(1, 'powers_taken', $playerId);
         $this->recordPowerHistory($playerId, $chosenPowerKey, 'taken');
 
         $this->removePowerFromRewardOffers($chosenPowerKey);
@@ -1064,6 +1065,8 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->checkAction('actSkipReward');
         $shadow = $this->shadowState();
         if (($shadow['points'] ?? 0) > 0) {
+            $this->safeIncStat(1, 'purifications');
+            $this->safeIncStat(min(2, $shadow['points']), 'shadow_purified');
             $shadow['points'] = max(0, $shadow['points'] - 2);
             $this->saveShadow($shadow, clienttranslate('Purification - Shadow ${points}/4'), ['points'=>$shadow['points']]);
         }

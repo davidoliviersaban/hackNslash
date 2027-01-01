@@ -8,6 +8,7 @@ final class ShadowTest extends TestCase
     {
         $g = GameHarness::start()->actingAs(1001);
         self::assertNull($g->datas()['shadow']);
+        self::assertArrayNotHasKey('table', $g->stats);
         $this->expectException(BgaUserException::class);
         $g->actFrenzy();
     }
@@ -31,6 +32,10 @@ final class ShadowTest extends TestCase
         $g->actingAs(1002)->actFrenzy();
         self::assertSame(4,$g->datas()['shadow']['points']);
         self::assertSame('gameEnd',$g->stateName());
+        self::assertSame([
+            'shadow_gained'=>4, 'temptation_violence'=>1, 'temptation_impatience'=>1, 'temptation_frenzy'=>2,
+            'purifications'=>0, 'shadow_purified'=>0, 'shadow_final'=>4, 'shadow_defeat'=>1,
+        ], $g->stats['table']);
     }
 
     public function testFrenzyCannotBeRepeated(): void
@@ -56,6 +61,8 @@ final class ShadowTest extends TestCase
         self::assertSame(0,$shadow['points']);
         self::assertSame(2,$shadow['total']);
         self::assertSame([],$shadow['used']);
+        self::assertSame(1,$g->stats['table']['purifications']);
+        self::assertSame(2,$g->stats['table']['shadow_purified']);
     }
 
     public function testFourthShadowOverridesBossKill(): void

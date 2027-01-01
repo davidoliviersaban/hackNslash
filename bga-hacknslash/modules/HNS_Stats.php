@@ -9,7 +9,7 @@ trait HNS_Stats
     {
         foreach ($playerIds as $playerId) {
             foreach ($this->playerStatNames() as $statName) {
-                $this->safeInitPlayerStat($statName, (int) $playerId);
+                $this->safeInitStat($statName, (int) $playerId);
             }
         }
     }
@@ -61,10 +61,30 @@ trait HNS_Stats
         return array_keys($this->bonus_cards);
     }
 
-    private function safeInitPlayerStat(string $statName, int $playerId): void
+    private function initShadowStats(): void
+    {
+        foreach (self::SHADOW_TABLE_STATS as $statName) {
+            $this->safeInitStat($statName);
+        }
+    }
+
+    private const SHADOW_TABLE_STATS = [
+        'shadow_gained', 'temptation_violence', 'temptation_impatience', 'temptation_frenzy',
+        'purifications', 'shadow_purified', 'shadow_final', 'shadow_defeat',
+    ];
+
+    private function recordShadowOutcome(): void
+    {
+        $shadow = $this->shadowState();
+        if ($shadow !== null) {
+            $this->safeSetStat((int) $shadow['points'], 'shadow_final');
+        }
+    }
+
+    private function safeInitStat(string $statName, ?int $playerId = null): void
     {
         try {
-            $this->initStat('player', $statName, 0, $playerId);
+            $this->initStat($playerId === null ? 'table' : 'player', $statName, 0, $playerId);
         } catch (Throwable $e) {
             if (strpos($e->getMessage(), 'Unknown statistic id') === false) {
                 throw $e;
@@ -72,7 +92,7 @@ trait HNS_Stats
         }
     }
 
-    private function safeIncPlayerStat(int $value, string $statName, int $playerId): void
+    private function safeIncStat(int $value, string $statName, ?int $playerId = null): void
     {
         if ($value <= 0) {
             return;
@@ -87,7 +107,7 @@ trait HNS_Stats
         }
     }
 
-    private function safeSetPlayerStat(int $value, string $statName, int $playerId): void
+    private function safeSetStat(int $value, string $statName, ?int $playerId = null): void
     {
         try {
             $this->setStat($value, $statName, $playerId);
@@ -101,7 +121,7 @@ trait HNS_Stats
     /** @param array<int, array<string, mixed>> $events */
     private function recordHeroPowerStats(int $playerId, string $powerKey, array $events): void
     {
-        $this->safeIncPlayerStat(1, 'powers_played', $playerId);
+        $this->safeIncStat(1, 'powers_played', $playerId);
         $this->recordPowerHistory($playerId, $powerKey, 'played');
 
         foreach ($events as $event) {
@@ -132,7 +152,7 @@ trait HNS_Stats
     {
         $this->recordFinalCombo('loss');
         foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
-            $this->safeIncPlayerStat(1, 'defeats', (int) $player['id']);
+            $this->safeIncStat(1, 'defeats', (int) $player['id']);
         }
     }
 
@@ -152,6 +172,7 @@ trait HNS_Stats
         $playerCount = (int) $snapshot['player_count'];
 
         $this->DbQuery("INSERT INTO final_combo (scenario, difficulty, player_count, boss_key, outcome, combo_key, combo_json) VALUES ('$safeScenario', '$safeDifficulty', $playerCount, $bossKey, '$safeOutcome', '$safeComboKey', '$safeComboJson')");
+        $this->recordShadowOutcome();
         $this->recordWinStreak($snapshot['scenario'], $snapshot['difficulty'], $playerCount, $outcome);
         $this->recordContextualOutcomeStats($snapshot['scenario'], $snapshot['difficulty'], $playerCount, $outcome);
     }
@@ -206,8 +227,8 @@ trait HNS_Stats
         $this->DbQuery("REPLACE INTO win_streak (scenario, difficulty, player_count, current_streak, best_streak) VALUES ('$safeScenario', '$safeDifficulty', $playerCount, $current, $best)");
         foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
             $playerId = (int) $player['id'];
-            $this->safeSetPlayerStat($current, 'current_win_streak', $playerId);
-            $this->safeSetPlayerStat($best, 'best_win_streak', $playerId);
+            $this->safeSetStat($current, 'current_win_streak', $playerId);
+            $this->safeSetStat($best, 'best_win_streak', $playerId);
         }
     }
 
@@ -223,7 +244,7 @@ trait HNS_Stats
 
         foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
             foreach ($statNames as $statName) {
-                $this->safeIncPlayerStat(1, $statName, (int) $player['id']);
+                $this->safeIncStat(1, $statName, (int) $player['id']);
             }
         }
     }
@@ -237,7 +258,7 @@ trait HNS_Stats
 
         $this->DbQuery("INSERT INTO power_history (player_id, scenario, difficulty, power_key, event_type) VALUES ($playerId, '$safeScenario', '$safeDifficulty', '$safePowerKey', '$safeEventType')");
         if ($eventType !== 'taken' || in_array($powerKey, $this->takablePowerStatKeys(), true)) {
-            $this->safeIncPlayerStat(1, 'power_' . $eventType . '_' . $powerKey, $playerId);
+            $this->safeIncStat(1, 'power_' . $eventType . '_' . $powerKey, $playerId);
         }
     }
 
@@ -283,7 +304,7 @@ trait HNS_Stats
             return;
         }
 
-        $this->safeIncPlayerStat(max(0, (int) ($event['damage'] ?? 0)), 'damage_dealt', $sourcePlayerId);
+        $this->safeIncStat(max(0, (int) ($event['damage'] ?? 0)), 'damage_dealt', $sourcePlayerId);
     }
 
     /** @param array<string, mixed> $event */
@@ -294,7 +315,7 @@ trait HNS_Stats
             return;
         }
 
-        $this->safeIncPlayerStat(max(0, (int) ($event['damage'] ?? 0)), 'damage_taken', $targetPlayerId);
+        $this->safeIncStat(max(0, (int) ($event['damage'] ?? 0)), 'damage_taken', $targetPlayerId);
     }
 
     /** @param array<string, mixed> $event */
@@ -308,7 +329,7 @@ trait HNS_Stats
         foreach ($event['target_entity_ids'] as $targetEntityId) {
             $targetPlayerId = $this->heroOwnerForEntityId((int) $targetEntityId);
             if ($targetPlayerId !== null) {
-                $this->safeIncPlayerStat($damage, 'damage_taken', $targetPlayerId);
+                $this->safeIncStat($damage, 'damage_taken', $targetPlayerId);
             }
         }
     }
@@ -321,7 +342,7 @@ trait HNS_Stats
             return;
         }
 
-        $this->safeIncPlayerStat(1, 'monsters_killed', $sourcePlayerId);
+        $this->safeIncStat(1, 'monsters_killed', $sourcePlayerId);
     }
 
     private function heroOwnerForEntityId(int $entityId): ?int

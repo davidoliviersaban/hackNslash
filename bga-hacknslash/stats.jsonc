@@ -1,4 +1,14 @@
 {
+  "table": {
+    "shadow_gained": { "id": 124, "name": "Shadow points gained", "type": "int" },
+    "temptation_violence": { "id": 125, "name": "Violence temptations", "type": "int" },
+    "temptation_impatience": { "id": 126, "name": "Impatience temptations", "type": "int" },
+    "temptation_frenzy": { "id": 127, "name": "Frenzy temptations", "type": "int" },
+    "purifications": { "id": 128, "name": "Purifications", "type": "int" },
+    "shadow_purified": { "id": 129, "name": "Shadow points purified", "type": "int" },
+    "shadow_final": { "id": 130, "name": "Final Shadow", "type": "int" },
+    "shadow_defeat": { "id": 131, "name": "Lost to Shadow", "type": "int" }
+  },
   "player": {
     "powers_taken": { "id": 10, "name": "Powers taken", "type": "int" },
     "powers_played": { "id": 11, "name": "Powers played", "type": "int" },

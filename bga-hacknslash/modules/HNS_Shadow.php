@@ -45,8 +45,10 @@ trait HNS_Shadow
             $die = $this->shadowDie();
             $state['used'][$player][] = $key;
             $state['total']++;
+            $this->safeIncStat(1, 'temptation_' . $key);
             if ($die >= 6 - $state['points']) {
                 $state['points']++;
+                $this->safeIncStat(1, 'shadow_gained');
             }
             $this->saveShadow($state, clienttranslate('${player_name} - ${temptation} - D6 = ${die} - Shadow ${points}/4'), [
                 'player_name'=>$this->getPlayerNameById($player), 'player_id'=>$player,
@@ -67,6 +69,7 @@ trait HNS_Shadow
     private function shadowDefeat(): void
     {
         $this->notifyAllPlayers('gameLost', clienttranslate('The party reaches 4 Shadow and loses.'), []);
+        $this->safeSetStat(1, 'shadow_defeat');
         $this->recordCooperativeDefeat();
         $this->gamestate->nextState('gameEnd');
     }
