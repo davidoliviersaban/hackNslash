@@ -514,7 +514,7 @@ $bonus_cards = [
         'upgrades_to' => null,
     ],
     'reinforce_1' => [
-        'name' => clienttranslate('Renforcement'),
+        'name' => clienttranslate('Reinforce'),
         'rank' => 1,
         'effect' => 'reinforce',
         'range' => [0, 1],
@@ -524,7 +524,7 @@ $bonus_cards = [
         'upgrades_to' => 'reinforce_2',
     ],
     'reinforce_2' => [
-        'name' => clienttranslate('Renforcement'),
+        'name' => clienttranslate('Reinforce'),
         'rank' => 2,
         'effect' => 'reinforce',
         'range' => [0, 3],
@@ -534,7 +534,7 @@ $bonus_cards = [
         'upgrades_to' => 'reinforce_3',
     ],
     'reinforce_3' => [
-        'name' => clienttranslate('Renforcement'),
+        'name' => clienttranslate('Reinforce'),
         'rank' => 3,
         'effect' => 'reinforce',
         'range' => [0, 3],

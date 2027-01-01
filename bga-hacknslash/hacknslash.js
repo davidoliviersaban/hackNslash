@@ -567,6 +567,11 @@ define([
     });
   }
 
+  function effectIcon(cssClass, file, label) {
+    var text = escapeHtml(label);
+    return '<img class="' + cssClass + '" src="' + AssetManager.getUrl('tiles/markers/' + file) + '" alt="' + text + '" title="' + text + '" />';
+  }
+
   function setNodePosition(node, left, top) {
     dojo.style(node, { left: left + 'px', top: top + 'px' });
   }
@@ -1368,7 +1373,7 @@ define([
         var power = powers[i];
         var cooldown = parseInt(power.cooldown || 0, 10);
         var classes = (cooldown > 0 ? 'hns_cooldown ' : '') + (this.isPowerFree(power.power_key, playerId) ? 'hns_free ' : '');
-        html += '<div class="hns_hero_mini_power ' + classes + '" title="' + escapeHtml(this.getPowerInfo(power.power_key).name) + '"><img src="' + AssetManager.getPowerCardImage(power.power_key) + '" alt="" /></div>';
+        html += '<div class="hns_hero_mini_power ' + classes + '" title="' + escapeHtml(_(this.getPowerInfo(power.power_key).name)) + '"><img src="' + AssetManager.getPowerCardImage(power.power_key) + '" alt="" /></div>';
       }
       return html;
     },
@@ -1376,10 +1381,10 @@ define([
     renderMonsterEffectIcons: function (effects) {
       var html = '';
       if (effects.shield) {
-        html += '<img class="hns_effect_icon" src="' + AssetManager.getUrl('tiles/markers/shielded.webp') + '" alt="Shield" />';
+        html += effectIcon('hns_effect_icon', 'shielded.webp', _('Shield'));
       }
       if (effects.spiky) {
-        html += '<img class="hns_effect_icon" src="' + AssetManager.getUrl('tiles/markers/spiky.webp') + '" alt="Spiky" />';
+        html += effectIcon('hns_effect_icon', 'spiky.webp', _('Spiky'));
       }
       return html;
     },
@@ -1387,13 +1392,13 @@ define([
     renderEntityEffects: function (entity) {
       var effects = '';
       if (this.hasActiveShield(entity)) {
-        effects += '<img class="hns_entity_shield_icon" src="' + AssetManager.getUrl('tiles/markers/shielded.webp') + '" alt="Shield" title="Shield" />';
+        effects += effectIcon('hns_entity_shield_icon', 'shielded.webp', _('Shield'));
       }
       if (this.hasSpiky(entity)) {
-        effects += '<img class="hns_entity_spiky_icon" src="' + AssetManager.getUrl('tiles/markers/spiky.webp') + '" alt="Spiky" title="Spiky" />';
+        effects += effectIcon('hns_entity_spiky_icon', 'spiky.webp', _('Spiky'));
       }
       if (this.hasReinforceEffect(entity)) {
-        effects += '<img class="hns_entity_reinforce_icon" src="' + AssetManager.getUrl('tiles/markers/free-action.webp') + '" alt="Renforcement" title="Renforcement" />';
+        effects += effectIcon('hns_entity_reinforce_icon', 'free-action.webp', _('Reinforce'));
       }
       return effects;
     },
@@ -1403,10 +1408,10 @@ define([
       var hero = this.getHeroEntityForPlayer(player.id);
       var status = hero ? String(hero.status || '') : '';
       if (hero && GameRules.isHeroHeldBySlime(hero, this.gamedatas.tiles || {}, this.gamedatas.entities || {})) {
-        effects.push('<img class="hns_effect_icon" src="' + AssetManager.getUrl('tiles/markers/slimed.webp') + '" alt="Slimed" title="Slimed" />');
+        effects.push(effectIcon('hns_effect_icon', 'slimed.webp', _('Slimed')));
       }
       if (hero && this.hasReinforceEffect(hero)) {
-        effects.push('<img class="hns_effect_icon" src="' + AssetManager.getUrl('tiles/markers/free-action.webp') + '" alt="Renforcement" title="Renforcement" />');
+        effects.push(effectIcon('hns_effect_icon', 'free-action.webp', _('Reinforce')));
       }
       return effects.join('');
     },
@@ -2015,7 +2020,7 @@ define([
       var args = notif.args;
       this.gamedatas.shadow = args.shadow;
       if (args.die) {
-        this.pushEvent(escapeHtml(args.temptation) + ' \u00b7 D6 = ' + args.die + ' \u00b7 ' + _('Shadow') + ' ' + args.points + '/4');
+        this.pushEvent(escapeHtml(_(args.temptation)) + ' \u00b7 D6 = ' + args.die + ' \u00b7 ' + _('Shadow') + ' ' + args.points + '/4');
       }
       this.renderShadow();
     },

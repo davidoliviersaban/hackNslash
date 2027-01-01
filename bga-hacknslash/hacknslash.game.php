@@ -380,7 +380,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $currentCooldown = (int) $power['power_cooldown'];
         $playsRemaining = (int) ($power['power_plays_remaining'] ?? 0);
         if ($impatience && ($currentCooldown <= 0 || $playsRemaining > 0)) {
-            throw new BgaUserException(clienttranslate('Choisissez une carte en recharge.'));
+            throw new BgaUserException(clienttranslate('Choose a card on cooldown.'));
         }
         if (!$impatience && $currentCooldown > 0 && $playsRemaining <= 0) {
             throw new BgaUserException(clienttranslate('Card is on cooldown.'));
