@@ -6,11 +6,11 @@ define([
 ], function (dojo, declare) {
 
   // =========================================================================
-  //  SECTION 1 — Constants
+  //  SECTION 1 - Constants
   // =========================================================================
 
   var TILE_SIZE = 70;
-  // Wall strips and stairways are 118 × 36 pixels.
+  // Wall strips and stairways are 118 x 36 pixels.
   var BORDER_TILE_SIZE = Math.round(TILE_SIZE * 36 / 118);
   var ANIM_MOVE_MS = 520;
   var ANIM_SYNC_MS = 620;
@@ -25,7 +25,7 @@ define([
   var MONSTER_TYPES = ['monster', 'boss'];
 
   // =========================================================================
-  //  SECTION 2 — GameRules (pure logic, no DOM, no gamedatas dependency)
+  //  SECTION 2 - GameRules (pure logic, no DOM, no gamedatas dependency)
   // =========================================================================
 
   var GameRules = {
@@ -398,7 +398,7 @@ define([
   };
 
   // =========================================================================
-  //  SECTION 3 — AssetManager (URL resolution & asset maps)
+  //  SECTION 3 - AssetManager (URL resolution & asset maps)
   // =========================================================================
 
   var AssetManager = {
@@ -555,7 +555,7 @@ define([
   };
 
   // =========================================================================
-  //  SECTION 4 — Standalone utility functions
+  //  SECTION 4 - Standalone utility functions
   // =========================================================================
 
   function escapeHtml(value) {
@@ -619,7 +619,7 @@ define([
   }
 
   // =========================================================================
-  //  SECTION 5 — Templates
+  //  SECTION 5 - Templates
   // =========================================================================
 
   /* eslint-disable no-undef */
@@ -631,13 +631,13 @@ define([
   jstpl_hns_event = '<div class="hns_event hns_event_${type}">${message}</div>';
   /* eslint-enable no-undef */
 
-  // Test hook — exposes pure-logic objects for unit testing
+  // Test hook - exposes pure-logic objects for unit testing
   if (typeof window !== 'undefined' && window.__HNS_TEST__) {
     window._HNS = { GameRules: GameRules, MONSTER_TYPES: MONSTER_TYPES, SLIME_TYPE_ARG: SLIME_TYPE_ARG };
   }
 
   // =========================================================================
-  //  SECTION 6 — Main game class
+  //  SECTION 6 - Main game class
   // =========================================================================
 
   return declare('bgagame.hacknslash', ebg.core.gamegui, {
@@ -756,7 +756,7 @@ define([
         +       '<h3>' + _('Active hero') + '</h3>'
         +       '<div id="hns_active_hero" class="hns_hero_card"></div>'
         +     '</div>'
-        +     (this.gamedatas.shadow ? '<section id="hns_shadow" class="hns_panel" aria-label="Ombre"></section>' : '')
+        +     (this.gamedatas.shadow ? '<section id="hns_shadow" class="hns_panel" aria-label="' + _('Shadow') + '"></section>' : '')
         +     '<div id="hns_hand" class="whiteblock hns_panel">'
         +       '<div class="hns_hand_header">'
         +         '<h3>' + _('Hero cards') + '</h3>'
@@ -1144,8 +1144,9 @@ define([
 
     powerCardLabel: function (info) {
       var triggers = info.free_triggers || [];
-      var condition = triggers.length === 1 && triggers[0] === 'afterDash' ? _('Gratuit après Dash') : '';
-      return { name: condition ? info.name + ' — ' + condition : info.name, condition: condition };
+      var condition = triggers.length === 1 && triggers[0] === 'afterDash' ? _('Free after Dash') : '';
+      var name = _(info.name);
+      return { name: condition ? name + ' \u2014 ' + condition : name, condition: condition };
     },
 
     renderPowerCards: function () {
@@ -1225,7 +1226,7 @@ define([
           var img = dojo.query('img', node);
           if (img.length) {
             img[0].src = AssetManager.getPowerCardImage(power.power_key);
-            img[0].alt = info.name;
+            img[0].alt = label.name;
           }
           var cooldownOverlay = dojo.query('.hns_power_cooldown_overlay', node);
           if (cooldownOverlay.length) { cooldownOverlay[0].innerHTML = isPlayableCooldown ? cooldown : ''; }
@@ -1629,7 +1630,7 @@ define([
         var labels = [];
         if (this.shadowArmed.impatience) {
           if (!Number(power.cooldown) || Number(power.plays_remaining)) {
-            this.showMessage(_('Impatience exige une carte en recharge.'), 'error');
+            this.showMessage(_('Impatience requires a card on cooldown.'), 'error');
             return;
           }
           args.impatience = 1;
@@ -1637,16 +1638,16 @@ define([
         }
         if (this.shadowArmed.violence) {
           if (!(Number(this.getPowerInfo(power.power_key).damage) > 0)) {
-            this.showMessage(_('Violence exige une attaque.'), 'error');
+            this.showMessage(_('Violence requires an attack.'), 'error');
             return;
           }
           args.violence = 1;
-          labels.push(_('Violence · +1 dégât au premier ennemi touché'));
+          labels.push(_('Violence adds 1 damage to the first enemy hit.'));
         }
         if (labels.length === 2) {
-          labels.push(_('Deux jets successifs, risque recalculé après le premier'));
+          labels.push(_('Roll twice. The risk is recalculated after the first roll.'));
         }
-        this.confirmShadow(labels.join(' · '), send);
+        this.confirmShadow(labels.join(' \u00b7 '), send);
         return;
       }
       send();
@@ -1875,8 +1876,8 @@ define([
 
     shadowRisk: function () {
       var n = this.gamedatas.shadow.points;
-      if (n >= 4) { return _('Défaite par corruption'); }
-      return (n === 3 ? _('Défaite') : _('Ombre +1')) + ' · ' + (6 - n) + '+ / D6 · ' + Math.round((1 + n) * 100 / 6) + ' %';
+      if (n >= 4) { return _('Defeat by corruption'); }
+      return (n === 3 ? _('Defeat') : _('Shadow +1')) + ' \u00b7 ' + (6 - n) + '+ / D6 \u00b7 ' + Math.round((1 + n) * 100 / 6) + ' %';
     },
 
     renderShadow: function (stateName) {
@@ -1895,15 +1896,15 @@ define([
       for (var i = 0; i < 4; i++) {
         meter += '<i class="' + (i < n ? 'filled' : '') + '"></i>';
       }
-      var title = shadow.won ? (n ? _('Victoire avec ombre') : _('Victoire pure')) : _('Ombre');
+      var title = shadow.won ? (n ? _('Victory with Shadow') : _('Pure victory')) : _('Shadow');
       var html = '<div class="hns_shadow_title"><b>' + title + ' ' + n + '/4</b><span aria-hidden="true">' + meter + '</span></div>';
       html += '<div class="hns_shadow_risk" role="status">' + this.shadowRisk() + '</div>';
       if (!shadow.won && n < 4) {
         html += '<div class="hns_temptations">';
         var choices = [
-          ['violence', _('Violence'), _('+1 dégât')],
-          ['frenzy', _('Frénésie'), _('+1 PA')],
-          ['impatience', _('Impatience'), _('Ignorer CD')]
+          ['violence', _('Violence'), _('+1 damage')],
+          ['frenzy', _('Frenzy'), _('+1 AP')],
+          ['impatience', _('Impatience'), _('Ignore cooldown')]
         ];
         choices.forEach(function (item) {
           var key = item[0];
@@ -1912,16 +1913,16 @@ define([
           var armed = !!this.shadowArmed[key] && !disabled;
           html += '<button type="button" data-temptation="' + key + '"' + (disabled ? ' disabled' : '') +
             (key === 'frenzy' ? '' : ' aria-pressed="' + armed + '"') + '>' + item[1] +
-            '<span>' + (done ? _('✓ Utilisée') : armed ? _('Sélectionnée') : item[2]) + '</span></button>';
+            '<span>' + (done ? '\u2713 ' + _('Used') : armed ? _('Selected') : item[2]) + '</span></button>';
         }, this);
         html += '</div>';
-        var hint = this.shadowArmed.impatience ? _('Jouez une carte en recharge.') :
-          this.shadowArmed.violence ? _('Attaquez pour renforcer le premier ennemi touché.') : _('1 fois chacune par tour · 4 ombres = défaite');
+        var hint = this.shadowArmed.impatience ? _('Play a card on cooldown.') :
+          this.shadowArmed.violence ? _('Deal 1 extra damage to the first enemy hit.') : _('Once each per turn. At 4 Shadow, you lose.');
         html += '<div class="hns_shadow_hint">' + hint + '</div>';
       }
-      html += '<div class="hns_shadow_footer">' + (shadow.total ? _('Tentations') + ' · ' + shadow.total : _('✧ Sans tentation')) + '</div>';
+      html += '<div class="hns_shadow_footer">' + (shadow.total ? _('Temptations') + ' \u00b7 ' + shadow.total : '\u2727 ' + _('No Temptation')) + '</div>';
       if (!shadow.won && n > 0 && n < 4 && Number(this.gamedatas.level) < 7) {
-        html += '<div class="hns_shadow_hint">' + _('Prochaine salle') + ' · +' + n + ' ' + (n === 1 ? _('renfort') : _('renforts')) + '</div>';
+        html += '<div class="hns_shadow_hint">' + _('Next room') + ' \u00b7 +' + n + ' ' + (n === 1 ? _('reinforcement') : _('reinforcements')) + '</div>';
       }
       panel.innerHTML = html;
       panel.classList.toggle('danger', n >= 3);
@@ -1932,7 +1933,7 @@ define([
 
     shadowRewardLabel: function () {
       var shadow = this.gamedatas.shadow;
-      return shadow && shadow.points ? _('Purification') + ' · ' + shadow.points + ' → ' + Math.max(0, shadow.points - 2) : _('Skip');
+      return shadow && shadow.points ? _('Purification') + ' \u00b7 ' + shadow.points + ' \u2192 ' + Math.max(0, shadow.points - 2) : _('Skip');
     },
 
     onShadowClick: function (evt) {
@@ -1940,7 +1941,7 @@ define([
       if (!button || button.disabled) { return; }
       var key = button.getAttribute('data-temptation');
       if (key === 'frenzy') {
-        this.confirmShadow(_('Frénésie · +1 PA'), function () {
+        this.confirmShadow(_('Frenzy (+1 AP)'), function () {
           if (this.checkAction('actFrenzy', true)) { this.performGameAction('actFrenzy'); }
         }.bind(this));
         return;
@@ -1951,10 +1952,10 @@ define([
 
     confirmShadow: function (label, action) {
       var shadow = this.gamedatas.shadow;
-      var warning = shadow.total ? '' : ' ' + _('Le succès « Sans tentation » sera perdu.');
-      this.confirmationDialog(label + ' — ' + this.shadowRisk() + '.' + warning, function () {
+      var warning = shadow.total ? '' : ' ' + _('You will lose the "No Temptation" achievement.');
+      this.confirmationDialog(label + ' \u2014 ' + this.shadowRisk() + '.' + warning, function () {
         if (this.gamedatas.shadow.points !== shadow.points) {
-          this.showMessage(_('Le risque a changé. Confirmez à nouveau.'), 'info');
+          this.showMessage(_('The risk has changed. Please confirm again.'), 'info');
           return;
         }
         action();
@@ -1965,7 +1966,7 @@ define([
       var args = notif.args;
       this.gamedatas.shadow = args.shadow;
       if (args.die) {
-        this.pushEvent(escapeHtml(args.temptation) + ' · D6 = ' + args.die + ' · ' + _('Ombre') + ' ' + args.points + '/4');
+        this.pushEvent(escapeHtml(args.temptation) + ' \u00b7 D6 = ' + args.die + ' \u00b7 ' + _('Shadow') + ' ' + args.points + '/4');
       }
       this.renderShadow();
     },
@@ -2019,9 +2020,9 @@ define([
         return;
       }
       var points = this.gamedatas.shadow.points;
-      this.confirmationDialog(this.shadowRewardLabel() + ' · ' + _('Renoncer à votre carte ?'), function () {
+      this.confirmationDialog(this.shadowRewardLabel() + ' \u00b7 ' + _('Skip your card reward?'), function () {
         if (points === this.gamedatas.shadow.points) { skip(); }
-        else { this.showMessage(_('La jauge a changé. Vérifiez la récompense.'), 'info'); }
+        else { this.showMessage(_('Shadow has changed. Check the reward again.'), 'info'); }
       }.bind(this));
     },
     onSkipFreeMove: createSkipHandler('actSkipFreeMove'),
@@ -2884,7 +2885,7 @@ define([
         return {
           slug: bossKey,
           monsterKey: bossKey + '-' + phase,
-          label: boss.name || bossKey,
+          label: boss.name ? _(boss.name) : bossKey,
           image: AssetManager.getBossTileImage(bossKey)
         };
       }
@@ -2894,7 +2895,7 @@ define([
       return {
         slug: monsterKey,
         monsterKey: monsterKey,
-        label: monster.name || monsterKey,
+        label: monster.name ? _(monster.name) : monsterKey,
         image: AssetManager.getMonsterTileImage(monsterKey)
       };
     },

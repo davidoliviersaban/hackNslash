@@ -26,10 +26,10 @@
     "default": 1
   },
   "103": {
-    "name": "Extension · Ombre",
+    "name": "Shadow expansion",
     "values": {
-      "1": { "name": "Désactivée" },
-      "2": { "name": "Activée", "description": "Trois tentations par héros, une jauge commune. La quatrième ombre entraîne la défaite." }
+      "1": { "name": "Disabled" },
+      "2": { "name": "Enabled", "description": "Each hero has three temptations. The party shares a Shadow track and loses at 4 Shadow." }
     },
     "default": 1
   }

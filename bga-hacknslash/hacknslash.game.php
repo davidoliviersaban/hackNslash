@@ -750,8 +750,8 @@ class Hacknslash extends \Bga\GameFramework\Table
         $shadow = $this->shadowState();
         if ($shadow !== null) {
             $shadow['won'] = true;
-            $this->saveShadow($shadow, !$shadow['total'] ? clienttranslate('Victoire pure · Sans tentation') :
-                (!$shadow['points'] ? clienttranslate('Victoire pure') : clienttranslate('Victoire avec ombre')));
+            $this->saveShadow($shadow, !$shadow['total'] ? clienttranslate('Pure victory - No Temptation') :
+                (!$shadow['points'] ? clienttranslate('Pure victory') : clienttranslate('Victory with Shadow')));
         }
         $this->recordFinalCombo('win');
         foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
@@ -960,7 +960,7 @@ class Hacknslash extends \Bga\GameFramework\Table
             $shadow = $this->shadowState();
             foreach ($temptations as $key) {
                 if (!$this->canUseTemptation($shadow, $playerId, $key)) {
-                    throw new BgaUserException(clienttranslate('Tentation indisponible.'));
+                    throw new BgaUserException(clienttranslate('This temptation is unavailable.'));
                 }
             }
             if ($this->rollTemptations($playerId, $temptations)) {
@@ -1065,7 +1065,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $shadow = $this->shadowState();
         if (($shadow['points'] ?? 0) > 0) {
             $shadow['points'] = max(0, $shadow['points'] - 2);
-            $this->saveShadow($shadow, clienttranslate('Purification · Ombre ${points}/4'), ['points'=>$shadow['points']]);
+            $this->saveShadow($shadow, clienttranslate('Purification - Shadow ${points}/4'), ['points'=>$shadow['points']]);
         }
         $this->skipRewardFor((int) $this->getCurrentPlayerId());
     }

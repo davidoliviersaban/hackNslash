@@ -40,7 +40,7 @@ trait HNS_Shadow
         $state = $this->shadowState();
         foreach ($keys as $key) {
             if (!$this->canUseTemptation($state, $player, $key)) {
-                throw new BgaUserException(clienttranslate('Tentation indisponible.'));
+                throw new BgaUserException(clienttranslate('This temptation is unavailable.'));
             }
             $die = $this->shadowDie();
             $state['used'][$player][] = $key;
@@ -48,12 +48,12 @@ trait HNS_Shadow
             if ($die >= 6 - $state['points']) {
                 $state['points']++;
             }
-            $this->saveShadow($state, clienttranslate('${player_name} · ${temptation} · D6 = ${die} · Ombre ${points}/4'), [
+            $this->saveShadow($state, clienttranslate('${player_name} - ${temptation} - D6 = ${die} - Shadow ${points}/4'), [
                 'player_name'=>$this->getPlayerNameById($player), 'player_id'=>$player,
                 'temptation'=>match ($key) {
                     'violence'=>clienttranslate('Violence'),
                     'impatience'=>clienttranslate('Impatience'),
-                    'frenzy'=>clienttranslate('Frénésie'),
+                    'frenzy'=>clienttranslate('Frenzy'),
                 },
                 'i18n'=>['temptation'], 'die'=>$die, 'points'=>$state['points'],
             ]);
@@ -66,7 +66,7 @@ trait HNS_Shadow
 
     private function shadowDefeat(): void
     {
-        $this->notifyAllPlayers('gameLost', clienttranslate('Quatrième ombre, défaite collective.'), []);
+        $this->notifyAllPlayers('gameLost', clienttranslate('The party reaches 4 Shadow and loses.'), []);
         $this->recordCooperativeDefeat();
         $this->gamestate->nextState('gameEnd');
     }

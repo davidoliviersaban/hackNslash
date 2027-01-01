@@ -43,7 +43,7 @@ client.selectedPowerSlot = 1;
 client.playSelectedPower({target_entity_id: 27});
 assert.deepEqual(actions[1], ['actPlayCard', {target_entity_id: 27, card_id: 9, violence: 1, impatience: 1}]);
 client.gamedatas.shadow.points = 3;
-assert.match(client.shadowRisk(), /Défaite.*67 %/);
+assert.match(client.shadowRisk(), /Defeat.*67 %/);
 assert.match(client.shadowRewardLabel(), /3 → 1/);
 client.gamedatas.shadow.points = 4;
 client.renderShadow();

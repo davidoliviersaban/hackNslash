@@ -34,7 +34,7 @@ client.bgaPerformAction = async () => { client.showMessage('Server detail', 'err
 
 for (const rank of [1, 2, 3]) {
   const card = client.powerCardLabel({name: 'Projection', rank, free_triggers: ['afterDash']});
-  assert.equal(card.name, 'Projection — Gratuit après Dash');
-  assert.equal(card.condition, 'Gratuit après Dash');
+  assert.equal(card.name, 'Projection — Free after Dash');
+  assert.equal(card.condition, 'Free after Dash');
 }
 assert.equal(client.powerCardLabel({name: 'Jump', free_triggers: ['afterMove']}).condition, '');
