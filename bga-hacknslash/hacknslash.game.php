@@ -156,14 +156,27 @@ class Hacknslash extends \Bga\GameFramework\Table
         $active = array_flip($this->gamestate->getActivePlayerList());
         $players = array_intersect_key($this->getPlayersWithState(), $active);
 
+        $actionPointsByPlayer = [];
+        $freeMovAvailableByPlayer = [];
+        $mainActionAvailableByPlayer = [];
+        $freeActionAvailableByPlayer = [];
+        $freeActionEventsByPlayer = [];
+        foreach ($players as $playerId => $player) {
+            $actionPointsByPlayer[$playerId] = (int) $player['action_points'];
+            $freeMovAvailableByPlayer[$playerId] = (int) $player['free_move_available'];
+            $mainActionAvailableByPlayer[$playerId] = (int) $player['main_action_available'];
+            $freeActionAvailableByPlayer[$playerId] = $this->isPlayerFreeActionAvailable($playerId) ? 1 : 0;
+            $freeActionEventsByPlayer[$playerId] = $this->getFreeActionEventTypes($playerId);
+        }
+
         return [
             'action_players' => htmlspecialchars(implode(', ', array_column($players, 'name')), ENT_QUOTES, 'UTF-8'),
-            'action_points' => $this->getActivePlayerActionPoints(),
+            'action_points' => $actionPointsByPlayer,
             'selected_tile' => (int) $this->getGameStateValue('selected_tile'),
-            'free_move_available' => $this->isActivePlayerFreeMoveAvailable(),
-            'main_action_available' => $this->isActivePlayerMainActionAvailable(),
-            'free_action_available' => $this->isActivePlayerFreeActionAvailable() ? 1 : 0,
-            'free_action_events' => $this->getFreeActionEventTypes($this->currentPlayerIdOrFirstPlayerId()),
+            'free_move_available' => $freeMovAvailableByPlayer,
+            'main_action_available' => $mainActionAvailableByPlayer,
+            'free_action_available' => $freeActionAvailableByPlayer,
+            'free_action_events' => $freeActionEventsByPlayer,
         ];
     }
 
@@ -264,6 +277,11 @@ class Hacknslash extends \Bga\GameFramework\Table
     public function stLevelEndCheck(): void
     {
         $state = $this->loadEngineState();
+        if (HNS_RoundEngine::isGameLost($state)) {
+            $this->recordCooperativeDefeat();
+            $this->gamestate->nextState('gameEnd');
+            return;
+        }
         if (!HNS_GameEngine::isLevelCleared($state)) {
             $this->resetRoundFlags();
             $this->gamestate->setAllPlayersMultiactive();
@@ -429,6 +447,13 @@ class Hacknslash extends \Bga\GameFramework\Table
     /** @param array<int, array<string, mixed>> $events */
     private function transitionAfterCardPlay(int $playerId, int $powerId, string $powerKey, int $cooldown, int $newPlaysRemaining, array $events): void
     {
+        $state = $this->loadEngineState();
+        if (HNS_RoundEngine::isGameLost($state)) {
+            $this->recordCooperativeDefeat();
+            $this->gamestate->nextState('gameEnd');
+            return;
+        }
+
         $shouldEndTurn = $this->shouldEndActivePlayerTurn($playerId);
         $bossPhaseStarted = $this->hasBossPhaseStarted($events);
         $gameWon = $this->hasGameWon($events);
@@ -1146,12 +1171,19 @@ class Hacknslash extends \Bga\GameFramework\Table
     private function assertFreeMoveTarget(int $entityId, int $tileId): void
     {
         $from = $this->getObjectFromDB("SELECT t.tile_x x, t.tile_y y FROM entity e JOIN tile t ON t.tile_id = e.entity_tile_id WHERE e.entity_id = $entityId LIMIT 1");
-        $to = $this->getObjectFromDB("SELECT tile_x x, tile_y y, tile_type type FROM tile WHERE tile_id = $tileId LIMIT 1");
+        $to = $this->getObjectFromDB("SELECT tile_x x, tile_y y, tile_type type, tile_level level FROM tile WHERE tile_id = $tileId LIMIT 1");
 
         if (!$from || !$to || !HNS_BoardRules::isExactStep($from, $to, 1)) {
             throw new BgaUserException(clienttranslate('Free move is limited to one orthogonal step.'));
         }
         if (!HNS_BoardRules::isTileWalkable($to)) {
+            throw new BgaUserException(clienttranslate('Move target is not available.'));
+        }
+        if ((int) $to['level'] !== $this->getGameStateValue('current_level')) {
+            throw new BgaUserException(clienttranslate('Move target is not available.'));
+        }
+        $occupant = $this->getObjectFromDB("SELECT entity_id FROM entity WHERE entity_tile_id = $tileId AND entity_state = 'active' LIMIT 1");
+        if ($occupant && (int) $occupant['entity_id'] !== $entityId) {
             throw new BgaUserException(clienttranslate('Move target is not available.'));
         }
     }

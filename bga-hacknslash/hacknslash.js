@@ -2117,7 +2117,11 @@ define([
         if (this.isLocalFreeMoveAvailable(args)) {
           this.addActionButton('hns_skip_free_move_button', _('Skip free move'), 'onSkipFreeMove');
         }
-        if (parseInt(args.free_action_available || 0, 10) === 1 || args.free_action_available === true) {
+        var playerId = this.getActivePlayerId() || this.player_id;
+        var freeActionAvailable = args.free_action_available && args.free_action_available[playerId] !== undefined
+          ? parseInt(args.free_action_available[playerId], 10)
+          : parseInt(args.free_action_available || 0, 10);
+        if (freeActionAvailable === 1 || args.free_action_available === true) {
           this.addActionButton('hns_skip_free_action_button', _('Skip free action'), 'onSkipFreeMove');
         }
         if (this.isLocalMainActionAvailable(args)) {
@@ -3214,6 +3218,10 @@ define([
         return parseInt(player.free_move_available || 0, 10) === 1;
       }
       args = args || {};
+      var playerId = this.getActivePlayerId() || this.player_id;
+      if (args.free_move_available && typeof args.free_move_available === 'object' && args.free_move_available[playerId] !== undefined) {
+        return parseInt(args.free_move_available[playerId], 10) === 1;
+      }
       return parseInt(args.free_move_available || 0, 10) === 1 || args.free_move_available === true;
     },
 
@@ -3223,6 +3231,10 @@ define([
         return parseInt(player.main_action_available || 0, 10) === 1 || parseInt(player.action_points || 0, 10) > 0;
       }
       args = args || {};
+      var playerId = this.getActivePlayerId() || this.player_id;
+      if (args.main_action_available && typeof args.main_action_available === 'object' && args.main_action_available[playerId] !== undefined) {
+        return parseInt(args.main_action_available[playerId], 10) === 1;
+      }
       return parseInt(args.main_action_available || 0, 10) === 1 || args.main_action_available === true;
     },
 

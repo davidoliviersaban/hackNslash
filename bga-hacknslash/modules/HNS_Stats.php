@@ -42,8 +42,6 @@ trait HNS_Stats
             'solo_defeats',
             'duo_victories',
             'duo_defeats',
-            'current_win_streak',
-            'best_win_streak',
             ...array_map(static fn (string $powerKey): string => 'power_taken_' . $powerKey, $this->takablePowerStatKeys()),
             ...array_map(static fn (string $powerKey): string => 'power_played_' . $powerKey, $this->powerStatKeys()),
         ];
@@ -173,7 +171,6 @@ trait HNS_Stats
 
         $this->DbQuery("INSERT INTO final_combo (scenario, difficulty, player_count, boss_key, outcome, combo_key, combo_json) VALUES ('$safeScenario', '$safeDifficulty', $playerCount, $bossKey, '$safeOutcome', '$safeComboKey', '$safeComboJson')");
         $this->recordShadowOutcome();
-        $this->recordWinStreak($snapshot['scenario'], $snapshot['difficulty'], $playerCount, $outcome);
         $this->recordContextualOutcomeStats($snapshot['scenario'], $snapshot['difficulty'], $playerCount, $outcome);
     }
 
@@ -212,24 +209,6 @@ trait HNS_Stats
         $bossKey = $this->getUniqueValueFromDB("SELECT entity_boss_key FROM entity WHERE entity_type = 'boss' ORDER BY entity_id DESC LIMIT 1");
 
         return is_string($bossKey) && $bossKey !== '' ? $bossKey : null;
-    }
-
-    private function recordWinStreak(string $scenario, string $difficulty, int $playerCount, string $outcome): void
-    {
-        $safeScenario = $this->hns_sql_escape($scenario);
-        $safeDifficulty = $this->hns_sql_escape($difficulty);
-
-        $current = (int) $this->getUniqueValueFromDB("SELECT current_streak FROM win_streak WHERE scenario = '$safeScenario' AND difficulty = '$safeDifficulty' AND player_count = $playerCount LIMIT 1");
-        $best = (int) $this->getUniqueValueFromDB("SELECT best_streak FROM win_streak WHERE scenario = '$safeScenario' AND difficulty = '$safeDifficulty' AND player_count = $playerCount LIMIT 1");
-        $current = $outcome === 'win' ? $current + 1 : 0;
-        $best = max($best, $current);
-
-        $this->DbQuery("REPLACE INTO win_streak (scenario, difficulty, player_count, current_streak, best_streak) VALUES ('$safeScenario', '$safeDifficulty', $playerCount, $current, $best)");
-        foreach ($this->getCollectionFromDb('SELECT player_id id FROM player') as $player) {
-            $playerId = (int) $player['id'];
-            $this->safeSetStat($current, 'current_win_streak', $playerId);
-            $this->safeSetStat($best, 'best_win_streak', $playerId);
-        }
     }
 
     private function recordContextualOutcomeStats(string $scenario, string $difficulty, int $playerCount, string $outcome): void

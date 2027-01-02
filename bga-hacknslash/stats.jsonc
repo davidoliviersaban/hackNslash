@@ -34,8 +34,6 @@
     "solo_defeats": { "id": 31, "name": "Solo defeats", "type": "int" },
     "duo_victories": { "id": 32, "name": "Duo victories", "type": "int" },
     "duo_defeats": { "id": 33, "name": "Duo defeats", "type": "int" },
-    "current_win_streak": { "id": 34, "name": "Current win streak", "type": "int" },
-    "best_win_streak": { "id": 35, "name": "Best win streak", "type": "int" },
 
     "power_taken_dash_1": { "id": 38, "name": "Dash 1 taken", "type": "int" },
     "power_taken_dash_2": { "id": 39, "name": "Dash 2 taken", "type": "int" },
