@@ -212,7 +212,6 @@ class Hacknslash extends \Bga\GameFramework\Table
     {
         $this->clearFreeActionChain();
         $this->DbQuery('UPDATE player_power SET power_cooldown = power_cooldown - 1 WHERE power_cooldown > 0');
-        $this->invalidateEngineStateCache();
         $this->notifyAllPlayers('powerCooldownsUpdated', '', [
             'player_powers' => $this->getPlayerPowers(),
             'free_action_events' => [],
@@ -412,7 +411,6 @@ class Hacknslash extends \Bga\GameFramework\Table
         $newPlaysRemaining = $this->playsRemainingAfterUse($powerKey, $playsRemaining, $isReinforcedFree);
         $cooldown = HNS_FreeActionEngine::cooldownAfterUse($this->cooldownAfterPowerUse($powerKey, $isFree), $newPlaysRemaining);
         $this->DbQuery("UPDATE player_power SET power_cooldown = $cooldown, power_plays_remaining = $newPlaysRemaining WHERE player_power_id = $powerId");
-        $this->invalidateEngineStateCache();
 
         return ['events' => $events, 'cooldown' => $cooldown, 'newPlaysRemaining' => $newPlaysRemaining];
     }
@@ -423,7 +421,6 @@ class Hacknslash extends \Bga\GameFramework\Table
         if ($isFree) {
             $this->consumeFreePower($playerId, $powerKey, $events, $cooldown, $playsRemaining);
             $this->DbQuery("UPDATE player SET player_free_move_available = 0 WHERE player_id = $playerId");
-            $this->invalidateEngineStateCache();
         } else {
             $this->consumeActivePlayerMainActionPoint($playerId);
             $this->startFreeActionChain($playerId, $events);
@@ -464,7 +461,6 @@ class Hacknslash extends \Bga\GameFramework\Table
         $actionPoints = max(0, (int) $this->getUniqueValueFromDB("SELECT player_action_points FROM player WHERE player_id = $playerId") - 1);
         $mainActionAvailable = $actionPoints > 0 ? 1 : 0;
         $this->DbQuery("UPDATE player SET player_action_points = $actionPoints, player_main_action_available = $mainActionAvailable, player_free_move_available = 0 WHERE player_id = $playerId");
-        $this->invalidateEngineStateCache();
     }
 
     private function cooldownAfterPowerUse(string $powerKey, bool $isFree): int
@@ -1054,7 +1050,6 @@ class Hacknslash extends \Bga\GameFramework\Table
             $powerSlot = (int) $playerPower['slot'];
             $updatedPowerKey = $this->hns_sql_escape((string) $playerPower['power_key']);
             $this->DbQuery("UPDATE player_power SET power_key = '$updatedPowerKey', power_cooldown = 0 WHERE player_id = $playerId AND power_slot = $powerSlot");
-            $this->invalidateEngineStateCache();
             if ($powerSlot === $slot) {
                 $chosenPowerKey = (string) $playerPower['power_key'];
             }
@@ -1108,7 +1103,6 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->checkAction('actSkipFreeMove');
         $playerId = (int) $this->getCurrentPlayerId();
         $this->DbQuery("UPDATE player SET player_free_move_available = 0 WHERE player_id = $playerId");
-        $this->invalidateEngineStateCache();
         if ($this->isPlayerTurnSpent($playerId)) {
             $this->clearFreeActionChain($playerId);
         }
@@ -1120,7 +1114,6 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->checkAction('actSkipMainAction');
         $playerId = (int) $this->getCurrentPlayerId();
         $this->DbQuery("UPDATE player SET player_main_action_available = 0, player_action_points = 0, player_free_move_available = 0 WHERE player_id = $playerId");
-        $this->invalidateEngineStateCache();
         $this->nextStateAfterOptionalActionSkip($playerId);
     }
 
@@ -1143,7 +1136,6 @@ class Hacknslash extends \Bga\GameFramework\Table
         $this->moveHeroesToLevelStarts($nextLevel);
         $this->deleteMonstersOutsideLevel($nextLevel);
         $this->DbQuery('UPDATE player_power SET power_cooldown = 0');
-        $this->invalidateEngineStateCache();
         $this->resetRoundFlags();
         $this->notifyEngineEvents([[
             'type' => 'levelStarted',
@@ -1191,7 +1183,6 @@ class Hacknslash extends \Bga\GameFramework\Table
         } else {
             $this->DbQuery("UPDATE player SET player_free_move_available = $freeMove, player_main_action_available = $mainAction, player_action_points = $actionPoints WHERE player_id = $playerId");
         }
-        $this->invalidateEngineStateCache();
     }
 
     /** @return array<int, list<string>> */
