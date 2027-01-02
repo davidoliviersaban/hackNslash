@@ -52,9 +52,12 @@ trait HNS_EventDispatcher
             return '';
         }
 
-        $name = $this->getUniqueValueFromDB("SELECT p.player_name FROM entity e JOIN player p ON p.player_id = e.entity_owner WHERE e.entity_id = $entityId LIMIT 1");
+        $metadata = $this->loadEntityMetadata();
+        if (!isset($metadata[$entityId]) || $metadata[$entityId]['owner'] === null) {
+            return '';
+        }
 
-        return is_string($name) ? $name : '';
+        return $this->getPlayerNameById($metadata[$entityId]['owner']);
     }
 
     private function entityHealthForEntityId(int $entityId): int
@@ -63,7 +66,8 @@ trait HNS_EventDispatcher
             return 0;
         }
 
-        return (int) $this->getUniqueValueFromDB("SELECT entity_health FROM entity WHERE entity_id = $entityId LIMIT 1");
+        $metadata = $this->loadEntityMetadata();
+        return $metadata[$entityId]['health'] ?? 0;
     }
 
     /**

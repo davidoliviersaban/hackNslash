@@ -3,6 +3,8 @@
 trait HNS_Stats
 {
     private ?string $difficultyKeyCache = null;
+    private ?string $scenarioKeyCache = null;
+    private ?array $entityMetadataCache = null;
 
     /** @param array<int|string, mixed> $playerIds */
     private function initPlayerStats(array $playerIds): void
@@ -264,8 +266,11 @@ trait HNS_Stats
 
     private function currentScenarioKey(): string
     {
-        $value = $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'scenario'");
-        return is_string($value) && $value !== '' ? $value : $this->scenarioKey(HNS_SCENARIO_DUNGEON);
+        if ($this->scenarioKeyCache === null) {
+            $value = $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'scenario'");
+            $this->scenarioKeyCache = is_string($value) && $value !== '' ? $value : $this->scenarioKey(HNS_SCENARIO_DUNGEON);
+        }
+        return $this->scenarioKeyCache;
     }
 
     private function currentDifficultyKey(): string
@@ -345,23 +350,52 @@ trait HNS_Stats
         $this->safeIncStat(1, 'monsters_killed', $sourcePlayerId);
     }
 
+    /** @return array<int, array{type: string, owner: ?int, health: int}> */
+    private function loadEntityMetadata(): array
+    {
+        if ($this->entityMetadataCache === null) {
+            $rows = $this->getObjectListFromDB("SELECT entity_id id, entity_type type, entity_owner owner, entity_health health FROM entity");
+            $map = [];
+            foreach ($rows as $row) {
+                $map[(int) $row['id']] = [
+                    'type' => (string) $row['type'],
+                    'owner' => isset($row['owner']) && $row['owner'] !== null ? (int) $row['owner'] : null,
+                    'health' => (int) $row['health'],
+                ];
+            }
+            $this->entityMetadataCache = $map;
+        }
+        return $this->entityMetadataCache;
+    }
+
     private function heroOwnerForEntityId(int $entityId): ?int
     {
         if ($entityId <= 0) {
             return null;
         }
 
-        $playerId = (int) $this->getUniqueValueFromDB("SELECT entity_owner FROM entity WHERE entity_id = $entityId AND entity_type = 'hero' LIMIT 1");
-        return $playerId > 0 ? $playerId : null;
+        $metadata = $this->loadEntityMetadata();
+        if (isset($metadata[$entityId]) && $metadata[$entityId]['type'] === 'hero') {
+            return $metadata[$entityId]['owner'];
+        }
+        return null;
     }
 
     private function isEnemyEntityId(int $entityId): bool
     {
-        return $entityId > 0 && (int) $this->getUniqueValueFromDB("SELECT COUNT(*) FROM entity WHERE entity_id = $entityId AND entity_type IN ('monster', 'boss')") > 0;
+        if ($entityId <= 0) {
+            return false;
+        }
+        $metadata = $this->loadEntityMetadata();
+        return isset($metadata[$entityId]) && in_array($metadata[$entityId]['type'], ['monster', 'boss'], true);
     }
 
     private function isMonsterEntityId(int $entityId): bool
     {
-        return $entityId > 0 && (int) $this->getUniqueValueFromDB("SELECT COUNT(*) FROM entity WHERE entity_id = $entityId AND entity_type = 'monster'") > 0;
+        if ($entityId <= 0) {
+            return false;
+        }
+        $metadata = $this->loadEntityMetadata();
+        return isset($metadata[$entityId]) && $metadata[$entityId]['type'] === 'monster';
     }
 }
