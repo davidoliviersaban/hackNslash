@@ -87,13 +87,13 @@ namespace Bga\GameFramework {
             $this->gameStateValues[$label] = $value;
         }
 
-        public function getGameStateValue(string $label): int
+        public function getGameStateValue(string $label): string
         {
             if (!array_key_exists($label, $this->gameStateValues)) {
                 throw new \feException("Game state value $label was never set");
             }
 
-            return $this->gameStateValues[$label];
+            return (string) $this->gameStateValues[$label];
         }
 
         public function getGameinfos(): array

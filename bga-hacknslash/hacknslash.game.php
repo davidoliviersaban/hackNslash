@@ -1193,7 +1193,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         if (!HNS_BoardRules::isTileWalkable($to)) {
             throw new BgaUserException(clienttranslate('Move target is not available.'));
         }
-        if ((int) $to['level'] !== $this->getGameStateValue('current_level')) {
+        if ((int) $to['level'] !== (int) $this->getGameStateValue('current_level')) {
             throw new BgaUserException(clienttranslate('Move target is not available.'));
         }
         $occupant = $this->getObjectFromDB("SELECT entity_id FROM entity WHERE entity_tile_id = $tileId AND entity_state = 'active' LIMIT 1");
