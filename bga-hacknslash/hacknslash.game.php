@@ -434,7 +434,6 @@ class Hacknslash extends \Bga\GameFramework\Table
     /** @param array<int, array<string, mixed>> $events */
     private function transitionAfterCardPlay(int $playerId, int $powerId, string $powerKey, int $cooldown, int $newPlaysRemaining, array $events): void
     {
-        $shouldEndTurn = $this->shouldEndActivePlayerTurn($playerId);
         $bossPhaseStarted = $this->hasBossPhaseStarted($events);
         $gameWon = $this->hasGameWon($events);
         $levelCleared = $this->isCurrentLevelCleared();
