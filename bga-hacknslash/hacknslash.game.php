@@ -42,6 +42,8 @@ class Hacknslash extends \Bga\GameFramework\Table
     public $rooms;
     public $cards;
 
+    private array $freeActionChainCache = [];
+
     public function __construct()
     {
         parent::__construct();
@@ -551,9 +553,8 @@ class Hacknslash extends \Bga\GameFramework\Table
             return false;
         }
 
-        $state = $this->loadEngineState();
-        $heroEntityId = $this->findHeroEntityIdForPlayer($state, $playerId);
-        if ($heroEntityId === null) {
+        $heroEntityId = $this->getHeroEntityIdForPlayer($playerId);
+        if ($heroEntityId === 0) {
             return false;
         }
 
@@ -603,18 +604,26 @@ class Hacknslash extends \Bga\GameFramework\Table
      */
     protected function loadFreeActionChain(int $playerId): array
     {
+        if (isset($this->freeActionChainCache[$playerId])) {
+            return $this->freeActionChainCache[$playerId];
+        }
+
         $row = $this->getObjectFromDB("SELECT active_event_chain, used_action_keys FROM free_chain WHERE player_id = $playerId ORDER BY chain_id DESC LIMIT 1");
         if (!$row) {
-            return ['active_event_chain' => [], 'used_action_keys' => []];
+            $result = ['active_event_chain' => [], 'used_action_keys' => []];
+            $this->freeActionChainCache[$playerId] = $result;
+            return $result;
         }
 
         $events = json_decode((string) ($row['active_event_chain'] ?? '[]'), true);
         $used = json_decode((string) ($row['used_action_keys'] ?? '[]'), true);
 
-        return [
+        $result = [
             'active_event_chain' => is_array($events) ? array_values($events) : [],
             'used_action_keys' => is_array($used) ? array_values(array_filter($used, 'is_string')) : [],
         ];
+        $this->freeActionChainCache[$playerId] = $result;
+        return $result;
     }
 
     /**
@@ -658,11 +667,17 @@ class Hacknslash extends \Bga\GameFramework\Table
         $usedJson = $this->hns_sql_escape((string) json_encode(array_values($usedActionKeys)));
         $this->DbQuery("DELETE FROM free_chain WHERE player_id = $playerId");
         $this->DbQuery("INSERT INTO free_chain (player_id, active_event_chain, used_action_keys, passed_player_ids) VALUES ($playerId, '$eventsJson', '$usedJson', '[]')");
+        unset($this->freeActionChainCache[$playerId]);
     }
 
     protected function clearFreeActionChain(?int $playerId = null): void
     {
         $this->DbQuery($playerId === null ? 'DELETE FROM free_chain' : "DELETE FROM free_chain WHERE player_id = $playerId");
+        if ($playerId === null) {
+            $this->freeActionChainCache = [];
+        } else {
+            unset($this->freeActionChainCache[$playerId]);
+        }
     }
 
     private function shouldEndActivePlayerTurn(int $playerId): bool
