@@ -43,15 +43,15 @@ Each room is a grid filled with monsters. Clear all monsters in a room to advanc
 
 ### Terrain
 
-| Terrain | Can walk on? | Blocks line of sight? | Effect                                       |
-| ------- | :----------: | :-------------------: | -------------------------------------------- |
-| Floor   |     Yes      |          No           | —                                            |
-| Spikes  |     Yes      |          No           | 1 damage per round to anything standing here |
-| Wall    |      No      |          Yes          | —                                            |
-| Pillar  |      No      |          Yes          | —                                            |
-| Pit (hole) | No, except Evil Eye | No | Forced crossing: see Pushes, pulls and collisions |
-| Entry   |      No      |          No           | —                                            |
-| Exit    |      No      |          No           | —                                            |
+| Terrain    |    Can walk on?     | Blocks line of sight? | Effect                                            |
+| ---------- | :-----------------: | :-------------------: | ------------------------------------------------- |
+| Floor      |         Yes         |          No           | —                                                 |
+| Spikes     |         Yes         |          No           | 1 damage per round to anything standing here      |
+| Wall       |         No          |          Yes          | —                                                 |
+| Pillar     |         No          |          Yes          | —                                                 |
+| Pit (hole) | No, except Evil Eye |          No           | Forced crossing: see Pushes, pulls and collisions |
+| Entry      |         No          |          No           | —                                                 |
+| Exit       |         No          |          No           | —                                                 |
 
 ---
 
@@ -91,7 +91,7 @@ Powers are your main tools. Each power card has:
 
 |                                                            |            |                                              |
 | ---------------------------------------------------------- | ---------- | -------------------------------------------- |
-| ![Attack](src/resources/images/cards/powers/attack-0.webp) | **Attack** | 1 damage, range 0-1 (diagonal), cooldown 2   |
+| ![Attack](src/resources/images/cards/powers/slash-0.webp)  | **Slash**  | 1 damage, range 0-1 (diagonal), cooldown 2   |
 | ![Strike](src/resources/images/cards/powers/strike-0.webp) | **Strike** | 2 damage, range 0-1 (orthogonal), cooldown 2 |
 
 ### Power Cards
@@ -109,8 +109,8 @@ Each power exists in 3 ranks. Higher ranks have better range, damage, area, or r
 | **Heal**         | ![](src/resources/images/cards/powers/heal-1.webp)         | ![](src/resources/images/cards/powers/heal-2.webp)         | ![](src/resources/images/cards/powers/heal-3.webp)         |
 | **Projection**   | ![](src/resources/images/cards/powers/grab-1.webp)         | ![](src/resources/images/cards/powers/grab-2.webp)         | ![](src/resources/images/cards/powers/grab-3.webp)         |
 | **Power Strike** | ![](src/resources/images/cards/powers/power-strike-1.webp) | ![](src/resources/images/cards/powers/power-strike-2.webp) | ![](src/resources/images/cards/powers/power-strike-3.webp) |
-| **Quick Strike** | ![](src/resources/images/cards/powers/quick-strike-1.webp) | ![](src/resources/images/cards/powers/quick-strike-2.webp) | ![](src/resources/images/cards/powers/quick-strike-3.webp) |
-| **Quick Shot**   | ![](src/resources/images/cards/powers/quick-shot-1.webp)   | ![](src/resources/images/cards/powers/quick-shot-2.webp)   | ![](src/resources/images/cards/powers/quick-shot-3.webp)   |
+| **Quick Strike** | ![](src/resources/images/cards/powers/quick-slash-1.webp)  | ![](src/resources/images/cards/powers/quick-slash-2.webp)  | ![](src/resources/images/cards/powers/quick-slash-3.webp)  |
+| **Quick Shot**   | ![](src/resources/images/cards/powers/rapid-fire-1.webp)   | ![](src/resources/images/cards/powers/rapid-fire-2.webp)   | ![](src/resources/images/cards/powers/rapid-fire-3.webp)   |
 | **Point Blank**  | ![](src/resources/images/cards/powers/point-blank-1.webp)  | ![](src/resources/images/cards/powers/point-blank-2.webp)  | ![](src/resources/images/cards/powers/point-blank-3.webp)  |
 | **Leech**        | ![](src/resources/images/cards/powers/leech-1.webp)        | ![](src/resources/images/cards/powers/leech-2.webp)        | ![](src/resources/images/cards/powers/leech-3.webp)        |
 | **Reinforce**    | ![](src/resources/images/cards/powers/reinforce-1.webp)    | ![](src/resources/images/cards/powers/reinforce-2.webp)    | ![](src/resources/images/cards/powers/reinforce-3.webp)    |
@@ -138,15 +138,15 @@ Each power exists in 3 ranks. Higher ranks have better range, damage, area, or r
 
 Some powers can be triggered **for free** when a specific event happens earlier in the same turn:
 
-| Trigger           | When it fires                                          |
-| ----------------- | ------------------------------------------------------ |
-| After Move        | You just used your free move                           |
+| Trigger              | When it fires                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| After Move           | You just used your free move                                                            |
 | After movement power | You just moved with a power: Dash, Dash Attack, Jump, or Whirlwind if you took the step |
-| After Card Played | You just played any card                               |
-| After Kill        | You just killed a monster                              |
-| After Push/Pull   | You just pushed or pulled an enemy                     |
-| After Dash Attack | You just resolved a Dash Attack (for multi-hit chains) |
-| Shield Broken     | You just broke a monster's shield                      |
+| After Card Played    | You just played any card                                                                |
+| After Kill           | You just killed a monster                                                               |
+| After Push/Pull      | You just pushed or pulled an enemy                                                      |
+| After Dash Attack    | You just resolved a Dash Attack (for multi-hit chains)                                  |
+| Shield Broken        | You just broke a monster's shield                                                       |
 
 **Important**: Each free power can only trigger once per turn chain. Free actions do not cost action points.
 
@@ -231,11 +231,11 @@ A fast melee bruiser. Moves 2 tiles per turn and strikes everything adjacent.
 
 A devastating area attacker. Steps forward, then slams the ground around it.
 
-| Phase | HP  | Behavior                                                                                                       |
-| :---: | :-: | -------------------------------------------------------------------------------------------------------------- |
-|   1   | 10  | Moves 1 (diagonal OK), then deals 2 damage to everyone within 1 tile (all 8 surrounding tiles + its own tile). |
-|   2   | 10  | **Pre-action**: charges the closest hero, orthogonally only (1 damage, push; with no adjacent hero, steps 1 tile orthogonally). Then area attack.                                   |
-|   3   | 10  | **Pre-actions**: grants shield + charges. Then area attack.                                                    |
+| Phase | HP  | Behavior                                                                                                                                          |
+| :---: | :-: | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1   | 10  | Moves 1 (diagonal OK), then deals 2 damage to everyone within 1 tile (all 8 surrounding tiles + its own tile).                                    |
+|   2   | 10  | **Pre-action**: charges the closest hero, orthogonally only (1 damage, push; with no adjacent hero, steps 1 tile orthogonally). Then area attack. |
+|   3   | 10  | **Pre-actions**: grants shield + charges. Then area attack.                                                                                       |
 
 ### Boss Rules
 
@@ -292,15 +292,15 @@ Monsters pulled toward the same pit can collide above it. Resolve their collisio
 
 ### Examples without shields
 
-| Situation | Resolution |
-|---|---|
-| `M → O ·`: one pit, free exit | Land on the far side, no damage. |
-| `M → O █`: single push, pit then wall | 1 collision + 1 fall = **2 damage**, return before the pit. |
-| `M → O O █`: single push | 1 collision + 2 fall = **3 damage**, return before the pits. |
-| `M ⇒ O O █`: double push | 2 collisions + 2 fall = **4 damage**; the pit penalty is not doubled. |
-| `A → [B C]`: two goblins on one tile | **1 damage each** to A, B and C. A takes their place if all occupants die and A survives. |
-| Double push of A onto `[B C]` | Resolve a second collision with surviving occupants; determine landing after the final step. |
-| `M → O ← M`: two monsters pulled toward one pit | **2 damage each**: 1 collision + 1 fall. Survivors return to their previous tiles. |
+| Situation                                       | Resolution                                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `M → O ·`: one pit, free exit                   | Land on the far side, no damage.                                                             |
+| `M → O █`: single push, pit then wall           | 1 collision + 1 fall = **2 damage**, return before the pit.                                  |
+| `M → O O █`: single push                        | 1 collision + 2 fall = **3 damage**, return before the pits.                                 |
+| `M ⇒ O O █`: double push                        | 2 collisions + 2 fall = **4 damage**; the pit penalty is not doubled.                        |
+| `A → [B C]`: two goblins on one tile            | **1 damage each** to A, B and C. A takes their place if all occupants die and A survives.    |
+| Double push of A onto `[B C]`                   | Resolve a second collision with surviving occupants; determine landing after the final step. |
+| `M → O ← M`: two monsters pulled toward one pit | **2 damage each**: 1 collision + 1 fall. Survivors return to their previous tiles.           |
 
 `O` = pit, `█` = wall, `·` = free floor. Pulls follow the same outcomes.
 
@@ -317,11 +317,11 @@ Monsters pulled toward the same pit can collide above it. Resolve their collisio
 
 Enable **Extension · Ombre** when creating the table. The team starts with zero shadow. Each hero can use each temptation once per turn, in any order.
 
-| Temptation | Effect |
-|---|---|
-| Violence | Select before attacking. The first enemy hit takes 1 extra damage. Shields apply normally. |
-| Frenzy | Gain 1 AP immediately, even at zero AP. Choose Ready to end your turn without using it. |
-| Impatience | Select to play a card on cooldown at its normal cost. Its cooldown restarts after use. |
+| Temptation | Effect                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Violence   | Select before attacking. The first enemy hit takes 1 extra damage. Shields apply normally. |
+| Frenzy     | Gain 1 AP immediately, even at zero AP. Choose Ready to end your turn without using it.    |
+| Impatience | Select to play a card on cooldown at its normal cost. Its cooldown restarts after use.     |
 
 Roll one D6 per confirmed temptation. Gain one shadow on **6+** at zero shadow, **5+** at one, **4+** at two and **3+** at three. When combining Impatience and Violence, resolve Impatience first and update the threshold for Violence. **The fourth shadow ends the game in defeat**, even on a killing blow against the boss.
 

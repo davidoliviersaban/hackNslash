@@ -514,7 +514,7 @@ define([
 
     getPowerCardImage: function (powerKey) {
       var files = {
-        'attack': 'cards/powers/attack-0.webp',
+        'attack': 'cards/powers/slash-0.webp',
         'strike': 'cards/powers/strike-0.webp',
         'dash_1': 'cards/powers/dash-1.webp',
         'dash_2': 'cards/powers/dash-2.webp',
@@ -543,9 +543,9 @@ define([
         'power_strike_1': 'cards/powers/power-strike-1.webp',
         'power_strike_2': 'cards/powers/power-strike-2.webp',
         'power_strike_3': 'cards/powers/power-strike-3.webp',
-        'quick_shot_1': 'cards/powers/quick-shot-1.webp',
-        'quick_shot_2': 'cards/powers/quick-shot-2.webp',
-        'quick_shot_3': 'cards/powers/quick-shot-3.webp',
+        'quick_shot_1': 'cards/powers/rapid-fire-1.webp',
+        'quick_shot_2': 'cards/powers/rapid-fire-2.webp',
+        'quick_shot_3': 'cards/powers/rapid-fire-3.webp',
         'quick_strike_1': 'cards/powers/quick-strike-1.webp',
         'quick_strike_2': 'cards/powers/quick-strike-2.webp',
         'quick_strike_3': 'cards/powers/quick-strike-3.webp',
@@ -559,7 +559,7 @@ define([
         'whirlwind_2': 'cards/powers/whirlwind-2.webp',
         'whirlwind_3': 'cards/powers/whirlwind-3.webp'
       };
-      return AssetManager.getUrl(files[powerKey] || 'cards/powers/attack-0.webp');
+      return AssetManager.getUrl(files[powerKey] || 'cards/powers/slash-0.webp');
     }
   };
 

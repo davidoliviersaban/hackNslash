@@ -227,6 +227,6 @@ final class AssetExistenceTest extends TestCase
         $this->assertStringNotContainsString("replace(/_\\d+$/, '')", $js);
         $this->assertStringNotContainsString("+ '-1.webp'", $js);
         $this->assertStringNotContainsString('cards/powers/powers-1.webp', $js);
-        $this->assertStringContainsString("files[powerKey] || 'cards/powers/attack-0.webp'", $js);
+        $this->assertStringContainsString("files[powerKey] || 'cards/powers/slash-0.webp'", $js);
     }
 }

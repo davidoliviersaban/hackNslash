@@ -43,15 +43,15 @@ Chaque salle est une grille remplie de monstres. Eliminez tous les monstres d'un
 
 ### Terrain
 
-| Terrain | Praticable ? | Bloque la vue ? | Effet                                      |
-| ------- | :----------: | :-------------: | ------------------------------------------ |
-| Sol     |     Oui      |       Non       | —                                          |
-| Pics    |     Oui      |       Non       | 1 degat par round a tout ce qui s'y trouve |
-| Mur     |     Non      |       Oui       | —                                          |
-| Pilier  |     Non      |       Oui       | —                                          |
-| Fosse (trou) | Non, sauf Evil Eye | Non | Traversée forcée : voir Poussées, attractions et collisions |
-| Entree  |     Non      |       Non       | —                                          |
-| Sortie  |     Non      |       Non       | —                                          |
+| Terrain      |    Praticable ?    | Bloque la vue ? | Effet                                                       |
+| ------------ | :----------------: | :-------------: | ----------------------------------------------------------- |
+| Sol          |        Oui         |       Non       | —                                                           |
+| Pics         |        Oui         |       Non       | 1 degat par round a tout ce qui s'y trouve                  |
+| Mur          |        Non         |       Oui       | —                                                           |
+| Pilier       |        Non         |       Oui       | —                                                           |
+| Fosse (trou) | Non, sauf Evil Eye |       Non       | Traversée forcée : voir Poussées, attractions et collisions |
+| Entree       |        Non         |       Non       | —                                                           |
+| Sortie       |        Non         |       Non       | —                                                           |
 
 ---
 
@@ -89,10 +89,10 @@ Les pouvoirs sont vos outils principaux. Chaque carte de pouvoir possede :
 
 ### Pouvoirs Basiques
 
-|                                                             |             |                                                |
-| ----------------------------------------------------------- | ----------- | ---------------------------------------------- |
-| ![Attaque](src/resources/images/cards/powers/attack-0.webp) | **Attaque** | 1 degat, portee 0-1 (diagonale), cooldown 2    |
-| ![Frappe](src/resources/images/cards/powers/strike-0.webp)  | **Frappe**  | 2 degats, portee 0-1 (orthogonale), cooldown 2 |
+|                                                            |             |                                                |
+| ---------------------------------------------------------- | ----------- | ---------------------------------------------- |
+| ![Attaque](src/resources/images/cards/powers/slash-0.webp) | **Attaque** | 1 degat, portee 0-1 (diagonale), cooldown 2    |
+| ![Frappe](src/resources/images/cards/powers/strike-0.webp) | **Frappe**  | 2 degats, portee 0-1 (orthogonale), cooldown 2 |
 
 ### Cartes de Pouvoir
 
@@ -109,8 +109,8 @@ Chaque pouvoir existe en 3 rangs. Les rangs superieurs ont une meilleure portee,
 | **Soin**               | ![](src/resources/images/cards/powers/heal-1.webp)         | ![](src/resources/images/cards/powers/heal-2.webp)         | ![](src/resources/images/cards/powers/heal-3.webp)         |
 | **Projection**         | ![](src/resources/images/cards/powers/grab-1.webp)         | ![](src/resources/images/cards/powers/grab-2.webp)         | ![](src/resources/images/cards/powers/grab-3.webp)         |
 | **Frappe Puissante**   | ![](src/resources/images/cards/powers/power-strike-1.webp) | ![](src/resources/images/cards/powers/power-strike-2.webp) | ![](src/resources/images/cards/powers/power-strike-3.webp) |
-| **Frappe Rapide**      | ![](src/resources/images/cards/powers/quick-strike-1.webp) | ![](src/resources/images/cards/powers/quick-strike-2.webp) | ![](src/resources/images/cards/powers/quick-strike-3.webp) |
-| **Tir Rapide**         | ![](src/resources/images/cards/powers/quick-shot-1.webp)   | ![](src/resources/images/cards/powers/quick-shot-2.webp)   | ![](src/resources/images/cards/powers/quick-shot-3.webp)   |
+| **Frappe Rapide**      | ![](src/resources/images/cards/powers/quick-slash-1.webp)  | ![](src/resources/images/cards/powers/quick-slash-2.webp)  | ![](src/resources/images/cards/powers/quick-slash-3.webp)  |
+| **Tir Rapide**         | ![](src/resources/images/cards/powers/rapid-fire-1.webp)   | ![](src/resources/images/cards/powers/rapid-fire-2.webp)   | ![](src/resources/images/cards/powers/rapid-fire-3.webp)   |
 | **Tir a Bout Portant** | ![](src/resources/images/cards/powers/point-blank-1.webp)  | ![](src/resources/images/cards/powers/point-blank-2.webp)  | ![](src/resources/images/cards/powers/point-blank-3.webp)  |
 | **Leech**              | ![](src/resources/images/cards/powers/leech-1.webp)        | ![](src/resources/images/cards/powers/leech-2.webp)        | ![](src/resources/images/cards/powers/leech-3.webp)        |
 | **Renforcement**       | ![](src/resources/images/cards/powers/reinforce-1.webp)    | ![](src/resources/images/cards/powers/reinforce-2.webp)    | ![](src/resources/images/cards/powers/reinforce-3.webp)    |
@@ -138,15 +138,15 @@ Chaque pouvoir existe en 3 rangs. Les rangs superieurs ont une meilleure portee,
 
 Certains pouvoirs peuvent etre declenches **gratuitement** quand un evenement specifique survient plus tot dans le meme tour :
 
-| Declencheur              | Quand il se declenche                                                 |
-| ------------------------ | --------------------------------------------------------------------- |
-| Apres Deplacement        | Vous venez d'utiliser votre deplacement gratuit                       |
+| Declencheur                | Quand il se declenche                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Apres Deplacement          | Vous venez d'utiliser votre deplacement gratuit                                                                |
 | Apres pouvoir de mouvement | Vous venez de vous deplacer avec un pouvoir : Dash, Dash Attaque, Saut, ou Tourbillon si vous avez fait le pas |
-| Apres Carte Jouee        | Vous venez de jouer une carte quelconque                              |
-| Apres Kill               | Vous venez de tuer un monstre                                         |
-| Apres Poussee/Attraction | Vous venez de pousser ou d'attirer un ennemi                          |
-| Apres Dash Attaque       | Vous venez de resoudre un Dash Attaque (pour les chaines multi-coups) |
-| Bouclier Brise           | Vous venez de briser le bouclier d'un monstre                         |
+| Apres Carte Jouee          | Vous venez de jouer une carte quelconque                                                                       |
+| Apres Kill                 | Vous venez de tuer un monstre                                                                                  |
+| Apres Poussee/Attraction   | Vous venez de pousser ou d'attirer un ennemi                                                                   |
+| Apres Dash Attaque         | Vous venez de resoudre un Dash Attaque (pour les chaines multi-coups)                                          |
+| Bouclier Brise             | Vous venez de briser le bouclier d'un monstre                                                                  |
 
 **Important** : Chaque pouvoir gratuit ne peut se declencher qu'une seule fois par chaine de tour. Les actions gratuites ne coutent pas de points d'action.
 
@@ -231,11 +231,11 @@ Un cogneur rapide en melee. Se deplace de 2 cases par tour et frappe tout ce qui
 
 Un devastateur de zone. Avance d'un pas, puis frappe le sol autour de lui.
 
-| Phase | PV  | Comportement                                                                                                                                 |
-| :---: | :-: | -------------------------------------------------------------------------------------------------------------------------------------------- |
-|   1   | 10  | Se deplace de 1 (diagonales OK), puis inflige 2 degats a tout le monde dans un rayon de 1 case (les 8 cases environnantes + sa propre case). |
-|   2   | 10  | **Pre-action** : charge le heros le plus proche, en orthogonal uniquement (1 degat, poussee ; sans heros adjacent, avance de 1 case en orthogonal). Puis attaque de zone.                                                    |
-|   3   | 10  | **Pre-actions** : accorde un bouclier + charge. Puis attaque de zone.                                                                        |
+| Phase | PV  | Comportement                                                                                                                                                              |
+| :---: | :-: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1   | 10  | Se deplace de 1 (diagonales OK), puis inflige 2 degats a tout le monde dans un rayon de 1 case (les 8 cases environnantes + sa propre case).                              |
+|   2   | 10  | **Pre-action** : charge le heros le plus proche, en orthogonal uniquement (1 degat, poussee ; sans heros adjacent, avance de 1 case en orthogonal). Puis attaque de zone. |
+|   3   | 10  | **Pre-actions** : accorde un bouclier + charge. Puis attaque de zone.                                                                                                     |
 
 ### Regles du Boss
 
@@ -292,15 +292,15 @@ Les monstres attirés vers une même fosse peuvent se heurter au-dessus d’elle
 
 ### Exemples sans bouclier
 
-| Situation | Résolution |
-|---|---|
-| `M → O ·` : une fosse, sortie libre | Le monstre atterrit de l’autre côté, sans dégât. |
-| `M → O █` : poussée simple, fosse puis mur | 1 collision + 1 chute = **2 dégâts**, retour avant la fosse. |
-| `M → O O █` : poussée simple | 1 collision + 2 de chute = **3 dégâts**, retour avant les fosses. |
-| `M ⇒ O O █` : double poussée | 2 collisions + 2 de chute = **4 dégâts** ; le malus de fosse n’est pas doublé. |
-| `A → [B C]` : une case avec deux gobelins | **1 dégât chacun** à A, B et C. A prend leur place si tous les occupants meurent et qu’il survit. |
-| Double poussée de A sur `[B C]` | Résoudre un second choc avec les occupants encore vivants ; décider de l’atterrissage après la dernière étape. |
-| `M → O ← M` : deux monstres attirés vers une fosse | **2 dégâts chacun** : 1 collision + 1 chute. Les survivants reviennent sur leurs cases précédentes. |
+| Situation                                          | Résolution                                                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `M → O ·` : une fosse, sortie libre                | Le monstre atterrit de l’autre côté, sans dégât.                                                               |
+| `M → O █` : poussée simple, fosse puis mur         | 1 collision + 1 chute = **2 dégâts**, retour avant la fosse.                                                   |
+| `M → O O █` : poussée simple                       | 1 collision + 2 de chute = **3 dégâts**, retour avant les fosses.                                              |
+| `M ⇒ O O █` : double poussée                       | 2 collisions + 2 de chute = **4 dégâts** ; le malus de fosse n’est pas doublé.                                 |
+| `A → [B C]` : une case avec deux gobelins          | **1 dégât chacun** à A, B et C. A prend leur place si tous les occupants meurent et qu’il survit.              |
+| Double poussée de A sur `[B C]`                    | Résoudre un second choc avec les occupants encore vivants ; décider de l’atterrissage après la dernière étape. |
+| `M → O ← M` : deux monstres attirés vers une fosse | **2 dégâts chacun** : 1 collision + 1 chute. Les survivants reviennent sur leurs cases précédentes.            |
 
 `O` = fosse, `█` = mur, `·` = sol libre. Les mêmes résultats s’appliquent en attraction.
 
@@ -317,11 +317,11 @@ Les monstres attirés vers une même fosse peuvent se heurter au-dessus d’elle
 
 Activez **Extension · Ombre** à la création de la table. La jauge de l’équipe commence à zéro. Chaque héros peut utiliser chacune des trois tentations une fois par tour, dans l’ordre de son choix.
 
-| Tentation | Effet |
-|---|---|
-| Violence | Sélectionnez cette tentation avant une attaque. Le premier ennemi touché reçoit 1 dégât supplémentaire. Les boucliers s’appliquent normalement. |
-| Frénésie | Gagnez 1 PA immédiatement, même si vous avez déjà dépensé tous vos PA. Cliquez sur « Prêt » pour terminer votre tour sans l’utiliser. |
-| Impatience | Sélectionnez cette tentation pour jouer une carte en recharge en payant son coût normal. La recharge repart après utilisation. |
+| Tentation  | Effet                                                                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Violence   | Sélectionnez cette tentation avant une attaque. Le premier ennemi touché reçoit 1 dégât supplémentaire. Les boucliers s’appliquent normalement. |
+| Frénésie   | Gagnez 1 PA immédiatement, même si vous avez déjà dépensé tous vos PA. Cliquez sur « Prêt » pour terminer votre tour sans l’utiliser.           |
+| Impatience | Sélectionnez cette tentation pour jouer une carte en recharge en payant son coût normal. La recharge repart après utilisation.                  |
 
 Le serveur lance un D6 par tentation confirmée. L’équipe gagne une ombre sur **6+** à zéro ombre, **5+** à une, **4+** à deux et **3+** à trois. Si Impatience et Violence sont combinées, résolvez d’abord Impatience puis recalculez le seuil pour Violence. **La quatrième ombre fait perdre la partie**, même si l’attaque terrasse le boss.
 
