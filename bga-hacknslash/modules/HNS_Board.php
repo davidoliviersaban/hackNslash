@@ -5,6 +5,7 @@ trait HNS_Board
     /** @var array<int, array<int|string, array<string, mixed>>> */
     protected array $tilesByLevel = [];
     protected ?array $levelMonsterAbilities = null;
+    protected ?array $engineStateCache = null;
 
     protected function getTilesForLevel(int $level): array
     {
@@ -24,12 +25,14 @@ trait HNS_Board
     protected function moveHeroToTile(int $playerId, int $tileId): void
     {
         $this->DbQuery("UPDATE entity SET entity_tile_id = $tileId WHERE entity_type = 'hero' AND entity_owner = $playerId");
+        $this->invalidateEngineStateCache();
 
         $tile = $this->getObjectFromDB("SELECT tile_x, tile_y FROM tile WHERE tile_id = $tileId");
         if ($tile) {
             $x = (int) $tile['tile_x'];
             $y = (int) $tile['tile_y'];
             $this->DbQuery("UPDATE player SET player_position_x = $x, player_position_y = $y WHERE player_id = $playerId");
+            $this->invalidateEngineStateCache();
         }
     }
 
@@ -45,7 +48,11 @@ trait HNS_Board
 
     protected function loadEngineState(): array
     {
-        return [
+        if ($this->engineStateCache !== null) {
+            return $this->engineStateCache;
+        }
+
+        $state = [
             'level' => (int) $this->getGameStateValue('current_level'),
             'players' => $this->getPlayersWithState(),
             'player_powers' => $this->getPlayerPowers(),
@@ -55,6 +62,13 @@ trait HNS_Board
             'monster_material' => $this->monsters ?? [],
             'level_monster_abilities' => $this->getLevelMonsterAbilities(),
         ];
+        $this->engineStateCache = $state;
+        return $state;
+    }
+
+    protected function invalidateEngineStateCache(): void
+    {
+        $this->engineStateCache = null;
     }
 
     protected function persistEngineState(array $state): void
@@ -69,7 +83,6 @@ trait HNS_Board
         foreach ($entities as $entity) {
             $id = (int) $entity['id'];
             if ($id <= 0) {
-                // Skip placeholder entities never assigned a stable id.
                 continue;
             }
 
@@ -86,6 +99,7 @@ trait HNS_Board
                     continue;
                 }
                 $this->DbQuery("UPDATE entity SET entity_tile_id = $tileId, entity_health = $health, entity_state = '$entityState', entity_phase = $phase, entity_status = $status, entity_has_shield = $hasShield, entity_shield_broken = $shieldBroken WHERE entity_id = $id");
+                $this->invalidateEngineStateCache();
                 $this->syncHeroPlayerHealth($entity, $health);
                 continue;
             }
@@ -98,6 +112,7 @@ trait HNS_Board
             $slot = isset($entity['slot']) ? (int) $entity['slot'] : 'NULL';
             $bossKey = $this->hns_sql_nullable_string($entity['boss_key'] ?? null);
             $this->DbQuery("INSERT INTO entity (entity_id, entity_type, entity_type_arg, entity_owner, entity_tile_id, entity_health, entity_state, entity_monster_size, entity_boss_key, entity_phase, entity_status, entity_on_death, entity_has_shield, entity_shield_broken, entity_slot) VALUES ($id, '$type', $typeArg, $owner, $tileId, $health, '$entityState', $size, $bossKey, $phase, $status, $onDeath, $hasShield, $shieldBroken, $slot)");
+            $this->invalidateEngineStateCache();
             $this->syncHeroPlayerHealth($entity, $health);
         }
     }
@@ -110,7 +125,11 @@ trait HNS_Board
         }
 
         $playerId = (int) $entity['owner'];
-        $this->DbQuery("UPDATE player SET player_health = $health WHERE player_id = $playerId");
+        $currentHealth = (int) $this->getUniqueValueFromDB("SELECT player_health FROM player WHERE player_id = $playerId");
+        if ($currentHealth !== $health) {
+            $this->DbQuery("UPDATE player SET player_health = $health WHERE player_id = $playerId");
+            $this->invalidateEngineStateCache();
+        }
     }
 
     /**
@@ -143,6 +162,7 @@ trait HNS_Board
             $playerId = (int) $hero['owner'];
             $tileId = $startTileIds[$index] ?? $startTileIds[0];
             $this->DbQuery("UPDATE entity SET entity_tile_id = $tileId WHERE entity_id = $entityId");
+            $this->invalidateEngineStateCache();
             $this->syncPlayerPositionFromTile($playerId, $tileId);
         }
     }

@@ -39,6 +39,7 @@ trait HNS_Player
     {
         $playerId = (int) $this->getActivePlayerId();
         $this->DbQuery('UPDATE player SET player_action_points = ' . HNS_DEFAULT_ACTION_POINTS . " WHERE player_id = $playerId");
+        $this->invalidateEngineStateCache();
     }
 
     protected function resetRoundFlags(): void
@@ -52,6 +53,7 @@ trait HNS_Player
         $actionPoints = $this->mainActionPointsPerPlayer();
         $mainActionAvailable = $actionPoints > 0 ? 1 : 0;
         $this->DbQuery("UPDATE player SET player_free_move_available = 1, player_main_action_available = $mainActionAvailable, player_action_points = $actionPoints");
+        $this->invalidateEngineStateCache();
         $this->notifyAllPlayers('roundStarted', '', [
             'players' => $this->getPlayersWithState(),
             'entities' => $this->getEntities(),

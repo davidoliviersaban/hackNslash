@@ -83,6 +83,7 @@ trait HNS_Shadow
             return;
         }
         $this->DbQuery("UPDATE player SET player_action_points = player_action_points + 1, player_main_action_available = 1 WHERE player_id = $player");
+        $this->invalidateEngineStateCache();
         $this->notifyPlayerActionState($player, 0, 0);
         $this->gamestate->nextState('continueTurn');
     }

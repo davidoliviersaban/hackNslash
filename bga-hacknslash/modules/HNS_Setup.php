@@ -236,6 +236,7 @@ trait HNS_Setup
         $x = (int) $tile['tile_x'];
         $y = (int) $tile['tile_y'];
         $this->DbQuery("UPDATE player SET player_position_x = $x, player_position_y = $y WHERE player_id = $playerId");
+        $this->invalidateEngineStateCache();
     }
 
     protected function bossFightStartingPowers(): array
