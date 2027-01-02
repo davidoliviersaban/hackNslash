@@ -9,6 +9,12 @@ define([
   //  SECTION 1 - Constants
   // =========================================================================
 
+  // Keep the BGA extraction markers and scope the table language to this game module.
+  var tableTranslations = null;
+  function _(text) {
+    return tableTranslations === null ? globalThis._(text) : tableTranslations[text] || text;
+  }
+
   var TILE_SIZE = 70;
   // Wall strips and stairways are 118 x 36 pixels.
   var BORDER_TILE_SIZE = Math.round(TILE_SIZE * 36 / 118);
@@ -631,7 +637,7 @@ define([
   // =========================================================================
 
   /* eslint-disable no-undef */
-  jstpl_hns_tile = '<div id="hns_tile_${id}" class="hns_tile hns_tile_${type} ${rim_class}" style="left:${left}px; top:${top}px; width:${width}px; height:${height}px;" data-tile-id="${id}" role="button" tabindex="-1" aria-label="${type}" title="${type}"><img class="hns_terrain" src="${image}" alt="" draggable="false"><span class="hns_spawn_label">${spawn_label}</span></div>';
+  jstpl_hns_tile = '<div id="hns_tile_${id}" class="hns_tile hns_tile_${type} ${rim_class}" style="left:${left}px; top:${top}px; width:${width}px; height:${height}px;" data-tile-id="${id}" role="button" tabindex="-1" aria-label="${label}" title="${label}"><img class="hns_terrain" src="${image}" alt="" draggable="false"><span class="hns_spawn_label">${spawn_label}</span></div>';
   jstpl_hns_entity = '<div id="hns_entity_${id}" class="hns_entity hns_entity_${type} hns_entity_${slug} ${state_class}" data-entity-id="${id}" data-entity-type="${type}" data-monster-key="${monster_key}" role="button" tabindex="-1" aria-label="${label}"><img src="${image}" alt="${label}" /><span class="hns_entity_effects">${effects}</span><span class="hns_entity_health">${health}</span></div>';
   jstpl_hns_monster_card = '<div id="hns_monster_card_${key}" class="hns_monster_card ${state_class}" data-monster-key="${key}" role="button" tabindex="0" aria-label="${name}"><div class="hns_monster_card_effects">${effects}</div><img src="${image}" alt="${name}" /><div class="hns_monster_card_footer"><strong>${name}</strong><span>${count}</span></div><div class="hns_monster_card_losses">${losses}</div></div>';
   jstpl_hns_power_card = '<div id="hns_power_card_${key}" class="hns_power_card ${classes}" data-power-key="${power_key}" data-slot="${slot}" role="button" tabindex="0" aria-label="${name}" title="${name}"><img src="${image}" alt="${name}" /><span class="hns_power_condition" aria-hidden="true">${condition}</span><div class="hns_power_cooldown_overlay">${cooldown_overlay}</div><div class="hns_power_card_badges">${badges}</div></div>';
@@ -670,7 +676,20 @@ define([
       this._renderScheduled = false;
     },
 
+    setTableLanguage: function (data) {
+      tableTranslations = data.language ? Object.assign(Object.create(null), data.translations) : null;
+    },
+
     format_string_recursive: function (log, args) {
+      if (tableTranslations && typeof log === 'string') {
+        log = _(log);
+        if (args && Array.isArray(args.i18n)) {
+          args = Object.assign({}, args);
+          args.i18n.forEach(function (key) {
+            if (typeof args[key] === 'string') { args[key] = _(args[key]); }
+          });
+        }
+      }
       if (typeof log === 'string' && log.indexOf('${action_players}') !== -1 && this.gamedatas) {
         var state = this.gamedatas.gamestate || {};
         var players = this.gamedatas.players || {};
@@ -705,6 +724,7 @@ define([
 
     setup: function (gamedatas) {
       this.gamedatas = gamedatas;
+      this.setTableLanguage(gamedatas);
       this.shadowArmed = {};
       AssetManager.init(g_gamethemeurl);
       this.eventMessages = this.loadEventMessages();
@@ -825,9 +845,11 @@ define([
           exitOnLeft = Number(tile.x) < bounds.maxX / 2;
         }
         var box = tileBox(tile, tiles);
+        var terrain = (this.gamedatas.tile_types || {})[tile.type];
         dojo.place(this.format_block('jstpl_hns_tile', {
           id: tile.id,
           type: tile.type,
+          label: escapeHtml(terrain ? _(terrain.name) : tile.type),
           rim_class: tile.type === 'wall' && box.width === box.height && box.width === BORDER_TILE_SIZE ? 'hns_wall_corner' : '',
           left: box.left,
           top: box.top,
@@ -1249,7 +1271,7 @@ define([
     renderActionPoints: function (actionPoints, maxActionPoints) {
       actionPoints = Math.max(0, parseInt(actionPoints || 0, 10));
       maxActionPoints = Math.max(actionPoints, parseInt(maxActionPoints || 0, 10));
-      var html = '<span class="hns_ap_value">' + actionPoints + '</span><span class="hns_ap_max">/' + maxActionPoints + ' AP</span>';
+      var html = '<span class="hns_ap_value">' + actionPoints + '</span><span class="hns_ap_max">/' + maxActionPoints + ' ' + _('AP') + '</span>';
       return html;
     },
 

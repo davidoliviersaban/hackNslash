@@ -29,12 +29,13 @@ final class SetupTest extends TestCase
         $setupSource = self::readFile(dirname(__DIR__) . '/modules/HNS_Setup.php');
         $gameSource = self::readFile(dirname(__DIR__) . '/hacknslash.game.php');
 
-        $this->assertStringContainsString('"1": { "name": "Dungeon" }', $options);
-        $this->assertStringContainsString('"2": { "name": "Boss fight" }', $options);
-        $this->assertStringContainsString('"1": { "name": "Easy" }', $options);
-        $this->assertStringContainsString('"2": { "name": "Normal" }', $options);
-        $this->assertStringContainsString('"3": { "name": "Hard" }', $options);
-        $this->assertStringContainsString('"4": { "name": "Hardcore" }', $options);
+        $options = json_decode($options, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(['Difficulty', 'Game type', 'Extensions', 'Language'], array_column($options, 'name'));
+        $this->assertSame(['Easy', 'Normal', 'Hard', 'Hardcore'], array_column($options[101]['values'], 'name'));
+        $this->assertSame(['Dungeon', 'Random Dungeon', 'Boss Fight'], array_column($options[102]['values'], 'name'));
+        $this->assertSame(['None', 'Shadow'], array_column($options[103]['values'], 'name'));
+        $this->assertSame(['English', 'Français'], array_column($options[104]['values'], 'name'));
+        $this->assertSame([2, 1, 1, 2], array_column($options, 'default'));
         $this->assertStringContainsString('const HNS_SCENARIO_BOSS_FIGHT = 2;', $constants);
         $this->assertStringContainsString('const HNS_EASY_HEALTH = 20;', $constants);
         $this->assertStringContainsString('const HNS_DEFAULT_HEALTH = 10;', $constants);

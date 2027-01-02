@@ -84,14 +84,17 @@ class Hacknslash extends \Bga\GameFramework\Table
         }
         $this->initPlayerStats(array_keys($players));
 
-        $scenario = (int) ($options[100] ?? HNS_SCENARIO_DUNGEON);
+        $gameType = (int) ($options[102] ?? HNS_DUNGEON_STANDARD);
+        $scenario = $gameType === HNS_GAME_TYPE_BOSS_FIGHT ? HNS_SCENARIO_BOSS_FIGHT : HNS_SCENARIO_DUNGEON;
+        $language = (int) ($options[104] ?? 2) === 2 ? 'fr' : 'en';
+        $this->DbQuery("REPLACE INTO global_var (var_name, var_value) VALUES ('language', '$language')");
         $difficulty = (int) ($options[101] ?? HNS_DIFFICULTY_NORMAL);
         $startLevel = $scenario === HNS_SCENARIO_BOSS_FIGHT ? HNS_BOSS_LEVEL : $this->startingDungeonLevelForPlayerCount(count($players));
         $startingHealth = $this->startingHealthForDifficulty($difficulty);
         $startingPowers = $scenario === HNS_SCENARIO_BOSS_FIGHT ? $this->bossFightStartingPowersByPlayer(array_keys($players)) : null;
         $this->saveGameContext($scenario, $difficulty);
         $this->saveStartingLevel($startLevel);
-        $this->saveDungeonPlan((int) ($options[102] ?? HNS_DUNGEON_STANDARD));
+        $this->saveDungeonPlan($gameType === HNS_DUNGEON_RANDOM ? HNS_DUNGEON_RANDOM : HNS_DUNGEON_STANDARD);
 
         $this->setGameStateInitialValue('current_level', $startLevel);
         $this->setGameStateInitialValue('selected_tile', 0);
@@ -116,7 +119,11 @@ class Hacknslash extends \Bga\GameFramework\Table
     {
         $currentPlayerId = $this->currentPlayerIdOrFirstPlayerId();
 
+        $language = $this->getUniqueValueFromDB("SELECT var_value FROM global_var WHERE var_name = 'language'");
+
         return [
+            'language' => $language,
+            'translations' => $language === 'fr' ? require(__DIR__ . '/modules/material/fr.inc.php') : [],
             'shadow' => $this->shadowState(),
             'level' => (int) $this->getGameStateValue('current_level'),
             'players' => $this->getPlayersWithTurnState(),

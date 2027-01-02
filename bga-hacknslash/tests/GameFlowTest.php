@@ -306,7 +306,7 @@ final class GameFlowTest extends TestCase
 
     public function testASoloHeroStartsInFrontOfTheEntryDoor(): void
     {
-        $this->game = GameHarness::start([self::P1], [100 => HNS_SCENARIO_BOSS_FIGHT]);
+        $this->game = GameHarness::start([self::P1], [102 => 3]);
 
         $this->assertSame(['4,7'], $this->heroCells());
     }
@@ -316,6 +316,20 @@ final class GameFlowTest extends TestCase
         $this->game = GameHarness::start([self::P1]);
 
         $this->assertSame(['2,5'], $this->heroCells());
+    }
+
+    public function testLanguageIsSharedByBothPlayersAndIndependentOfExtensions(): void
+    {
+        $game = GameHarness::start([self::P1, self::P2], [103 => 2, 104 => 2]);
+        foreach ([self::P1, self::P2] as $id) {
+            $data = $game->actingAs($id)->datas();
+            $this->assertSame('fr', $data['language']);
+            $this->assertSame('Boule de feu', $data['translations']['Fireball']);
+            $this->assertNotEmpty($data['shadow']);
+        }
+        $english = GameHarness::start([self::P1], [104 => 1])->datas();
+        $this->assertSame('en', $english['language']);
+        $this->assertSame([], $english['translations']);
     }
 
     public function testTheRandomDungeonKeepsGeneratingItsRooms(): void
@@ -328,7 +342,7 @@ final class GameFlowTest extends TestCase
 
     public function testTheStandardBossRoomPlacesTheBossOnItsThrone(): void
     {
-        $this->game = GameHarness::start([self::P1, self::P2], [100 => HNS_SCENARIO_BOSS_FIGHT]);
+        $this->game = GameHarness::start([self::P1, self::P2], [102 => 3]);
 
         $boss = array_values(array_filter($this->game->datas()['entities'], static fn (array $e): bool => $e['type'] === 'boss'))[0];
         $this->assertSame((string) $this->game->tileAt(4, 2), (string) $boss['tile_id']);

@@ -1,12 +1,4 @@
 {
-  "100": {
-    "name": "Scenario",
-    "values": {
-      "1": { "name": "Dungeon" },
-      "2": { "name": "Boss fight" }
-    },
-    "default": 1
-  },
   "101": {
     "name": "Difficulty",
     "values": {
@@ -18,19 +10,28 @@
     "default": 2
   },
   "102": {
-    "name": "Dungeon",
+    "name": "Game type",
     "values": {
-      "1": { "name": "Standard", "description": "Pre-drawn rooms, one side of each room tile per level" },
-      "2": { "name": "Random", "description": "A new generated room for every level" }
+      "1": { "name": "Dungeon", "description": "Pre-drawn rooms, one side of each room tile per level" },
+      "2": { "name": "Random Dungeon", "description": "A new generated room for every level" },
+      "3": { "name": "Boss Fight" }
     },
     "default": 1
   },
   "103": {
-    "name": "Shadow expansion",
+    "name": "Extensions",
     "values": {
-      "1": { "name": "Disabled" },
-      "2": { "name": "Enabled", "description": "Each hero has three temptations. The party shares a Shadow track and loses at 4 Shadow." }
+      "1": { "name": "None" },
+      "2": { "name": "Shadow", "description": "Each hero has three temptations. The party shares a Shadow track and loses at 4 Shadow." }
     },
     "default": 1
+  },
+  "104": {
+    "name": "Language",
+    "values": {
+      "1": { "name": "English" },
+      "2": { "name": "Français" }
+    },
+    "default": 2
   }
 }
