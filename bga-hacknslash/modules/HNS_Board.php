@@ -59,6 +59,7 @@ trait HNS_Board
 
     protected function persistEngineState(array $state): void
     {
+        $this->forgetEntityMetadata();
         $entities = $state['entities'] ?? [];
         if (empty($entities)) {
             return;

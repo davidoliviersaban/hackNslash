@@ -368,6 +368,11 @@ trait HNS_Stats
         return $this->entityMetadataCache;
     }
 
+    private function forgetEntityMetadata(): void
+    {
+        $this->entityMetadataCache = null;
+    }
+
     private function heroOwnerForEntityId(int $entityId): ?int
     {
         if ($entityId <= 0) {
