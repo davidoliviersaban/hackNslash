@@ -103,14 +103,3 @@ CREATE TABLE IF NOT EXISTS `power_history` (
     KEY `power_history_event` (`scenario`, `difficulty`, `event_type`, `power_key`),
     KEY `power_history_player` (`player_id`, `event_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1;
-
-CREATE TABLE IF NOT EXISTS `win_streak` (
-    `streak_id` INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
-    `scenario` VARCHAR(16) NOT NULL,
-    `difficulty` VARCHAR(16) NOT NULL,
-    `player_count` TINYINT UNSIGNED NOT NULL,
-    `current_streak` INT(10) UNSIGNED NOT NULL DEFAULT '0',
-    `best_streak` INT(10) UNSIGNED NOT NULL DEFAULT '0',
-    PRIMARY KEY (`streak_id`),
-    UNIQUE KEY `win_streak_context` (`scenario`, `difficulty`, `player_count`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1;

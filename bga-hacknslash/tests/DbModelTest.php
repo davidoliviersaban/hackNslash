@@ -78,17 +78,6 @@ final class DbModelTest extends TestCase
         $this->assertStringContainsString('KEY `power_history_event` (`scenario`, `difficulty`, `event_type`, `power_key`)', $this->sql);
     }
 
-    public function testWinStreakTableStoresContextualStreaks(): void
-    {
-        $this->assertStringContainsString('CREATE TABLE IF NOT EXISTS `win_streak`', $this->sql);
-        $this->assertStringContainsString('`scenario` VARCHAR(16) NOT NULL', $this->sql);
-        $this->assertStringContainsString('`difficulty` VARCHAR(16) NOT NULL', $this->sql);
-        $this->assertStringContainsString('`player_count` TINYINT UNSIGNED NOT NULL', $this->sql);
-        $this->assertStringContainsString('`current_streak` INT(10) UNSIGNED NOT NULL DEFAULT \'0\'', $this->sql);
-        $this->assertStringContainsString('`best_streak` INT(10) UNSIGNED NOT NULL DEFAULT \'0\'', $this->sql);
-        $this->assertStringContainsString('UNIQUE KEY `win_streak_context` (`scenario`, `difficulty`, `player_count`)', $this->sql);
-    }
-
     public function testSchemaChangesLiveOnlyInDbmodel(): void
     {
         $sources = array_merge([dirname(__DIR__) . '/hacknslash.game.php'], glob(dirname(__DIR__) . '/modules/*.php'));
