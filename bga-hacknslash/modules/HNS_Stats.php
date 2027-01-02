@@ -122,15 +122,32 @@ trait HNS_Stats
         $this->safeIncStat(1, 'powers_played', $playerId);
         $this->recordPowerHistory($playerId, $powerKey, 'played');
 
-        foreach ($events as $event) {
+        foreach ($events as $index => $event) {
             $type = (string) ($event['type'] ?? '');
             if ($type === 'entityDamaged') {
                 $this->recordDamageDealtEvent($event);
+                if (!self::isThornsHit($event, $events[$index + 1] ?? [])) {
+                    $this->recordDamageTakenEvent($event);
+                }
+            } elseif ($type === 'spikyDamage') {
                 $this->recordDamageTakenEvent($event);
+            } elseif ($type === 'monsterExplode') {
+                $this->recordMultiTargetDamageTakenEvent($event);
             } elseif ($type === 'afterKill') {
                 $this->recordMonsterKilledEvent($event);
             }
         }
+    }
+
+    /**
+     * @param array<string, mixed> $damage
+     * @param array<string, mixed> $next
+     */
+    private static function isThornsHit(array $damage, array $next): bool
+    {
+        return ($next['type'] ?? null) === 'spikyDamage'
+            && (int) ($next['source_entity_id'] ?? 0) === (int) ($damage['source_entity_id'] ?? 0)
+            && (int) ($next['target_entity_id'] ?? 0) === (int) ($damage['target_entity_id'] ?? 0);
     }
 
     /** @param array<int, array<string, mixed>> $events */
