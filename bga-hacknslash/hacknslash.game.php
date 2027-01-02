@@ -42,6 +42,8 @@ class Hacknslash extends \Bga\GameFramework\Table
     public $rooms;
     public $cards;
 
+    private array $freeActionChainCache = [];
+
     public function __construct()
     {
         parent::__construct();
@@ -338,7 +340,7 @@ class Hacknslash extends \Bga\GameFramework\Table
         $playerId = (int) $this->getCurrentPlayerId();
         $tileId = (int) $tile_id;
         $entityId = $this->getHeroEntityIdForPlayer($playerId);
-        $this->assertFreeMoveTarget($entityId, $tileId);
+        $targetPosition = $this->assertFreeMoveTarget($entityId, $tileId);
         try {
             $state = HNS_RoundEngine::consumeMove($this->loadEngineState(), $playerId);
         } catch (InvalidArgumentException) {
@@ -347,9 +349,8 @@ class Hacknslash extends \Bga\GameFramework\Table
         if (isset($state['entities'][$entityId])) {
             $state['entities'][$entityId]['tile_id'] = $tileId;
         }
-        $this->persistPlayerActionFlags($state['players'][$playerId]);
+        $this->persistPlayerActionFlags($state['players'][$playerId], $targetPosition['x'], $targetPosition['y']);
         $this->persistEngineState($state);
-        $this->syncPlayerPositionFromTile($playerId, $tileId);
         $this->startFreeActionChain($playerId, [['type' => HNS_FreeActionEngine::EVENT_AFTER_MOVE, 'source_entity_id' => $entityId, 'target_tile_id' => $tileId]]);
 
         $this->notifyAllPlayers('heroMoved', clienttranslate('${player_name} moves'), [
@@ -454,7 +455,6 @@ class Hacknslash extends \Bga\GameFramework\Table
             return;
         }
 
-        $shouldEndTurn = $this->shouldEndActivePlayerTurn($playerId);
         $bossPhaseStarted = $this->hasBossPhaseStarted($events);
         $gameWon = $this->hasGameWon($events);
         $levelCleared = $this->isCurrentLevelCleared();
@@ -576,9 +576,8 @@ class Hacknslash extends \Bga\GameFramework\Table
             return false;
         }
 
-        $state = $this->loadEngineState();
-        $heroEntityId = $this->findHeroEntityIdForPlayer($state, $playerId);
-        if ($heroEntityId === null) {
+        $heroEntityId = $this->getHeroEntityIdForPlayer($playerId);
+        if ($heroEntityId === 0) {
             return false;
         }
 
@@ -628,18 +627,26 @@ class Hacknslash extends \Bga\GameFramework\Table
      */
     protected function loadFreeActionChain(int $playerId): array
     {
+        if (isset($this->freeActionChainCache[$playerId])) {
+            return $this->freeActionChainCache[$playerId];
+        }
+
         $row = $this->getObjectFromDB("SELECT active_event_chain, used_action_keys FROM free_chain WHERE player_id = $playerId ORDER BY chain_id DESC LIMIT 1");
         if (!$row) {
-            return ['active_event_chain' => [], 'used_action_keys' => []];
+            $result = ['active_event_chain' => [], 'used_action_keys' => []];
+            $this->freeActionChainCache[$playerId] = $result;
+            return $result;
         }
 
         $events = json_decode((string) ($row['active_event_chain'] ?? '[]'), true);
         $used = json_decode((string) ($row['used_action_keys'] ?? '[]'), true);
 
-        return [
+        $result = [
             'active_event_chain' => is_array($events) ? array_values($events) : [],
             'used_action_keys' => is_array($used) ? array_values(array_filter($used, 'is_string')) : [],
         ];
+        $this->freeActionChainCache[$playerId] = $result;
+        return $result;
     }
 
     /**
@@ -683,11 +690,17 @@ class Hacknslash extends \Bga\GameFramework\Table
         $usedJson = $this->hns_sql_escape((string) json_encode(array_values($usedActionKeys)));
         $this->DbQuery("DELETE FROM free_chain WHERE player_id = $playerId");
         $this->DbQuery("INSERT INTO free_chain (player_id, active_event_chain, used_action_keys, passed_player_ids) VALUES ($playerId, '$eventsJson', '$usedJson', '[]')");
+        unset($this->freeActionChainCache[$playerId]);
     }
 
     protected function clearFreeActionChain(?int $playerId = null): void
     {
         $this->DbQuery($playerId === null ? 'DELETE FROM free_chain' : "DELETE FROM free_chain WHERE player_id = $playerId");
+        if ($playerId === null) {
+            $this->freeActionChainCache = [];
+        } else {
+            unset($this->freeActionChainCache[$playerId]);
+        }
     }
 
     private function shouldEndActivePlayerTurn(int $playerId): bool
@@ -1168,7 +1181,8 @@ class Hacknslash extends \Bga\GameFramework\Table
         return (int) $this->getUniqueValueFromDB("SELECT entity_id FROM entity WHERE entity_type = 'hero' AND entity_owner = $playerId ORDER BY entity_id LIMIT 1");
     }
 
-    private function assertFreeMoveTarget(int $entityId, int $tileId): void
+    /** @return array{x: int, y: int} */
+    private function assertFreeMoveTarget(int $entityId, int $tileId): array
     {
         $from = $this->getObjectFromDB("SELECT t.tile_x x, t.tile_y y FROM entity e JOIN tile t ON t.tile_id = e.entity_tile_id WHERE e.entity_id = $entityId LIMIT 1");
         $to = $this->getObjectFromDB("SELECT tile_x x, tile_y y, tile_type type, tile_level level FROM tile WHERE tile_id = $tileId LIMIT 1");
@@ -1186,16 +1200,21 @@ class Hacknslash extends \Bga\GameFramework\Table
         if ($occupant && (int) $occupant['entity_id'] !== $entityId) {
             throw new BgaUserException(clienttranslate('Move target is not available.'));
         }
+        return ['x' => (int) $to['x'], 'y' => (int) $to['y']];
     }
 
     /** @param array<string, mixed> $player */
-    private function persistPlayerActionFlags(array $player): void
+    private function persistPlayerActionFlags(array $player, ?int $positionX = null, ?int $positionY = null): void
     {
         $playerId = (int) $player['id'];
         $freeMove = !empty($player['free_move_available']) ? 1 : 0;
         $actionPoints = (int) ($player['action_points'] ?? (!empty($player['main_action_available']) ? 1 : 0));
         $mainAction = $actionPoints > 0 ? 1 : 0;
-        $this->DbQuery("UPDATE player SET player_free_move_available = $freeMove, player_main_action_available = $mainAction, player_action_points = $actionPoints WHERE player_id = $playerId");
+        if ($positionX !== null && $positionY !== null) {
+            $this->DbQuery("UPDATE player SET player_free_move_available = $freeMove, player_main_action_available = $mainAction, player_action_points = $actionPoints, player_position_x = $positionX, player_position_y = $positionY WHERE player_id = $playerId");
+        } else {
+            $this->DbQuery("UPDATE player SET player_free_move_available = $freeMove, player_main_action_available = $mainAction, player_action_points = $actionPoints WHERE player_id = $playerId");
+        }
     }
 
     /** @return array<int, list<string>> */
