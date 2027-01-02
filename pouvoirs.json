@@ -26,10 +26,7 @@
         {
           "id": "attack",
           "nom": "Attaque",
-          "references": [
-            "hero-2.webp",
-            "monsters/goblin.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/goblin.webp"],
           "continuite": "Prologue. La clé change de mains.",
           "cartes": [
             {
@@ -43,10 +40,7 @@
         {
           "id": "strike",
           "nom": "Frappe",
-          "references": [
-            "hero-1.webp",
-            "monsters/goblin.webp"
-          ],
+          "references": ["hero-1.webp", "monsters/goblin.webp"],
           "continuite": "Prologue. Le voleur se glisse sous la grille.",
           "cartes": [
             {
@@ -60,10 +54,7 @@
         {
           "id": "dash",
           "nom": "Dash",
-          "references": [
-            "hero-2.webp",
-            "monsters/slime.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/slime.webp"],
           "continuite": "Un filament de slime accroché à la botte, un sillage lilas parfaitement droit. Course au ras du sol, lames rengainées.",
           "cartes": [
             {
@@ -124,30 +115,27 @@
       "decor": "Des cordes de chanvre pendent entre de grandes cloches de bronze. Au fond, le voleur grimpe vers une passerelle.",
       "pouvoirs": [
         {
-          "id": "quick-strike",
+          "id": "quick-slash",
           "nom": "Frappe rapide",
-          "references": [
-            "hero-2.webp",
-            "monsters/goblin.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/goblin.webp"],
           "continuite": "Violette au milieu des cordes. Ses deux dagues tracent de courts éclats argentés séparés. Les pieds restent plantés.",
           "cartes": [
             {
               "id": "quick_strike_1",
               "rang": 1,
-              "sortie": "powers/quick-strike-1.webp",
+              "sortie": "powers/quick-slash-1.webp",
               "prompt": "Deux gobelins surgissent de part et d’autre. Violette croise ses avant-bras et frappe leurs deux brassards. Une corde coincée entre leurs coudes commence à se tendre."
             },
             {
               "id": "quick_strike_2",
               "rang": 2,
-              "sortie": "powers/quick-strike-2.webp",
+              "sortie": "powers/quick-slash-2.webp",
               "prompt": "Un troisième gobelin tombe d’une corde derrière elle. Deux étincelles persistent sur les premiers brassards quand sa lame retournée atteint déjà le troisième. La cloche s’incline."
             },
             {
               "id": "quick_strike_3",
               "rang": 3,
-              "sortie": "powers/quick-strike-3.webp",
+              "sortie": "powers/quick-slash-3.webp",
               "prompt": "Quatre gobelins serrés autour d’elle, quatre impacts distincts sur leurs armures. Violette achève la série accroupie, les lames en ciseaux. Le battant cogne le bronze et la poussière tombe en rideau."
             }
           ]
@@ -193,10 +181,7 @@
         {
           "id": "point-blank",
           "nom": "Tir à bout portant",
-          "references": [
-            "hero-2.webp",
-            "monsters/pig-rider.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/pig-rider.webp"],
           "continuite": "Un seul cavalier sur son cochon rose, une oreille entaillée. Violette à gauche, arc très proche du groin, recul vers la droite.",
           "cartes": [
             {
@@ -222,10 +207,7 @@
         {
           "id": "power-strike",
           "nom": "Frappe puissante",
-          "references": [
-            "hero-1.webp",
-            "monsters/orc.webp"
-          ],
+          "references": ["hero-1.webp", "monsters/orc.webp"],
           "continuite": "Rouge affronte le palefrenier orc au tablier clouté. Des morceaux de son bouclier déjà brisé jonchent le sol. Un seul coup lourd.",
           "cartes": [
             {
@@ -357,10 +339,7 @@
         {
           "id": "leech",
           "nom": "Leech",
-          "references": [
-            "hero-2.webp",
-            "monsters/orc.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/orc.webp"],
           "continuite": "Violette, épuisée, affronte un orc derrière un bouclier translucide au bord fendu. Sa dague traverse la lumière bleue au contact. À chaque frappe, une unique perle d’or remonte le long de la lame jusqu’à son poignet.",
           "cartes": [
             {
@@ -460,11 +439,7 @@
         {
           "id": "heal",
           "nom": "Soin",
-          "references": [
-            "hero-2.webp",
-            "hero-1.webp",
-            "monsters/goblin.webp"
-          ],
+          "references": ["hero-2.webp", "hero-1.webp", "monsters/goblin.webp"],
           "continuite": "Violette soigne Rouge au pied du verrou. Des fils d’or chaud recousent la lumière entre les plaques de son armure. Le voleur observe, sa clé serrée contre lui.",
           "cartes": [
             {

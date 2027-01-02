@@ -47,10 +47,7 @@
         {
           "id": "attack",
           "nom": "Attaque",
-          "references": [
-            "hero-2.webp",
-            "monsters/goblin.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/goblin.webp"],
           "continuite": "Prologue. La clé change de mains.",
           "cartes": [
             {
@@ -64,10 +61,7 @@
         {
           "id": "strike",
           "nom": "Frappe",
-          "references": [
-            "hero-1.webp",
-            "monsters/goblin.webp"
-          ],
+          "references": ["hero-1.webp", "monsters/goblin.webp"],
           "continuite": "Prologue. Le voleur se glisse sous la grille.",
           "cartes": [
             {
@@ -81,10 +75,7 @@
         {
           "id": "dash",
           "nom": "Dash",
-          "references": [
-            "hero-2.webp",
-            "monsters/slime.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/slime.webp"],
           "continuite": "Violette court droit vers le passage, franchit la herse et ressort de l’autre côté. Un fin sillage cyan se mêle aux éclaboussures.",
           "cartes": [
             {
@@ -151,32 +142,29 @@
       "decor": "Des cordes de chanvre pendent entre de grandes cloches de bronze. Au fond, le voleur grimpe vers une passerelle.",
       "pouvoirs": [
         {
-          "id": "quick-strike",
+          "id": "quick-slash",
           "nom": "Frappe rapide",
-          "references": [
-            "hero-2.webp",
-            "monsters/orc.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/orc.webp"],
           "continuite": "Violette domine le centre de la galerie des cloches. Le même orc en cuirasse occupe le bord droit. Deux dagues courbes bien visibles, une dans chaque main. Les trajectoires argentées prolongent les lames jusqu’aux étincelles ambrées du contact. Une seule Violette nette. Les poses précédentes se dissipent derrière elle, en teintes assourdies et de plus en plus transparentes. Garder les mains reliées aux avant-bras. Aucun bras supplémentaire opaque, aucune série de griffures parallèles.",
           "cartes": [
             {
               "id": "quick_strike_1",
               "rang": 1,
-              "sortie": "powers/quick-strike-1.webp",
+              "sortie": "powers/quick-slash-1.webp",
               "prompt": "Violette ouvre les bras après deux tailles croisées. Ses yeux suivent le point de contact sur le plastron de l’orc. Les deux dagues tracent un X fin. Aucune rémanence.",
               "cadrage": "Plan américain de trois quarts à hauteur du regard. La cloche de bronze domine l’épaule de l’orc."
             },
             {
               "id": "quick_strike_2",
               "rang": 2,
-              "sortie": "powers/quick-strike-2.webp",
+              "sortie": "powers/quick-slash-2.webp",
               "prompt": "Violette passe en fente basse sous la garde et enchaîne une troisième taille. Une seule pose antérieure translucide, plus haute, décompose le mouvement des bras et des dagues. La botte arrière chasse la poussière.",
               "cadrage": "Plan moyen sur les appuis et les lames. L’orc recule à droite."
             },
             {
               "id": "quick_strike_3",
               "rang": 3,
-              "sortie": "powers/quick-strike-3.webp",
+              "sortie": "powers/quick-slash-3.webp",
               "prompt": "Violette fonce vers nous et termine ses quatre frappes sur le même orc. Deux poses antérieures décalées en transparence déploient les bras et les dagues en éventail. Les deux lames du premier plan croisent leurs sillages au-dessus des éclats de bois.",
               "cadrage": "Vue légèrement plongeante, Violette au centre en raccourci, visage net. L’épaule de l’orc au premier plan donne la profondeur. Garder les positions successives des bras lisibles en miniature."
             }
@@ -226,10 +214,7 @@
         {
           "id": "point-blank",
           "nom": "Tir à bout portant",
-          "references": [
-            "hero-2.webp",
-            "monsters/pig-rider.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/pig-rider.webp"],
           "continuite": "Un seul cavalier sur son cochon rose, une oreille entaillée. Violette à gauche, arc très proche du groin, recul vers la droite. Une seule flèche par tir. Après la décoche, arc vide et corde revenue au repos.",
           "cartes": [
             {
@@ -258,10 +243,7 @@
         {
           "id": "power-strike",
           "nom": "Frappe puissante",
-          "references": [
-            "hero-1.webp",
-            "monsters/orc.webp"
-          ],
+          "references": ["hero-1.webp", "monsters/orc.webp"],
           "continuite": "Rouge affronte l’orc au tablier clouté dans l’allée de la porcherie. La lanterne éclaire un box ouvert. Des cochons roses observent depuis le box voisin.",
           "cartes": [
             {
@@ -371,10 +353,7 @@
         {
           "id": "fireball",
           "nom": "Boule de feu",
-          "references": [
-            "hero-1.webp",
-            "monsters/orc.webp"
-          ],
+          "references": ["hero-1.webp", "monsters/orc.webp"],
           "continuite": "Trois instants du même tir, même direction de gauche à droite. Rouge à gauche, épaule gauche au premier plan, poing gauche ganté fermé dans l’axe de son avant-bras. À droite, un orc aux épaulières de fer et deux congénères en retrait. Aucun bouclier, aucune bulle. Garder les visages lisibles à travers les flammes.",
           "cartes": [
             {
@@ -403,10 +382,7 @@
         {
           "id": "leech",
           "nom": "Vol de vie",
-          "references": [
-            "hero-2.webp",
-            "monsters/orc.webp"
-          ],
+          "references": ["hero-2.webp", "monsters/orc.webp"],
           "continuite": "Forge rallumée. Violette à gauche, même orc massif à droite. Au contact, la dague sert de conduit. Une traînée de particules carmin part de la cuirasse de l’orc, longe la lame et s’enroule autour du bras de Violette jusqu’à une seule lueur dorée sur son cœur. Seul le flux prélevé grossit, le soin reste identique. Aucune bulle, aucun bouclier, aucun sang.",
           "cartes": [
             {
@@ -475,10 +451,7 @@
         {
           "id": "whirlwind",
           "nom": "Tourbillon",
-          "references": [
-            "hero-1.webp",
-            "monsters/goblin.webp"
-          ],
+          "references": ["hero-1.webp", "monsters/goblin.webp"],
           "continuite": "Sur le plancher du corps de garde, six gobelins encerclent Rouge. Une seule épée à deux mains laisse un ruban de cuivre lumineux. Le voleur profite du combat pour filer sous la herse. Le treuil reste à droite, la chaîne tendue au bord du mouvement de lame.",
           "cartes": [
             {
@@ -514,10 +487,7 @@
         {
           "id": "heal",
           "nom": "Soin",
-          "references": [
-            "hero-2.webp",
-            "hero-1.webp"
-          ],
+          "references": ["hero-2.webp", "hero-1.webp"],
           "continuite": "Violette soigne Rouge. Ils sont seuls devant la porte. Des fils d’or réunissent les plaques de son armure. Aucune clé visible.",
           "cartes": [
             {
@@ -546,11 +516,7 @@
         {
           "id": "reinforce",
           "nom": "Renforcement",
-          "references": [
-            "hero-2.webp",
-            "hero-1.webp",
-            "monsters/slasher.webp"
-          ],
+          "references": ["hero-2.webp", "hero-1.webp", "monsters/slasher.webp"],
           "continuite": "Violette confère sa puissance à Rouge. La porte possède un seul verrou sur le battant gauche. Aucun témoin derrière les caisses. Les arcs bleus suivent l’armure et soulèvent des gravillons.",
           "cartes": [
             {
